@@ -160,17 +160,19 @@
         <div class="empty-view" id="view-members" hidden><p class="section-kicker" data-i18n="membersLabel">成员</p><h2 data-i18n="navMembers">成员与权限</h2><p data-i18n="membersCopy">邀请成员，并为每个成员设置模型与额度上限。</p><button class="button button-dark" data-open-modal="invite"><i data-lucide="user-plus"></i><span data-i18n="inviteMember">邀请成员</span></button></div>
         <div class="contribute-view" id="view-providers" hidden>
           <section class="contribute-intro">
-            <div><p class="section-kicker" data-i18n="contributionNode">贡献节点</p><h2 data-i18n="contributeTitle">把真实用掉的闲置 API，换成以后可用的积分。</h2><p data-i18n="contributeCopy">你的本地节点只在设定的闲置时段接单。每次请求完成后，系统核验真实 token 用量，再记入长期有效的站内积分。</p></div>
+            <div><p class="section-kicker" data-i18n="contributionNode">容量连接</p><h2 data-i18n="contributeTitle">把已授权的 API 容量，换成可追溯的未来调用权。</h2><p data-i18n="contributeCopy">仅连接官方 API 余额、企业合同或供应商合作容量。节点在授权窗口内承接请求，并对真实用量结算。</p></div>
             <div class="truth-badge"><i data-lucide="badge-check"></i><span><strong data-i18n="settleAfterUse">使用后结算</strong><small data-i18n="noAdvanceMint">不预支、不伪造未来额度</small></span></div>
           </section>
 
           <div class="contribute-grid">
             <form class="contribution-setup" id="contribution-form">
-              <div class="panel-title"><div><p class="section-kicker" data-i18n="nodeSetup">节点设置</p><h3 data-i18n="configureContribution">配置贡献窗口</h3></div><i data-lucide="sliders-horizontal"></i></div>
-              <label class="contribution-field"><span data-i18n="apiProvider">API 供应商</span><select id="contribution-provider"><option>OpenAI</option><option>Anthropic</option><option>Google</option></select></label>
+              <div class="panel-title"><div><p class="section-kicker" data-i18n="nodeSetup">节点设置</p><h3 data-i18n="configureContribution">连接容量来源</h3></div><i data-lucide="sliders-horizontal"></i></div>
+              <label class="contribution-field"><span data-i18n="apiProvider">API 供应商</span><select id="contribution-provider"><option>Google</option><option>Anthropic</option><option>Mistral</option><option>Cohere</option><option>OpenAI</option></select></label>
               <label class="contribution-field"><span data-i18n="model">Model 模型</span><select id="contribution-model"><option>GPT-4o mini</option><option>GPT-4o</option><option>Claude 3.5 Sonnet</option><option>Gemini 1.5 Flash</option></select></label>
-              <label class="contribution-field"><span data-i18n="planType">套餐类型</span><select id="contribution-plan"></select></label>
-              <p class="plan-hint" id="contribution-plan-hint" data-i18n="planHint">请选择与你的模型和供应商一致的官方 API 套餐。</p>
+              <label class="contribution-field"><span data-i18n="planType">容量来源类型</span><select id="contribution-plan"></select></label>
+              <label class="contribution-field"><span data-i18n="capacityReference">账单项目 / 合同标识</span><input id="contribution-reference" type="text" maxlength="64" placeholder="例如：prod-gemini-apac" /></label>
+              <label class="contribution-field"><span data-i18n="sharingScope">调度范围</span><select id="contribution-scope"><option value="workspace" data-i18n="scopeWorkspace">仅当前企业工作区</option><option value="contract" data-i18n="scopeContract">跨组织（需供应商书面授权）</option></select></label>
+              <p class="plan-hint" id="contribution-plan-hint" data-i18n="planHint">只连接已获授权调度的官方 API 账户或企业合同容量。</p>
               <label class="contribution-field"><span data-i18n="idleWindow">闲置共享时段</span><select id="contribution-window"><option value="night" data-i18n="windowNight">00:00–08:00 · 本地时间</option><option value="work" data-i18n="windowWork">09:00–18:00 · 本地时间</option><option value="weekend" data-i18n="windowWeekend">仅周末</option></select></label>
               <label class="contribution-field"><span data-i18n="dailyCap">每日贡献上限</span><span class="input-with-unit"><input id="contribution-cap" type="number" min="1" max="100" value="5" /><em>M token</em></span></label>
               <label class="router-toggle contribution-toggle"><span><strong data-i18n="personalPriority">个人请求绝对优先</strong><small data-i18n="personalPriorityCopy">检测到你开始使用时，共享会立即暂停</small></span><input type="checkbox" checked /></label>
