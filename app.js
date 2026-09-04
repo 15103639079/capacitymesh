@@ -184,8 +184,8 @@ Object.assign(i18n.pt, {appearance:'Aparência',appearanceCopy:'Escolha claro co
 Object.assign(i18n.it, {appearance:'Aspetto',appearanceCopy:'Scegli chiaro riposante, scuro o segui il dispositivo',themeSystem:'Auto',themeLight:'Chiaro',themeDark:'Scuro',themeChanged:'Aspetto aggiornato'});
 Object.assign(i18n['zh-CN'], {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'登录',authRegister:'注册',authLoginTitle:'登录 CapacityMesh',authRegisterTitle:'注册 CapacityMesh',authCopy:'使用邮箱保存你的工作区、ACU 账本和节点设置。',authEmail:'邮箱',authPassword:'密码',authConfirm:'确认密码',authSessionCopy:'此设备已保存登录状态',authLogout:'退出登录',authLocalNote:'演示版仅在本设备保存账户信息；正式上线需接入服务端鉴权和邮箱验证。',authRequired:'请输入邮箱和密码',authPasswordShort:'密码至少需要 8 位',authMismatch:'两次密码不一致',authExists:'该邮箱已注册，请直接登录',authInvalid:'邮箱或密码不正确',authRegistered:'注册成功，已自动登录',authLoggedOut:'已退出登录'});
 Object.assign(i18n.en, {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'Log in',authRegister:'Sign up',authLoginTitle:'Log in to CapacityMesh',authRegisterTitle:'Create your CapacityMesh account',authCopy:'Use your email to save your workspace, ACU ledger, and node settings.',authEmail:'Email',authPassword:'Password',authConfirm:'Confirm password',authSessionCopy:'This device has an active session',authLogout:'Log out',authLocalNote:'Demo accounts stay on this device. Production requires server authentication and email verification.',authRequired:'Enter your email and password',authPasswordShort:'Password must be at least 8 characters',authMismatch:'Passwords do not match',authExists:'This email is already registered. Log in instead.',authInvalid:'Email or password is incorrect',authRegistered:'Account created and signed in',authLoggedOut:'Logged out'});
-Object.assign(i18n['zh-CN'], {planType:'容量来源类型',planHint:'只连接已获授权调度的官方 API 账户或企业合同容量。',planPrepaid:'官方 API 预付余额',planBilling:'官方 API 后付费账户',planReserved:'企业合同 / 预留容量',planPartner:'供应商合作容量',capacityReference:'账单项目 / 合同标识',sharingScope:'调度范围',scopeWorkspace:'仅当前企业工作区',scopeContract:'跨组织（需供应商书面授权）',windowAlways:'按预算和限流实时调度',windowCustom:'自定义闲置窗口 · 本地时间',planMismatch:'请确认模型、供应商与容量来源属于同一授权主体。',crossScopeLocked:'当前容量只允许企业工作区内部调度；跨组织需供应商书面授权。'});
-Object.assign(i18n.en, {planType:'Capacity source',planHint:'Connect only official API accounts or enterprise capacity authorized for orchestration.',planPrepaid:'Official API prepaid balance',planBilling:'Official API postpaid account',planReserved:'Enterprise contract / reserved capacity',planPartner:'Provider partner capacity',capacityReference:'Billing project / contract reference',sharingScope:'Routing scope',scopeWorkspace:'Current organization only',scopeContract:'Cross-organization (provider approval required)',windowAlways:'Realtime scheduling by budget and rate limits',windowCustom:'Custom idle window · local time',planMismatch:'Confirm that the model, provider, and capacity source belong to the same authorized entity.',crossScopeLocked:'This capacity is limited to your organization. Cross-organization routing requires provider approval.'});
+Object.assign(i18n['zh-CN'], {planType:'容量来源类型',planHint:'只连接已获授权调度的官方 API 账户或企业合同容量。',planPrepaid:'官方 API 预付余额',planBilling:'官方 API 后付费账户',planReserved:'企业合同 / 预留容量',planPartner:'供应商合作容量',capacityReference:'账单项目 / 合同标识',sharingScope:'调度范围',scopeWorkspace:'仅当前企业工作区',scopeContract:'跨组织（需供应商书面授权）',windowAlways:'按预算和限流实时调度',windowCustom:'自定义闲置窗口 · 本地时间',planMismatch:'请确认模型、供应商与容量来源属于同一授权主体。',crossScopeLocked:'当前容量只允许企业工作区内部调度；跨组织需供应商书面授权。',providerNoteMimo:'MiMo Token Plan 使用 tp- 专属 Key；按量 API 使用 sk- Key，两者不可混用。',providerNoteAlibaba:'阿里百炼 Token Plan 使用 sk-sp- 专属 Key；普通 API 使用 sk- / sk-ws- Key。'});
+Object.assign(i18n.en, {planType:'Capacity source',planHint:'Connect only official API accounts or enterprise capacity authorized for orchestration.',planPrepaid:'Official API prepaid balance',planBilling:'Official API postpaid account',planReserved:'Enterprise contract / reserved capacity',planPartner:'Provider partner capacity',capacityReference:'Billing project / contract reference',sharingScope:'Routing scope',scopeWorkspace:'Current organization only',scopeContract:'Cross-organization (provider approval required)',windowAlways:'Realtime scheduling by budget and rate limits',windowCustom:'Custom idle window · local time',planMismatch:'Confirm that the model, provider, and capacity source belong to the same authorized entity.',crossScopeLocked:'This capacity is limited to your organization. Cross-organization routing requires provider approval.',providerNoteMimo:'MiMo Token Plan uses tp- keys; pay-as-you-go API uses sk- keys. Do not mix them.',providerNoteAlibaba:'Alibaba Model Studio Token Plan uses dedicated sk-sp- keys; standard API uses sk- / sk-ws- keys.'});
 
 let currentLocale = 'zh-CN';
 const translate = (key) => i18n[currentLocale]?.[key] ?? i18n.en[key] ?? i18n['zh-CN'][key] ?? key;
@@ -377,6 +377,8 @@ function renderRouteResult(notify = true) {
 routerButton?.addEventListener('click', () => renderRouteResult(true));
 
 const contributionModels = {
+  'Alibaba Cloud': ['Qwen3-Max', 'Qwen3-Flash'],
+  'Xiaomi MiMo': ['MiMo-V2.5-Pro', 'MiMo-V2.5'],
   Google: ['Gemini 1.5 Flash'],
   Anthropic: ['Claude 3.5 Sonnet'],
   Mistral: ['Mistral Large'],
@@ -384,6 +386,8 @@ const contributionModels = {
   OpenAI: ['GPT-4o mini', 'GPT-4o']
 };
 const contributionPlans = {
+  'Alibaba Cloud': ['prepaid', 'billing', 'reserved'],
+  'Xiaomi MiMo': ['prepaid', 'billing'],
   Google: ['prepaid', 'billing', 'reserved'],
   Anthropic: ['billing', 'reserved'],
   Mistral: ['billing', 'reserved'],
@@ -404,12 +408,12 @@ function syncContributionPlan() {
   const isReserved = ['reserved', 'partner'].includes(contributionPlan.value);
   const windowSelect = document.querySelector('#contribution-window');
   if (windowSelect) { windowSelect.innerHTML = `<option value="${isReserved ? 'custom' : 'realtime'}">${translate(isReserved ? 'windowCustom' : 'windowAlways')}</option>`; }
-  if (contributionPlanHint) contributionPlanHint.textContent = translate('planHint');
+  if (contributionPlanHint) contributionPlanHint.textContent = translate(contributionProvider.value === 'Xiaomi MiMo' ? 'providerNoteMimo' : contributionProvider.value === 'Alibaba Cloud' ? 'providerNoteAlibaba' : 'planHint');
 }
-const contributionWeights = { 'GPT-4o mini': 0.6, 'GPT-4o': 1.8, 'Claude 3.5 Sonnet': 1.6, 'Gemini 1.5 Flash': 0.45 };
+const contributionWeights = { 'GPT-4o mini': 0.6, 'GPT-4o': 1.8, 'Claude 3.5 Sonnet': 1.6, 'Gemini 1.5 Flash': 0.45, 'Qwen3-Max': 1.2, 'Qwen3-Flash': 0.35, 'MiMo-V2.5-Pro': 1.1, 'MiMo-V2.5': 0.7, 'Mistral Large': 0.9, 'Command R+': 0.7 };
 const ledgerStorageKey = 'capacitymesh:ledger-v1';
 const legacyLedgerStorageKey = 'quota-commons:ledger-v1';
-const defaultLedgerState = { node: { ready: false, provider: 'Google', model: 'Gemini 1.5 Flash', plan: 'prepaid', reference: '', scope: 'workspace', window: 'realtime', cap: 5, command: 'GOOGLE_API_KEY=*** npx capacitymesh-agent connect' }, entries: [] };
+const defaultLedgerState = { node: { ready: false, provider: 'Alibaba Cloud', model: 'Qwen3-Max', plan: 'prepaid', reference: '', scope: 'workspace', window: 'realtime', cap: 5, command: 'DASHSCOPE_API_KEY=*** npx capacitymesh-agent connect' }, entries: [] };
 let ledgerState = (() => {
   try {
     const saved = JSON.parse(storage?.getItem(ledgerStorageKey) || storage?.getItem(legacyLedgerStorageKey) || 'null');
@@ -527,7 +531,7 @@ contributionScope?.addEventListener('change', () => {
 contributionForm?.addEventListener('submit', (event) => {
   event.preventDefault();
   contributionReady = true;
-  const envName = { OpenAI: 'OPENAI_API_KEY', Anthropic: 'ANTHROPIC_API_KEY', Google: 'GOOGLE_API_KEY', Mistral: 'MISTRAL_API_KEY', Cohere: 'COHERE_API_KEY' }[contributionProvider.value];
+  const envName = { OpenAI: 'OPENAI_API_KEY', Anthropic: 'ANTHROPIC_API_KEY', Google: 'GOOGLE_API_KEY', Mistral: 'MISTRAL_API_KEY', Cohere: 'COHERE_API_KEY', 'Alibaba Cloud': 'DASHSCOPE_API_KEY', 'Xiaomi MiMo': 'MIMO_API_KEY' }[contributionProvider.value];
   const windowValue = document.querySelector('#contribution-window').value;
   const cap = document.querySelector('#contribution-cap').value;
   const plan = contributionPlan?.value || 'billing';
