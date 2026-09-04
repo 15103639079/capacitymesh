@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111614" />
+    <title>CapacityMesh · AI 容量清算网络</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=20260904-2" />
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="主导航">
+        <div class="brand-block">
+          <div class="brand-mark">C<span>·</span></div>
+          <div>
+            <p class="brand-name">CapacityMesh</p>
+            <p class="brand-caption" data-i18n="brandCaption">AI 容量清算网络</p>
+          </div>
+        </div>
+
+        <div class="workspace-switcher">
+          <div class="workspace-avatar">AC</div>
+          <div class="workspace-copy">
+            <span class="eyebrow" data-i18n="currentWorkspace">当前工作区</span>
+            <strong data-i18n="workspaceName">Acme 创作组</strong>
+          </div>
+          <i data-lucide="chevrons-up-down" aria-hidden="true"></i>
+        </div>
+
+        <nav class="nav-group" aria-label="工作区">
+          <p class="nav-label" data-i18n="workspaceNav">工作台</p>
+          <button class="nav-item active" data-view="overview"><i data-lucide="layout-dashboard"></i><span data-i18n="navOverview">总览</span><kbd>01</kbd></button>
+          <button class="nav-item" data-view="pools"><i data-lucide="orbit"></i><span data-i18n="navPools">共享池</span><kbd>02</kbd></button>
+          <button class="nav-item" data-view="ledger"><i data-lucide="scroll-text"></i><span data-i18n="navLedger">使用账本</span><kbd>03</kbd></button>
+          <button class="nav-item" data-view="routing"><i data-lucide="route"></i><span data-i18n="navRouting">智能路由</span><kbd>04</kbd></button>
+          <button class="nav-item" data-view="members"><i data-lucide="users"></i><span data-i18n="navMembers">成员与权限</span><kbd>05</kbd></button>
+        </nav>
+
+        <nav class="nav-group nav-group-bottom" aria-label="设置">
+          <p class="nav-label" data-i18n="managementNav">管理</p>
+          <button class="nav-item" data-view="providers"><i data-lucide="plug-zap"></i><span data-i18n="navProviders">贡献 API 节点</span></button>
+          <button class="nav-item" data-view="settings"><i data-lucide="sliders-horizontal"></i><span data-i18n="navSettings">规则设置</span></button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="security-chip"><span class="status-dot"></span><span data-i18n="auditEnabled">审计模式已开启</span></div>
+          <div class="user-row">
+            <div class="user-avatar">LM</div>
+            <div class="user-copy"><strong data-i18n="userName">林默</strong><span data-i18n="administrator">管理员</span></div>
+            <button class="icon-button" aria-label="更多账户选项"><i data-lucide="more-horizontal"></i></button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span data-i18n="workspaceName">Acme 创作组</span><i data-lucide="chevron-right"></i><strong data-i18n="navOverview">总览</strong></div>
+          <div class="topbar-actions">
+            <div class="live-indicator"><span class="live-dot"></span><span data-i18n="demoData">演示数据</span></div>
+            <label class="language-picker" aria-label="选择语言"><i data-lucide="languages"></i><select id="language-select"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option><option value="it">Italiano</option></select><i data-lucide="chevron-down"></i></label>
+            <button class="icon-button" aria-label="通知"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+            <button class="button button-dark" data-view-target="providers"><i data-lucide="plug-zap"></i><span data-i18n="contributeIdle">贡献闲置额度</span></button>
+          </div>
+        </header>
+
+        <div class="page-body" id="view-overview">
+          <section class="intro-row">
+            <div>
+              <p class="section-kicker"><span data-i18n="demoSnapshot">演示快照</span> · <time>2024-09-09</time></p>
+              <h1 data-i18n-html="heroTitle">让闲置 AI 容量<br /><em>变成未来调用权。</em></h1>
+              <p class="intro-copy" data-i18n="heroCopy">在额度失效前承接真实请求，核验后换成不随原周期过期的 ACU，以后由全网容量兑付。</p>
+            </div>
+            <div class="intro-actions">
+              <button class="button button-ghost" data-open-modal="how-it-works"><i data-lucide="play-circle"></i><span data-i18n="howItWorks">看它怎么运作</span></button>
+              <button class="button button-accent" data-view-target="pools"><i data-lucide="shield-check"></i><span data-i18n="viewReserve">查看容量储备</span></button>
+              <button class="button button-outline" data-view-target="providers"><i data-lucide="plug-zap"></i><span data-i18n="contributeIdle">贡献闲置额度</span></button>
+            </div>
+          </section>
+
+          <section class="hero-grid">
+            <article class="balance-card">
+              <div class="card-topline"><span class="card-label" data-i18n="availableQuota">共享池可用额度</span><span class="pill pill-lime"><span class="pill-dot"></span><span data-i18n="running">运行中</span></span></div>
+              <div class="balance-value">184.6<span>M</span></div>
+              <div class="balance-sub"><span data-i18n="equivalentTo">折合约</span> <strong>¥ 1,294.20</strong> <span data-i18n="modelValue">的模型调用价值</span></div>
+              <div class="banked-credit-line"><span><i data-lucide="landmark"></i><span data-i18n="myBankedCredits">我的已存积分</span></span><strong id="overview-credit-balance">0 ACU</strong></div>
+              <div class="balance-chart" aria-label="近 7 日共享池余额变化">
+                <div class="chart-gridline line-1"></div><div class="chart-gridline line-2"></div><div class="chart-gridline line-3"></div>
+                <svg viewBox="0 0 620 160" role="img" aria-label="余额曲线"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9f86e" stop-opacity=".35"/><stop offset="1" stop-color="#d9f86e" stop-opacity="0"/></linearGradient></defs><path d="M0 118 C55 110 76 122 112 95 S175 77 214 91 S268 53 311 67 S369 97 401 73 S461 35 500 46 S557 20 620 26 L620 160 L0 160 Z" fill="url(#areaFill)"/><path d="M0 118 C55 110 76 122 112 95 S175 77 214 91 S268 53 311 67 S369 97 401 73 S461 35 500 46 S557 20 620 26" fill="none" stroke="#d9f86e" stroke-width="3" stroke-linecap="round"/></svg>
+                <div class="chart-axis"><span>03 Sep</span><span>05 Sep</span><span>07 Sep</span><span>09 Sep</span></div>
+              </div>
+              <div class="card-footnote"><span><i data-lucide="arrow-up-right"></i> 12.8% <small data-i18n="vsLastWeek">vs 上周</small></span><span data-i18n="lastSynced">最后同步 · 2 分钟前</span></div>
+            </article>
+
+            <article class="utilization-card">
+              <div class="card-topline"><span class="card-label" data-i18n="utilization">本周额度利用率</span><button class="icon-button icon-button-light" aria-label="查看利用率详情"><i data-lucide="arrow-up-right"></i></button></div>
+              <div class="utilization-main"><div class="donut" style="--value: 72"><div><strong>72</strong><span>%</span></div></div><div class="utilization-copy"><strong data-i18n="doingWell">表现不错</strong><p data-i18n-html="reallocatable">还有 51.4M token<br />可以被重新分配。</p></div></div>
+              <div class="mini-legend"><span><i class="legend-swatch swatch-accent"></i><span data-i18n="used">已使用</span> <strong>133.2M</strong></span><span><i class="legend-swatch swatch-muted"></i><span data-i18n="unallocated">待分配</span> <strong>51.4M</strong></span></div>
+            </article>
+          </section>
+
+          <section class="clearing-thesis section-block">
+            <div class="section-heading"><div><p class="section-kicker" data-i18n="networkThesisLabel">产品定位</p><h2 data-i18n="networkThesisTitle">不是又一个 Gateway，而是 AI 容量的清算层。</h2></div><span class="pill pill-lime"><span class="pill-dot"></span><span data-i18n="reserveTarget">储备目标 ≥ 120%</span></span></div>
+            <p class="thesis-copy" data-i18n="networkThesisCopy">Gateway 只决定请求去哪里；CapacityMesh 还要回答谁贡献了容量、获得多少未来调用权，以及谁来兑付。</p>
+            <div class="clearing-rail"><article><span>01</span><i data-lucide="badge-check"></i><div><strong data-i18n="verifiedCapacity">已验证容量</strong><p data-i18n="verifiedCapacityCopy">只对已完成的真实 API 用量入账。</p></div></article><article><span>02</span><i data-lucide="landmark"></i><div><strong data-i18n="durableRight">持久调用权</strong><p data-i18n="durableRightCopy">ACU 不随原额度周期过期，不可提现或转售。</p></div></article><article><span>03</span><i data-lucide="network"></i><div><strong data-i18n="capacityBacked">容量支持兑付</strong><p data-i18n="capacityBackedCopy">优先路由活跃节点，不足时由储备容量或队列承接。</p></div></article></div>
+            <div class="launch-boundary"><span data-i18n="launchBoundary">首发边界</span><strong data-i18n="launchBoundaryCopy">面向企业与开发者 · 仅明确授权 API · ACU 只兑换模型调用 · 个人网页套餐暂不接入</strong></div>
+          </section>
+
+          <section class="section-block">
+            <div class="section-heading"><div><p class="section-kicker" data-i18n="modelMixLabel">模型组合</p><h2 data-i18n="modelMix">模型额度分布</h2></div><button class="text-button" data-view-target="pools"><span data-i18n="manageModels">管理模型</span> <i data-lucide="arrow-up-right"></i></button></div>
+            <div class="model-grid">
+              <article class="model-card model-claude"><div class="model-card-head"><div class="model-icon">A</div><div><strong>Claude 3.5 Sonnet</strong><span>Anthropic</span></div><button class="icon-button" aria-label="Claude 更多操作"><i data-lucide="more-horizontal"></i></button></div><div class="model-amount"><strong>82.4M</strong><span data-i18n="availableTokens">可用 token</span></div><div class="progress-track"><span style="width: 78%"></span></div><div class="model-meta"><span><span data-i18n="used">已使用</span> 78%</span><span><span data-i18n="reset">重置</span> · 21d</span></div></article>
+              <article class="model-card model-gpt"><div class="model-card-head"><div class="model-icon">O</div><div><strong>GPT-4o</strong><span>OpenAI</span></div><button class="icon-button" aria-label="GPT 更多操作"><i data-lucide="more-horizontal"></i></button></div><div class="model-amount"><strong>61.2M</strong><span data-i18n="availableTokens">可用 token</span></div><div class="progress-track"><span style="width: 62%"></span></div><div class="model-meta"><span><span data-i18n="used">已使用</span> 62%</span><span><span data-i18n="reset">重置</span> · 12d</span></div></article>
+              <article class="model-card model-gemini"><div class="model-card-head"><div class="model-icon">✦</div><div><strong>Gemini 1.5 Pro</strong><span>Google</span></div><button class="icon-button" aria-label="Gemini 更多操作"><i data-lucide="more-horizontal"></i></button></div><div class="model-amount"><strong>41.0M</strong><span data-i18n="availableTokens">可用 token</span></div><div class="progress-track"><span style="width: 44%"></span></div><div class="model-meta"><span><span data-i18n="used">已使用</span> 44%</span><span><span data-i18n="reset">重置</span> · 05d</span></div></article>
+            </div>
+          </section>
+
+          <section class="lower-grid section-block">
+            <article class="ledger-card">
+              <div class="section-heading compact"><div><p class="section-kicker" data-i18n="activityLogLabel">活动日志</p><h2 data-i18n="recentActivity">最近活动</h2></div><button class="text-button" data-view-target="ledger"><span data-i18n="viewAll">查看全部</span> <i data-lucide="arrow-up-right"></i></button></div>
+              <div class="activity-list" id="overview-activity-list">
+                <div class="activity-row"><div class="activity-icon icon-green"><i data-lucide="arrow-down-left"></i></div><div class="activity-info"><strong data-i18n="activityAdded">额度已加入共享池</strong><span>Claude 3.5 Sonnet · <span data-i18n="userName">林默</span></span></div><div class="activity-amount amount-positive">+12.0M</div><time>09:42</time></div>
+                <div class="activity-row"><div class="activity-icon icon-blue"><i data-lucide="bot"></i></div><div class="activity-info"><strong data-i18n="activityAllocated">调用额度已分配</strong><span>GPT-4o · <span data-i18n="designTeam">设计组</span></span></div><div class="activity-amount amount-negative">−2.4M</div><time data-i18n="yesterday">昨天</time></div>
+                <div class="activity-row"><div class="activity-icon icon-orange"><i data-lucide="refresh-cw"></i></div><div class="activity-info"><strong data-i18n="activitySynced">订阅周期已同步</strong><span>Gemini 1.5 Pro · <span data-i18n="system">系统</span></span></div><div class="activity-amount amount-neutral" data-i18n="synced">同步</div><time>08 Sep</time></div>
+              </div>
+            </article>
+            <aside class="guardrail-card"><div class="guardrail-head"><div class="shield-icon"><i data-lucide="shield-check"></i></div><div><p class="section-kicker" data-i18n="guardrailsLabel">防护规则</p><h2 data-i18n="safety">安全边界</h2></div></div><p data-i18n="safetyCopy">每次调用都经过额度校验与审计，成员只能使用被授予的模型和额度。</p><div class="guardrail-list"><span><i data-lucide="check"></i> <span data-i18n="noPasswords">不托管模型账号密码</span></span><span><i data-lucide="check"></i> <span data-i18n="expiryAlerts">额度到期前提醒</span></span><span><i data-lucide="check"></i> <span data-i18n="withdrawAnytime">成员可随时撤回</span></span></div><button class="button button-outline" data-view-target="settings"><span data-i18n="viewRules">查看规则设置</span> <i data-lucide="arrow-up-right"></i></button></aside>
+          </section>
+
+          <section class="compliance-note"><i data-lucide="info"></i><div><strong data-i18n="complianceTitle">关于合规使用</strong><p data-i18n="complianceCopy">CapacityMesh 只调度明确授权的 API 容量，不绕过供应商的账户、速率、地域或周期限制。ACU 是不可转让、不可提现的站内服务使用权。</p></div><button class="icon-button" aria-label="关闭提示"><i data-lucide="x"></i></button></section>
+        </div>
+
+        <div class="reserve-view" id="view-pools" hidden>
+          <section class="reserve-intro"><div><p class="section-kicker" data-i18n="sharedPoolsLabel">容量储备</p><h2 data-i18n="capacityBacked">容量支持兑付</h2><p data-i18n="capacityBackedCopy">优先路由活跃节点，不足时由储备容量或队列承接。</p></div><span class="pill pill-lime"><span class="pill-dot"></span><span data-i18n="demoData">演示数据</span></span></section>
+          <section class="reserve-meter"><div class="reserve-meter-head"><span data-i18n="reserveTarget">储备目标 ≥ 120%</span><strong>128%</strong></div><div class="reserve-track"><span style="width:80%"></span><i style="left:75%"></i></div><div class="reserve-scale"><span>0%</span><span>100%</span><span>120%</span><span>160%</span></div></section>
+          <div class="reserve-rule-grid"><article><i data-lucide="badge-check"></i><strong data-i18n="verifiedCapacity">已验证容量</strong><p data-i18n="verifiedCapacityCopy">只对已完成的真实 API 用量入账。</p></article><article><i data-lucide="landmark"></i><strong data-i18n="durableRight">持久调用权</strong><p data-i18n="durableRightCopy">ACU 不随原额度周期过期，不可提现或转售。</p></article><article><i data-lucide="shield-alert"></i><strong data-i18n="importantBoundary">重要边界</strong><p data-i18n="boundaryCopy">个人网页订阅的 5 小时 / 7 天 / 月度窗口不能直接接入。只能连接你有权使用且允许此用途的官方 API。ACU 是站内记账单位，不是供应商额度、现金或可转售资产。</p></article></div>
+          <button class="button button-accent reserve-cta" data-view-target="providers"><i data-lucide="plug-zap"></i><span data-i18n="contributeIdle">贡献闲置额度</span></button>
+        </div>
+        <div class="full-ledger-view" id="view-ledger" hidden>
+          <section class="ledger-intro"><div><p class="section-kicker" data-i18n="usageLedgerLabel">使用账本</p><h2 data-i18n="ledgerTitle">每一笔贡献和消费，都能对得上。</h2><p data-i18n="ledgerCopy">只有经过验证的真实用量才会入账，后续消费同样保留模型、token 和时间记录。</p></div><div class="ledger-integrity"><i data-lucide="shield-check"></i><span><strong data-i18n="ledgerIntegrity">账本完整性</strong><small data-i18n="localPersistence">本地持久保存</small></span></div></section>
+          <section class="ledger-summary"><article><span data-i18n="totalEarned">累计存入</span><strong id="ledger-earned">0</strong><small>ACU</small></article><article><span data-i18n="totalSpent">累计消费</span><strong id="ledger-spent">0</strong><small>ACU</small></article><article class="current-balance"><span data-i18n="currentBalance">当前余额</span><strong id="ledger-balance">0</strong><small>ACU</small></article></section>
+          <section class="ledger-table-card"><div class="ledger-toolbar"><div><p class="section-kicker" data-i18n="auditTrail">审计轨迹</p><h3 data-i18n="allTransactions">全部流水</h3></div><label><span data-i18n="filterTransactions">筛选</span><select id="ledger-filter"><option value="all" data-i18n="filterAll">全部</option><option value="credit" data-i18n="filterEarned">存入</option><option value="debit" data-i18n="filterSpent">消费</option></select></label></div><div class="ledger-table" id="ledger-table"><div class="ledger-table-row ledger-table-head"><span data-i18n="transactionId">流水号</span><span data-i18n="transactionType">类型</span><span data-i18n="model">模型</span><span data-i18n="actualUsage">实际用量</span><span data-i18n="creditChange">积分变动</span><span data-i18n="transactionTime">时间</span></div><div class="ledger-table-empty" id="ledger-table-empty"><i data-lucide="scroll-text"></i><strong data-i18n="ledgerEmpty">还没有账本记录</strong><span data-i18n="ledgerEmptyCopy">先贡献一笔已验证用量，或使用 ACU 完成请求。</span></div></div></section>
+        </div>
+        <div class="routing-view" id="view-routing" hidden>
+          <div class="routing-intro"><div><p class="section-kicker" data-i18n="smartRoutingLabel">智能路由</p><h2 data-i18n="routingTitle">把每次调用，送到最合适的额度。</h2><p data-i18n="routingCopy">根据任务难度、模型价格和到期时间，自动给出一个“够用且不浪费”的选择。</p></div><span class="pill pill-lime"><span class="pill-dot"></span><span data-i18n="strategySimulator">策略模拟器</span></span></div>
+          <div class="routing-grid">
+            <section class="router-panel"><div class="panel-title"><div><p class="section-kicker" data-i18n="requestProfileLabel">请求配置</p><h3 data-i18n="describeTask">描述这次任务</h3></div><i data-lucide="sliders-horizontal"></i></div><label class="router-field"><span data-i18n="taskType">任务类型</span><select id="task-type"><option value="chat" data-i18n="taskChat">日常问答</option><option value="code" data-i18n="taskCode">代码生成 / 调试</option><option value="long" data-i18n="taskLong">长文总结</option><option value="batch" data-i18n="taskBatch">批量处理</option></select></label><label class="router-field"><span><span data-i18n="quality">质量要求</span> <output id="quality-output">标准</output></span><input id="quality-range" type="range" min="1" max="3" step="1" value="2" /></label><div class="range-labels"><span data-i18n="qualitySave">省资源</span><span data-i18n="qualityBalanced">平衡</span><span data-i18n="qualityHigh">高质量</span></div><label class="router-toggle"><span><strong data-i18n="expiryFirst">优先消耗即将重置的额度</strong><small data-i18n="expiryFirstCopy">在不影响质量的前提下减少过期浪费</small></span><input id="expiry-first" type="checkbox" checked /></label><button class="button button-accent router-submit" id="run-router"><i data-lucide="wand-sparkles"></i><span data-i18n="calculate">计算最省方案</span></button></section>
+            <section class="route-result" id="route-result"><div class="result-placeholder"><div class="result-orbit"><i data-lucide="route"></i></div><p class="section-kicker" data-i18n="readyLabel">准备就绪</p><h3 data-i18n="describeFirst">先描述任务</h3><p data-i18n="routePlaceholder">系统会把模型能力、单价和剩余周期放在一起计算。</p></div></section>
+          </div>
+          <section class="routing-rules"><div class="section-heading compact"><div><p class="section-kicker" data-i18n="resourceRulesLabel">资源规则</p><h2 data-i18n="resourceRules">当前省资源规则</h2></div><button class="text-button" data-view-target="settings"><span data-i18n="editRules">编辑规则</span> <i data-lucide="arrow-up-right"></i></button></div><div class="rule-grid"><article><span class="rule-number">01</span><div><strong data-i18n="ruleExpiry">先用快到期额度</strong><p data-i18n="ruleExpiryCopy">Gemini 额度将在 5 天后重置，适合低风险批量任务。</p></div><span class="rule-state" data-i18n="enabled">已开启</span></article><article><span class="rule-number">02</span><div><strong data-i18n="ruleCheap">简单任务不调用旗舰模型</strong><p data-i18n="ruleCheapCopy">日常问答优先走低成本模型，质量不够再升级。</p></div><span class="rule-state" data-i18n="enabled">已开启</span></article><article><span class="rule-number">03</span><div><strong data-i18n="ruleBudget">预算到线自动暂停</strong><p data-i18n="ruleBudgetCopy">单个成员或项目达到上限后，先请求管理员批准。</p></div><span class="rule-state" data-i18n="enabled">已开启</span></article></div></section>
+          <section class="time-shift-card"><div class="section-heading compact"><div><p class="section-kicker" data-i18n="timeShiftLabel">时间差调度</p><h2 data-i18n="timeShiftTitle">让时区接力，而不是让额度闲置。</h2></div><span class="pill pill-lime"><span class="pill-dot"></span><span data-i18n="demoSchedule">演示排班</span></span></div><div class="time-shift-body"><div class="time-shift-copy"><p data-i18n="timeShiftCopy">系统根据成员的活跃时段，把请求交给“此刻正在休息但允许共享”的额度。个人优先级永远高于共享接力。</p><div class="shift-highlight"><i data-lucide="clock-3"></i><span><strong data-i18n="bestRelay">当前最佳接力</strong><small data-i18n="relaySummary">东京 → 柏林 · 预计可承接 18.4M token</small></span><em>+ 6.2h</em></div></div><div class="shift-track" aria-label="全球时间差排班"><div class="shift-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div class="shift-row"><span class="shift-label"><span data-i18n="tokyo">东京</span> <small>UTC+9</small></span><div class="shift-bar"><i style="left:8%;width:34%"></i><b style="left:52%" data-i18n="restingShared">休息 · 可共享</b></div></div><div class="shift-row"><span class="shift-label"><span data-i18n="berlin">柏林</span> <small>UTC+1</small></span><div class="shift-bar"><i style="left:39%;width:32%"></i><b style="left:66%" data-i18n="working">工作中</b></div></div><div class="shift-row"><span class="shift-label"><span data-i18n="newYork">纽约</span> <small>UTC−5</small></span><div class="shift-bar"><i style="left:64%;width:29%"></i><b style="left:10%" data-i18n="relaySoon">即将接力</b></div></div><div class="shift-legend"><span><i class="legend-swatch swatch-accent"></i><span data-i18n="personalUse">个人使用</span></span><span><i class="legend-swatch swatch-muted"></i><span data-i18n="shareWindow">可共享窗口</span></span></div></div></div></section>
+        </div>
+        <div class="empty-view" id="view-members" hidden><p class="section-kicker" data-i18n="membersLabel">成员</p><h2 data-i18n="navMembers">成员与权限</h2><p data-i18n="membersCopy">邀请成员，并为每个成员设置模型与额度上限。</p><button class="button button-dark" data-open-modal="invite"><i data-lucide="user-plus"></i><span data-i18n="inviteMember">邀请成员</span></button></div>
+        <div class="contribute-view" id="view-providers" hidden>
+          <section class="contribute-intro">
+            <div><p class="section-kicker" data-i18n="contributionNode">贡献节点</p><h2 data-i18n="contributeTitle">把真实用掉的闲置 API，换成以后可用的积分。</h2><p data-i18n="contributeCopy">你的本地节点只在设定的闲置时段接单。每次请求完成后，系统核验真实 token 用量，再记入长期有效的站内积分。</p></div>
+            <div class="truth-badge"><i data-lucide="badge-check"></i><span><strong data-i18n="settleAfterUse">使用后结算</strong><small data-i18n="noAdvanceMint">不预支、不伪造未来额度</small></span></div>
+          </section>
+
+          <div class="contribute-grid">
+            <form class="contribution-setup" id="contribution-form">
+              <div class="panel-title"><div><p class="section-kicker" data-i18n="nodeSetup">节点设置</p><h3 data-i18n="configureContribution">配置贡献窗口</h3></div><i data-lucide="sliders-horizontal"></i></div>
+              <label class="contribution-field"><span data-i18n="apiProvider">API 供应商</span><select id="contribution-provider"><option>OpenAI</option><option>Anthropic</option><option>Google</option></select></label>
+              <label class="contribution-field"><span data-i18n="model">Model 模型</span><select id="contribution-model"><option>GPT-4o mini</option><option>GPT-4o</option><option>Claude 3.5 Sonnet</option><option>Gemini 1.5 Flash</option></select></label>
+              <label class="contribution-field"><span data-i18n="idleWindow">闲置共享时段</span><select id="contribution-window"><option value="night" data-i18n="windowNight">00:00–08:00 · 本地时间</option><option value="work" data-i18n="windowWork">09:00–18:00 · 本地时间</option><option value="weekend" data-i18n="windowWeekend">仅周末</option></select></label>
+              <label class="contribution-field"><span data-i18n="dailyCap">每日贡献上限</span><span class="input-with-unit"><input id="contribution-cap" type="number" min="1" max="100" value="5" /><em>M token</em></span></label>
+              <label class="router-toggle contribution-toggle"><span><strong data-i18n="personalPriority">个人请求绝对优先</strong><small data-i18n="personalPriorityCopy">检测到你开始使用时，共享会立即暂停</small></span><input type="checkbox" checked /></label>
+              <button class="button button-accent" type="submit"><i data-lucide="terminal-square"></i><span data-i18n="generateConnector">生成本地连接器</span></button>
+              <p class="key-note"><i data-lucide="key-round"></i><span data-i18n="keyStaysLocal">页面不输入 API Key。密钥只放在你本机的环境变量中。</span></p>
+            </form>
+
+            <section class="node-console" id="node-console">
+              <div class="node-console-head"><span><i class="status-dot"></i><span data-i18n="waitingSetup">等待配置</span></span><small data-i18n="localAgent">本地贡献代理</small></div>
+              <div class="command-block"><span data-i18n="runLocally">在你的电脑上运行</span><code id="connector-command">OPENAI_API_KEY=*** npx capacitymesh-agent connect</code><button class="icon-button" id="copy-command" type="button" aria-label="Copy"><i data-lucide="copy"></i></button></div>
+              <div class="node-stats"><div><span data-i18n="verifiedTokens">已验证贡献</span><strong id="verified-token-value">0</strong><small>token</small></div><div><span data-i18n="earnedCredits">已获得积分</span><strong id="earned-credit-value">0</strong><small>ACU</small></div></div>
+              <div class="settlement-formula"><span data-i18n="settlementFormula">结算公式</span><code data-i18n="formulaCopy">ACU = 已验证 token × 模型权重</code></div>
+              <button class="button button-outline simulate-button" id="simulate-usage" type="button" disabled><i data-lucide="activity"></i><span data-i18n="simulateUsage">模拟一笔真实用量</span></button>
+              <p class="demo-disclaimer" data-i18n="demoOnly">以上是产品演示数据，不会发起真实 API 请求。</p>
+            </section>
+          </div>
+
+          <section class="settlement-section">
+            <div class="section-heading compact"><div><p class="section-kicker" data-i18n="verifiedSettlement">可验证结算</p><h2 data-i18n="howBankingWorks">用量怎样变成可存的积分</h2></div><span class="pill pill-lime"><span class="pill-dot"></span><span data-i18n="appendOnlyLedger">只追加账本</span></span></div>
+            <div class="settlement-flow"><article><b>01</b><i data-lucide="laptop"></i><strong data-i18n="flowLocalKey">密钥留在本机</strong><p data-i18n="flowLocalKeyCopy">贡献代理读取本地环境变量。</p></article><article><b>02</b><i data-lucide="route"></i><strong data-i18n="flowIdleRoute">闲时承接请求</strong><p data-i18n="flowIdleRouteCopy">仅在授权窗口和上限内路由。</p></article><article><b>03</b><i data-lucide="receipt-text"></i><strong data-i18n="flowReceipt">验证用量回执</strong><p data-i18n="flowReceiptCopy">记录模型、输入、输出和时间。</p></article><article><b>04</b><i data-lucide="landmark"></i><strong data-i18n="flowMint">记入 ACU 积分</strong><p data-i18n="flowMintCopy">以后的请求可按路由规则消费。</p></article></div>
+            <div class="receipt-list" id="receipt-list"><div class="receipt-row receipt-head"><span data-i18n="receiptId">回执</span><span data-i18n="model">模型</span><span data-i18n="actualUsage">实际用量</span><span data-i18n="creditChange">积分变动</span><span data-i18n="status">状态</span></div><div class="receipt-empty" id="receipt-empty" data-i18n="noReceipts">启动节点后，已验证的用量回执会出现在这里。</div></div>
+          </section>
+
+          <section class="contribution-boundary"><i data-lucide="shield-alert"></i><div><strong data-i18n="importantBoundary">重要边界</strong><p data-i18n="boundaryCopy">个人网页订阅的 5 小时 / 7 天 / 月度窗口不能直接接入。只能连接你有权使用且允许此用途的官方 API。ACU 是站内记账单位，不是供应商额度、现金或可转售资产。</p></div></section>
+        </div>
+        <div class="empty-view" id="view-settings" hidden><p class="section-kicker" data-i18n="policiesLabel">策略</p><h2 data-i18n="navSettings">规则设置</h2><p data-i18n="settingsCopy">设置成员上限、到期提醒和“个人优先”的共享策略。</p><div class="settings-list"><label><span><strong data-i18n="personalFirst">个人额度优先</strong><small data-i18n="personalFirstCopy">每个成员先消耗自己的余额，再使用共享池</small></span><input data-setting="personal-first" type="checkbox" checked /></label><label><span><strong data-i18n="allowSharing">闲置额度允许共享</strong><small data-i18n="allowSharingCopy">仅对明确授权的额度开放，成员可随时撤回</small></span><input data-setting="allow-sharing" type="checkbox" checked /></label><label><span><strong data-i18n="lowBalanceAlert">额度低于 20% 时提醒</strong><small data-i18n="lowBalanceAlertCopy">向管理员发送提醒</small></span><input data-setting="low-balance-alert" type="checkbox" checked /></label><label><span><strong data-i18n="readonlyMembers">新成员默认只读</strong><small data-i18n="readonlyMembersCopy">需要管理员批准后才能调用</small></span><input data-setting="readonly-members" type="checkbox" checked /></label></div></div>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="modal-backdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close icon-button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button><p class="section-kicker" id="modal-kicker">CAPACITYMESH</p><h2 id="modal-title" data-i18n="modalAddTitle">添加一笔额度</h2><p id="modal-copy" data-i18n="modalAddCopy">填写本次授权额度，系统会记录来源和可用范围。</p><form id="modal-form"><label><span data-i18n="quotaSource">额度来源</span><select id="source-select"><option>Claude 3.5 Sonnet · Anthropic</option><option>GPT-4o · OpenAI</option><option>Gemini 1.5 Pro · Google</option></select></label><label><span data-i18n="shareableTokens">可共享 token 数</span><input type="number" value="12" min="1" /></label><label class="checkbox-label"><input type="checkbox" checked /><span data-i18n="confirmShare">我确认这笔额度允许在当前工作区共享</span></label><button class="button button-accent" type="submit" id="modal-submit"><span data-i18n="modalAddSubmit">确认加入共享池</span><i data-lucide="arrow-up-right"></i></button></form><div class="modal-success" id="modal-success" hidden><div class="success-mark"><i data-lucide="check"></i></div><h3 data-i18n="addedSuccess">已加入共享池</h3><p data-i18n="addedSuccessCopy">这笔额度已记录，成员可以按规则申请使用。</p><button class="button button-dark" data-close-modal data-i18n="backOverview">回到总览</button></div></div></div>
+
+    <div class="toast" id="toast" role="status"><i data-lucide="check-circle-2"></i><span data-i18n="operationComplete">操作已完成</span></div>
+    <script src="app.js?v=20260904-3"></script>
+  </body>
+</html>

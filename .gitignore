@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
+
+# 本地浏览器验收截图
+*.png
+
