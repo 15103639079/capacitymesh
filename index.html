@@ -49,11 +49,11 @@
 
         <div class="sidebar-footer">
           <div class="security-chip"><span class="status-dot"></span><span data-i18n="auditEnabled">审计模式已开启</span></div>
-          <div class="user-row">
+          <button class="user-row user-account-trigger" data-auth-open type="button" aria-label="登录或管理账户">
             <div class="user-avatar">LM</div>
             <div class="user-copy"><strong data-i18n="userName">林默</strong><span data-i18n="administrator">管理员</span></div>
-            <button class="icon-button" aria-label="更多账户选项"><i data-lucide="more-horizontal"></i></button>
-          </div>
+            <span class="icon-button" aria-hidden="true"><i data-lucide="more-horizontal"></i></span>
+          </button>
         </div>
       </aside>
 
@@ -67,7 +67,7 @@
             </button>
             <label class="language-picker" aria-label="选择语言"><i data-lucide="languages"></i><select id="language-select"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option><option value="it">Italiano</option></select><i data-lucide="chevron-down"></i></label>
             <button class="icon-button" aria-label="通知"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
-            <button class="button button-dark" data-view-target="providers"><i data-lucide="plug-zap"></i><span data-i18n="contributeIdle">贡献闲置额度</span></button>
+            <button class="button button-ghost auth-topbar-button" data-auth-open><i data-lucide="log-in"></i><span data-i18n="authLogin">登录 / 注册</span></button><button class="button button-dark" data-view-target="providers"><i data-lucide="plug-zap"></i><span data-i18n="contributeIdle">贡献闲置额度</span></button>
           </div>
         </header>
 
@@ -201,6 +201,7 @@
     <div class="modal-backdrop" id="modal-backdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close icon-button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button><p class="section-kicker" id="modal-kicker">CAPACITYMESH</p><h2 id="modal-title" data-i18n="modalAddTitle">添加一笔额度</h2><p id="modal-copy" data-i18n="modalAddCopy">填写本次授权额度，系统会记录来源和可用范围。</p><form id="modal-form"><label><span data-i18n="quotaSource">额度来源</span><select id="source-select"><option>Claude 3.5 Sonnet · Anthropic</option><option>GPT-4o · OpenAI</option><option>Gemini 1.5 Pro · Google</option></select></label><label><span data-i18n="shareableTokens">可共享 token 数</span><input type="number" value="12" min="1" /></label><label class="checkbox-label"><input type="checkbox" checked /><span data-i18n="confirmShare">我确认这笔额度允许在当前工作区共享</span></label><button class="button button-accent" type="submit" id="modal-submit"><span data-i18n="modalAddSubmit">确认加入共享池</span><i data-lucide="arrow-up-right"></i></button></form><div class="modal-success" id="modal-success" hidden><div class="success-mark"><i data-lucide="check"></i></div><h3 data-i18n="addedSuccess">已加入共享池</h3><p data-i18n="addedSuccessCopy">这笔额度已记录，成员可以按规则申请使用。</p><button class="button button-dark" data-close-modal data-i18n="backOverview">回到总览</button></div></div></div>
 
     <div class="toast" id="toast" role="status"><i data-lucide="check-circle-2"></i><span data-i18n="operationComplete">操作已完成</span></div>
+    <div class="auth-backdrop" id="auth-backdrop" hidden><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="modal-close icon-button" data-auth-close type="button" aria-label="关闭"><i data-lucide="x"></i></button><p class="section-kicker" data-i18n="authKicker">CAPACITYMESH ACCOUNT</p><h2 id="auth-title" data-i18n="authLoginTitle">登录 CapacityMesh</h2><p class="auth-copy" data-i18n="authCopy">使用邮箱保存你的工作区、ACU 账本和节点设置。</p><div class="auth-tabs" role="tablist"><button type="button" class="active" data-auth-mode="login" data-i18n="authLogin">登录</button><button type="button" data-auth-mode="register" data-i18n="authRegister">注册</button></div><form id="auth-form"><label><span data-i18n="authEmail">邮箱</span><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com" /></label><label><span data-i18n="authPassword">密码</span><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="至少 8 位" /></label><label id="auth-confirm-field" hidden><span data-i18n="authConfirm">确认密码</span><input id="auth-confirm" type="password" autocomplete="new-password" minlength="8" /></label><p class="auth-error" id="auth-error" role="alert" hidden></p><button class="button button-accent" type="submit" id="auth-submit" data-i18n="authLogin">登录</button></form><div class="auth-session" id="auth-session" hidden><div class="auth-session-icon"><i data-lucide="shield-check"></i></div><strong id="auth-session-email"></strong><span data-i18n="authSessionCopy">此设备已保存登录状态</span><button class="button button-outline" id="auth-logout" type="button" data-i18n="authLogout">退出登录</button></div><p class="auth-note" data-i18n="authLocalNote">演示版仅在本设备保存账户信息；正式上线需接入服务端鉴权和邮箱验证。</p></section></div>
     <script defer src="app.js?v=20260904-5"></script>
   </body>
 </html>

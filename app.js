@@ -182,6 +182,8 @@ Object.assign(i18n.fr, {appearance:'Apparence',appearanceCopy:'Mode clair confor
 Object.assign(i18n.es, {appearance:'Apariencia',appearanceCopy:'Elige claro cómodo, oscuro o según el dispositivo',themeSystem:'Auto',themeLight:'Claro',themeDark:'Oscuro',themeChanged:'Apariencia actualizada'});
 Object.assign(i18n.pt, {appearance:'Aparência',appearanceCopy:'Escolha claro confortável, escuro ou conforme o dispositivo',themeSystem:'Automático',themeLight:'Claro',themeDark:'Escuro',themeChanged:'Aparência atualizada'});
 Object.assign(i18n.it, {appearance:'Aspetto',appearanceCopy:'Scegli chiaro riposante, scuro o segui il dispositivo',themeSystem:'Auto',themeLight:'Chiaro',themeDark:'Scuro',themeChanged:'Aspetto aggiornato'});
+Object.assign(i18n['zh-CN'], {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'登录',authRegister:'注册',authLoginTitle:'登录 CapacityMesh',authRegisterTitle:'注册 CapacityMesh',authCopy:'使用邮箱保存你的工作区、ACU 账本和节点设置。',authEmail:'邮箱',authPassword:'密码',authConfirm:'确认密码',authSessionCopy:'此设备已保存登录状态',authLogout:'退出登录',authLocalNote:'演示版仅在本设备保存账户信息；正式上线需接入服务端鉴权和邮箱验证。',authRequired:'请输入邮箱和密码',authPasswordShort:'密码至少需要 8 位',authMismatch:'两次密码不一致',authExists:'该邮箱已注册，请直接登录',authInvalid:'邮箱或密码不正确',authRegistered:'注册成功，已自动登录',authLoggedOut:'已退出登录'});
+Object.assign(i18n.en, {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'Log in',authRegister:'Sign up',authLoginTitle:'Log in to CapacityMesh',authRegisterTitle:'Create your CapacityMesh account',authCopy:'Use your email to save your workspace, ACU ledger, and node settings.',authEmail:'Email',authPassword:'Password',authConfirm:'Confirm password',authSessionCopy:'This device has an active session',authLogout:'Log out',authLocalNote:'Demo accounts stay on this device. Production requires server authentication and email verification.',authRequired:'Enter your email and password',authPasswordShort:'Password must be at least 8 characters',authMismatch:'Passwords do not match',authExists:'This email is already registered. Log in instead.',authInvalid:'Email or password is incorrect',authRegistered:'Account created and signed in',authLoggedOut:'Logged out'});
 
 let currentLocale = 'zh-CN';
 const translate = (key) => i18n[currentLocale]?.[key] ?? i18n.en[key] ?? i18n['zh-CN'][key] ?? key;
@@ -547,6 +549,55 @@ function showToast(message) {
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => toast.classList.remove('show'), 2600);
 }
+
+// 本地演示鉴权：正式环境必须替换为服务端会话与邮箱验证。
+const authBackdrop = document.querySelector('#auth-backdrop');
+const authForm = document.querySelector('#auth-form');
+const authEmail = document.querySelector('#auth-email');
+const authPassword = document.querySelector('#auth-password');
+const authConfirm = document.querySelector('#auth-confirm');
+const authConfirmField = document.querySelector('#auth-confirm-field');
+const authError = document.querySelector('#auth-error');
+const authSubmit = document.querySelector('#auth-submit');
+const authSession = document.querySelector('#auth-session');
+const authSessionEmail = document.querySelector('#auth-session-email');
+let authMode = 'login';
+const authUsersKey = 'capacitymesh:auth-users';
+const authSessionKey = 'capacitymesh:auth-session';
+const readAuthUsers = () => { try { return JSON.parse(storage?.getItem(authUsersKey) || '{}'); } catch { return {}; } };
+const hashAuthPassword = async (value) => {
+  if (window.crypto?.subtle) { const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)); return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+  return value;
+};
+function renderAuthState() {
+  const session = storage?.getItem(authSessionKey);
+  const loggedIn = Boolean(session);
+  authForm.hidden = loggedIn; authSession.hidden = !loggedIn;
+  if (loggedIn) authSessionEmail.textContent = session;
+  document.querySelectorAll('[data-auth-open] [data-i18n="authLogin"],.auth-topbar-button [data-i18n="authLogin"]').forEach((node) => { node.textContent = loggedIn ? translate('authLogout') : translate('authLogin'); });
+}
+function setAuthMode(mode) {
+  authMode = mode; authConfirmField.hidden = mode !== 'register'; authConfirm.required = mode === 'register';
+  document.querySelectorAll('[data-auth-mode]').forEach((button) => button.classList.toggle('active', button.dataset.authMode === mode));
+  document.querySelector('#auth-title').textContent = translate(mode === 'login' ? 'authLoginTitle' : 'authRegisterTitle'); authSubmit.textContent = translate(mode === 'login' ? 'authLogin' : 'authRegister'); authError.hidden = true;
+}
+function openAuth() { renderAuthState(); setAuthMode('login'); authBackdrop?.removeAttribute('hidden'); document.body.style.overflow = 'hidden'; authEmail?.focus(); window.lucide?.createIcons(); }
+function closeAuth() { authBackdrop.hidden = true; document.body.style.overflow = ''; authError.hidden = true; }
+document.addEventListener('click', (event) => { if (event.target.closest('[data-auth-open]')) openAuth(); if (event.target.closest('[data-auth-close]') || event.target === authBackdrop) closeAuth(); if (event.target.closest('[data-auth-mode]')) setAuthMode(event.target.closest('[data-auth-mode]').dataset.authMode); if (event.target.closest('#auth-logout')) { storage?.removeItem(authSessionKey); renderAuthState(); showToast(translate('authLoggedOut')); } });
+document.querySelectorAll('[data-auth-open]').forEach((button) => button.addEventListener('click', openAuth));
+authForm?.addEventListener('submit', async (event) => {
+  event.preventDefault(); const email = authEmail.value.trim().toLowerCase(); const password = authPassword.value; const users = readAuthUsers();
+  if (!email || !password) return (authError.textContent = translate('authRequired'), authError.hidden = false);
+  if (password.length < 8) return (authError.textContent = translate('authPasswordShort'), authError.hidden = false);
+  if (authMode === 'register' && password !== authConfirm.value) return (authError.textContent = translate('authMismatch'), authError.hidden = false);
+  const hash = await hashAuthPassword(password);
+  if (authMode === 'register') { if (users[email]) return (authError.textContent = translate('authExists'), authError.hidden = false); users[email] = hash; storage?.setItem(authUsersKey, JSON.stringify(users)); storage?.setItem(authSessionKey, email); showToast(translate('authRegistered')); }
+  else if (users[email] !== hash) return (authError.textContent = translate('authInvalid'), authError.hidden = false);
+  else { storage?.setItem(authSessionKey, email); showToast(translate('authLogin')); }
+  closeAuth(); renderAuthState();
+});
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && authBackdrop && !authBackdrop.hidden) closeAuth(); });
+renderAuthState();
 
 const savedLocale = storage?.getItem('quota-language');
 const browserLocale = typeof navigator !== 'undefined' ? navigator.language : 'zh-CN';
