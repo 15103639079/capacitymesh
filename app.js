@@ -556,3 +556,4 @@ hydrateContributionForm();
 persistLedger();
 applyLanguage(initialLocale);
 window.lucide?.createIcons();
+window.addEventListener('load', () => window.lucide?.createIcons(), { once: true });
