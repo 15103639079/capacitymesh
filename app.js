@@ -331,6 +331,10 @@ document.addEventListener('click', (event) => {
   if (event.target.closest('[data-pay-route]')) settleRoute();
 });
 
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && modalBackdrop && !modalBackdrop.hidden) closeModal();
+});
+
 modalForm.addEventListener('submit', (event) => {
   event.preventDefault();
   modalForm.hidden = true;

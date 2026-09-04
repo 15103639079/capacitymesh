@@ -44,3 +44,16 @@ html[data-theme="light"] .receipt-head,html[data-theme="light"] .ledger-table-he
 html[data-theme="light"] .language-picker select{color:var(--control-ink)}html[data-theme="light"] .language-picker select option{background:#fff;color:#243029}html[data-theme="light"] .modal-backdrop{background:rgba(30,40,34,.38)}html[data-theme="light"] .toast{background:#243029;color:#fff}
 @media(max-width:760px){.theme-toggle{width:32px;padding:0}.theme-toggle span{display:none}.appearance-panel{align-items:flex-start;flex-direction:column}.theme-options{width:100%}.theme-options button{flex:1;justify-content:center}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* Mobile navigation and overflow guardrails */
+body{overflow-x:hidden}
+@media(max-width:760px){
+  .sidebar{overflow:hidden}
+  .nav-group-bottom{display:flex;margin:0;padding-top:2px;overflow-x:auto;scrollbar-width:none}
+  .nav-group-bottom::-webkit-scrollbar{display:none}
+  .nav-group-bottom .nav-item{padding:8px 10px}
+  .nav-group-bottom .nav-item span{font-size:11px}
+  .nav-group-bottom .nav-item svg{width:14px;height:14px}
+  .topbar-actions{min-width:0}
+  .topbar .button{max-width:118px;overflow:hidden;text-overflow:ellipsis}
+}
