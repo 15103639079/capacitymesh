@@ -18,6 +18,8 @@ const storage = (() => {
   try { return window.localStorage; } catch { return null; }
 })();
 const languageSelect = document.querySelector('#language-select');
+const themeToggle = document.querySelector('#theme-toggle');
+const themeMeta = document.querySelector('#theme-color-meta');
 const contributionForm = document.querySelector('#contribution-form');
 const contributionProvider = document.querySelector('#contribution-provider');
 const contributionModel = document.querySelector('#contribution-model');
@@ -170,6 +172,16 @@ Object.assign(i18n.fr, {modalHowTitle:'Trois étapes de la capacité inactive à
 Object.assign(i18n.es, {modalHowTitle:'Tres pasos de capacidad ociosa a inferencia futura',modalHowCopy:'1. Autorizar un nodo API  2. Atender una solicitud real y verificar el uso  3. Ganar ACU para capacidad futura de la red.',flowTitle:'Cómo fluye la capacidad entre ciclos',flowCopy:'Capacidad ociosa actual → solicitud real → ACU verificadas → inferencia futura. Se conserva el derecho de servicio.'});
 Object.assign(i18n.pt, {modalHowTitle:'Três etapas da capacidade ociosa à inferência futura',modalHowCopy:'1. Autorizar um nó de API  2. Atender uma solicitação real e verificar o uso  3. Ganhar ACU para capacidade futura da rede.',flowTitle:'Como a capacidade atravessa ciclos',flowCopy:'Capacidade ociosa atual → solicitação real → ACU verificadas → inferência futura. O direito de serviço é preservado.'});
 Object.assign(i18n.it, {modalHowTitle:'Tre passaggi dalla capacità inattiva all’inferenza futura',modalHowCopy:'1. Autorizza un nodo API  2. Servi una richiesta reale e verifica l’uso  3. Guadagna ACU per la capacità futura della rete.',flowTitle:'Come la capacità attraversa i cicli',flowCopy:'Capacità inattiva attuale → richiesta reale → ACU verificate → inferenza futura. Si conserva il diritto di servizio.'});
+Object.assign(i18n['zh-CN'], {appearance:'显示模式',appearanceCopy:'选择护眼浅色、深色，或跟随设备设置',themeSystem:'自动',themeLight:'浅色',themeDark:'深色',themeChanged:'显示模式已切换'});
+Object.assign(i18n['zh-TW'], {appearance:'顯示模式',appearanceCopy:'選擇護眼淺色、深色，或跟隨裝置設定',themeSystem:'自動',themeLight:'淺色',themeDark:'深色',themeChanged:'顯示模式已切換'});
+Object.assign(i18n.en, {appearance:'Appearance',appearanceCopy:'Choose eye-friendly light, dark, or follow your device',themeSystem:'Auto',themeLight:'Light',themeDark:'Dark',themeChanged:'Appearance updated'});
+Object.assign(i18n.ja, {appearance:'表示モード',appearanceCopy:'目に優しいライト、ダーク、端末設定を選択',themeSystem:'自動',themeLight:'ライト',themeDark:'ダーク',themeChanged:'表示モードを変更しました'});
+Object.assign(i18n.ko, {appearance:'화면 모드',appearanceCopy:'눈이 편한 라이트, 다크 또는 기기 설정 사용',themeSystem:'자동',themeLight:'라이트',themeDark:'다크',themeChanged:'화면 모드가 변경됨'});
+Object.assign(i18n.de, {appearance:'Darstellung',appearanceCopy:'Augenfreundlich hell, dunkel oder nach Gerät',themeSystem:'Automatisch',themeLight:'Hell',themeDark:'Dunkel',themeChanged:'Darstellung aktualisiert'});
+Object.assign(i18n.fr, {appearance:'Apparence',appearanceCopy:'Mode clair confortable, sombre ou réglage de l’appareil',themeSystem:'Auto',themeLight:'Clair',themeDark:'Sombre',themeChanged:'Apparence mise à jour'});
+Object.assign(i18n.es, {appearance:'Apariencia',appearanceCopy:'Elige claro cómodo, oscuro o según el dispositivo',themeSystem:'Auto',themeLight:'Claro',themeDark:'Oscuro',themeChanged:'Apariencia actualizada'});
+Object.assign(i18n.pt, {appearance:'Aparência',appearanceCopy:'Escolha claro confortável, escuro ou conforme o dispositivo',themeSystem:'Automático',themeLight:'Claro',themeDark:'Escuro',themeChanged:'Aparência atualizada'});
+Object.assign(i18n.it, {appearance:'Aspetto',appearanceCopy:'Scegli chiaro riposante, scuro o segui il dispositivo',themeSystem:'Auto',themeLight:'Chiaro',themeDark:'Scuro',themeChanged:'Aspetto aggiornato'});
 
 let currentLocale = 'zh-CN';
 const translate = (key) => i18n[currentLocale]?.[key] ?? i18n.en[key] ?? i18n['zh-CN'][key] ?? key;
@@ -189,7 +201,57 @@ function applyLanguage(locale) {
   if (typeof activeModalType !== 'undefined' && activeModalType) syncModalCopy(activeModalType);
   if (typeof receiptEntries !== 'undefined') renderContributionState();
   if (typeof ledgerEntries !== 'undefined') renderLedgerState();
+  syncThemeControls();
 }
+
+const themeModes = ['system', 'light', 'dark'];
+const themeIcons = { system: 'monitor', light: 'sun', dark: 'moon' };
+const themeKeys = { system: 'themeSystem', light: 'themeLight', dark: 'themeDark' };
+const colorSchemeQuery = window.matchMedia?.('(prefers-color-scheme: light)');
+
+function resolvedTheme(mode) {
+  return mode === 'system' ? (colorSchemeQuery?.matches ? 'light' : 'dark') : mode;
+}
+
+function syncThemeControls() {
+  const mode = document.documentElement.dataset.themeMode || 'system';
+  const label = translate(themeKeys[mode]);
+  if (themeToggle) {
+    themeToggle.innerHTML = `<i data-lucide="${themeIcons[mode]}" aria-hidden="true"></i><span data-theme-label>${label}</span>`;
+    themeToggle.setAttribute('aria-label', `${translate('appearance')} · ${label}`);
+    themeToggle.title = label;
+  }
+  document.querySelectorAll('[data-theme-option]').forEach((button) => {
+    const active = button.dataset.themeOption === mode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  window.lucide?.createIcons();
+}
+
+function applyTheme(mode, notify = false) {
+  const safeMode = themeModes.includes(mode) ? mode : 'system';
+  const effective = resolvedTheme(safeMode);
+  document.documentElement.dataset.themeMode = safeMode;
+  document.documentElement.dataset.theme = effective;
+  themeMeta?.setAttribute('content', effective === 'light' ? '#f3f5f0' : '#111614');
+  storage?.setItem('capacitymesh:theme', safeMode);
+  syncThemeControls();
+  if (notify) showToast(translate('themeChanged'));
+}
+
+themeToggle?.addEventListener('click', () => {
+  const current = document.documentElement.dataset.themeMode || 'system';
+  applyTheme(themeModes[(themeModes.indexOf(current) + 1) % themeModes.length], true);
+});
+
+document.querySelectorAll('[data-theme-option]').forEach((button) => {
+  button.addEventListener('click', () => applyTheme(button.dataset.themeOption, true));
+});
+
+colorSchemeQuery?.addEventListener?.('change', () => {
+  if (document.documentElement.dataset.themeMode === 'system') applyTheme('system');
+});
 
 const routeModels = [
   { name: 'Gemini 1.5 Flash', provider: 'Google', icon: '✦', kind: 'model-gemini', price: 0.35, quality: 1, expiry: 5, balance: 41.0 },
@@ -485,6 +547,7 @@ function showToast(message) {
 const savedLocale = storage?.getItem('quota-language');
 const browserLocale = typeof navigator !== 'undefined' ? navigator.language : 'zh-CN';
 const initialLocale = savedLocale || (i18n[browserLocale] ? browserLocale : Object.keys(i18n).find((locale) => browserLocale?.startsWith(locale.split('-')[0]))) || 'zh-CN';
+applyTheme(storage?.getItem('capacitymesh:theme') || 'system');
 hydrateContributionForm();
 persistLedger();
 applyLanguage(initialLocale);

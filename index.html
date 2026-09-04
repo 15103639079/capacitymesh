@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#111614" />
+    <meta name="theme-color" content="#111614" id="theme-color-meta" />
     <title>CapacityMesh · AI 容量清算网络</title>
+    <script>try{const m=localStorage.getItem('capacitymesh:theme')||'system';const d=m==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m;document.documentElement.dataset.theme=d;document.documentElement.dataset.themeMode=m}catch{document.documentElement.dataset.theme='dark';document.documentElement.dataset.themeMode='system'}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -61,6 +62,9 @@
           <div class="breadcrumb"><span data-i18n="workspaceName">Acme 创作组</span><i data-lucide="chevron-right"></i><strong data-i18n="navOverview">总览</strong></div>
           <div class="topbar-actions">
             <div class="live-indicator"><span class="live-dot"></span><span data-i18n="demoData">演示数据</span></div>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换显示模式" title="跟随系统">
+              <i data-lucide="monitor" aria-hidden="true"></i><span data-theme-label>自动</span>
+            </button>
             <label class="language-picker" aria-label="选择语言"><i data-lucide="languages"></i><select id="language-select"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option><option value="it">Italiano</option></select><i data-lucide="chevron-down"></i></label>
             <button class="icon-button" aria-label="通知"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
             <button class="button button-dark" data-view-target="providers"><i data-lucide="plug-zap"></i><span data-i18n="contributeIdle">贡献闲置额度</span></button>
@@ -190,13 +194,13 @@
 
           <section class="contribution-boundary"><i data-lucide="shield-alert"></i><div><strong data-i18n="importantBoundary">重要边界</strong><p data-i18n="boundaryCopy">个人网页订阅的 5 小时 / 7 天 / 月度窗口不能直接接入。只能连接你有权使用且允许此用途的官方 API。ACU 是站内记账单位，不是供应商额度、现金或可转售资产。</p></div></section>
         </div>
-        <div class="empty-view" id="view-settings" hidden><p class="section-kicker" data-i18n="policiesLabel">策略</p><h2 data-i18n="navSettings">规则设置</h2><p data-i18n="settingsCopy">设置成员上限、到期提醒和“个人优先”的共享策略。</p><div class="settings-list"><label><span><strong data-i18n="personalFirst">个人额度优先</strong><small data-i18n="personalFirstCopy">每个成员先消耗自己的余额，再使用共享池</small></span><input data-setting="personal-first" type="checkbox" checked /></label><label><span><strong data-i18n="allowSharing">闲置额度允许共享</strong><small data-i18n="allowSharingCopy">仅对明确授权的额度开放，成员可随时撤回</small></span><input data-setting="allow-sharing" type="checkbox" checked /></label><label><span><strong data-i18n="lowBalanceAlert">额度低于 20% 时提醒</strong><small data-i18n="lowBalanceAlertCopy">向管理员发送提醒</small></span><input data-setting="low-balance-alert" type="checkbox" checked /></label><label><span><strong data-i18n="readonlyMembers">新成员默认只读</strong><small data-i18n="readonlyMembersCopy">需要管理员批准后才能调用</small></span><input data-setting="readonly-members" type="checkbox" checked /></label></div></div>
+        <div class="empty-view" id="view-settings" hidden><p class="section-kicker" data-i18n="policiesLabel">策略</p><h2 data-i18n="navSettings">规则设置</h2><p data-i18n="settingsCopy">设置成员上限、到期提醒和“个人优先”的共享策略。</p><section class="appearance-panel"><div><strong data-i18n="appearance">显示模式</strong><small data-i18n="appearanceCopy">选择护眼浅色、深色，或跟随设备设置</small></div><div class="theme-options" role="group" aria-label="显示模式"><button type="button" data-theme-option="system"><i data-lucide="monitor"></i><span data-i18n="themeSystem">自动</span></button><button type="button" data-theme-option="light"><i data-lucide="sun"></i><span data-i18n="themeLight">浅色</span></button><button type="button" data-theme-option="dark"><i data-lucide="moon"></i><span data-i18n="themeDark">深色</span></button></div></section><div class="settings-list"><label><span><strong data-i18n="personalFirst">个人额度优先</strong><small data-i18n="personalFirstCopy">每个成员先消耗自己的余额，再使用共享池</small></span><input data-setting="personal-first" type="checkbox" checked /></label><label><span><strong data-i18n="allowSharing">闲置额度允许共享</strong><small data-i18n="allowSharingCopy">仅对明确授权的额度开放，成员可随时撤回</small></span><input data-setting="allow-sharing" type="checkbox" checked /></label><label><span><strong data-i18n="lowBalanceAlert">额度低于 20% 时提醒</strong><small data-i18n="lowBalanceAlertCopy">向管理员发送提醒</small></span><input data-setting="low-balance-alert" type="checkbox" checked /></label><label><span><strong data-i18n="readonlyMembers">新成员默认只读</strong><small data-i18n="readonlyMembersCopy">需要管理员批准后才能调用</small></span><input data-setting="readonly-members" type="checkbox" checked /></label></div></div>
       </main>
     </div>
 
     <div class="modal-backdrop" id="modal-backdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close icon-button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button><p class="section-kicker" id="modal-kicker">CAPACITYMESH</p><h2 id="modal-title" data-i18n="modalAddTitle">添加一笔额度</h2><p id="modal-copy" data-i18n="modalAddCopy">填写本次授权额度，系统会记录来源和可用范围。</p><form id="modal-form"><label><span data-i18n="quotaSource">额度来源</span><select id="source-select"><option>Claude 3.5 Sonnet · Anthropic</option><option>GPT-4o · OpenAI</option><option>Gemini 1.5 Pro · Google</option></select></label><label><span data-i18n="shareableTokens">可共享 token 数</span><input type="number" value="12" min="1" /></label><label class="checkbox-label"><input type="checkbox" checked /><span data-i18n="confirmShare">我确认这笔额度允许在当前工作区共享</span></label><button class="button button-accent" type="submit" id="modal-submit"><span data-i18n="modalAddSubmit">确认加入共享池</span><i data-lucide="arrow-up-right"></i></button></form><div class="modal-success" id="modal-success" hidden><div class="success-mark"><i data-lucide="check"></i></div><h3 data-i18n="addedSuccess">已加入共享池</h3><p data-i18n="addedSuccessCopy">这笔额度已记录，成员可以按规则申请使用。</p><button class="button button-dark" data-close-modal data-i18n="backOverview">回到总览</button></div></div></div>
 
     <div class="toast" id="toast" role="status"><i data-lucide="check-circle-2"></i><span data-i18n="operationComplete">操作已完成</span></div>
-    <script src="app.js?v=20260904-3"></script>
+    <script src="app.js?v=20260904-4"></script>
   </body>
 </html>
