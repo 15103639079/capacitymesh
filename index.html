@@ -169,6 +169,8 @@
               <div class="panel-title"><div><p class="section-kicker" data-i18n="nodeSetup">节点设置</p><h3 data-i18n="configureContribution">配置贡献窗口</h3></div><i data-lucide="sliders-horizontal"></i></div>
               <label class="contribution-field"><span data-i18n="apiProvider">API 供应商</span><select id="contribution-provider"><option>OpenAI</option><option>Anthropic</option><option>Google</option></select></label>
               <label class="contribution-field"><span data-i18n="model">Model 模型</span><select id="contribution-model"><option>GPT-4o mini</option><option>GPT-4o</option><option>Claude 3.5 Sonnet</option><option>Gemini 1.5 Flash</option></select></label>
+              <label class="contribution-field"><span data-i18n="planType">套餐类型</span><select id="contribution-plan"></select></label>
+              <p class="plan-hint" id="contribution-plan-hint" data-i18n="planHint">请选择与你的模型和供应商一致的官方 API 套餐。</p>
               <label class="contribution-field"><span data-i18n="idleWindow">闲置共享时段</span><select id="contribution-window"><option value="night" data-i18n="windowNight">00:00–08:00 · 本地时间</option><option value="work" data-i18n="windowWork">09:00–18:00 · 本地时间</option><option value="weekend" data-i18n="windowWeekend">仅周末</option></select></label>
               <label class="contribution-field"><span data-i18n="dailyCap">每日贡献上限</span><span class="input-with-unit"><input id="contribution-cap" type="number" min="1" max="100" value="5" /><em>M token</em></span></label>
               <label class="router-toggle contribution-toggle"><span><strong data-i18n="personalPriority">个人请求绝对优先</strong><small data-i18n="personalPriorityCopy">检测到你开始使用时，共享会立即暂停</small></span><input type="checkbox" checked /></label>
