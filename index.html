@@ -173,6 +173,7 @@
               <label class="contribution-field"><span data-i18n="capacityReference">账单项目 / 合同标识</span><input id="contribution-reference" type="text" maxlength="64" placeholder="例如：prod-gemini-apac" /></label>
               <label class="contribution-field"><span data-i18n="sharingScope">调度范围</span><select id="contribution-scope"><option value="workspace" data-i18n="scopeWorkspace">仅当前企业工作区</option><option value="contract" data-i18n="scopeContract">跨组织（需供应商书面授权）</option></select></label>
               <p class="plan-hint" id="contribution-plan-hint" data-i18n="planHint">只连接已获授权调度的官方 API 账户或企业合同容量。</p>
+              <p class="pool-id-line"><span data-i18n="poolId">独立容量池</span><code id="contribution-pool-id">alibaba-cloud/qwen3-max/prepaid</code></p>
               <label class="contribution-field"><span data-i18n="idleWindow">闲置共享时段</span><select id="contribution-window"><option value="night" data-i18n="windowNight">00:00–08:00 · 本地时间</option><option value="work" data-i18n="windowWork">09:00–18:00 · 本地时间</option><option value="weekend" data-i18n="windowWeekend">仅周末</option></select></label>
               <label class="contribution-field"><span data-i18n="dailyCap">每日贡献上限</span><span class="input-with-unit"><input id="contribution-cap" type="number" min="1" max="100" value="5" /><em>M token</em></span></label>
               <label class="router-toggle contribution-toggle"><span><strong data-i18n="personalPriority">个人请求绝对优先</strong><small data-i18n="personalPriorityCopy">检测到你开始使用时，共享会立即暂停</small></span><input type="checkbox" checked /></label>
