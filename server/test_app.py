@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+import json
+import os
+import tempfile
+import threading
+import unittest
+import uuid
+from http.cookiejar import CookieJar
+from urllib.error import HTTPError
+from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
+
+from app import CapacityMeshApp, Handler, ThreadingServer, now
+
+
+class ApiClient(object):
+    def __init__(self, base_url):
+        self.base_url = base_url
+        self.opener = build_opener(HTTPCookieProcessor(CookieJar()))
+
+    def call(self, method, path, body=None, headers=None):
+        data = json.dumps(body or {}).encode("utf-8") if method == "POST" else None
+        request = Request(self.base_url + path, data=data, method=method)
+        if data is not None:
+            request.add_header("Content-Type", "application/json")
+        for key, value in (headers or {}).items():
+            request.add_header(key, value)
+        try:
+            with self.opener.open(request, timeout=5) as response:
+                return response.status, json.loads(response.read().decode("utf-8"))
+        except HTTPError as error:
+            return error.code, json.loads(error.read().decode("utf-8"))
+
+
+class CapacityMeshIntegrationTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.db_path = os.path.join(self.temp.name, "test.db")
+        self.app = CapacityMeshApp(self.db_path)
+        self.server = ThreadingServer(("127.0.0.1", 0), Handler)
+        self.server.app = self.app
+        self.thread = threading.Thread(target=self.server.serve_forever)
+        self.thread.daemon = True
+        self.thread.start()
+        self.base_url = "http://127.0.0.1:%d" % self.server.server_port
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(2)
+        self.temp.cleanup()
+
+    def register(self, email):
+        client = ApiClient(self.base_url)
+        status, payload = client.call("POST", "/api/auth/register", {"email": email, "password": "correct-horse-123"})
+        self.assertEqual(status, 201)
+        return client, payload["user"]
+
+    def seed_pool(self, user_id, pool, credits):
+        connection = self.app.db.connect()
+        connection.execute(
+            "INSERT INTO ledger_entries VALUES (?, ?, ?, 'pilot_credit', ?, NULL, NULL, ?)",
+            ("led_" + uuid.uuid4().hex, user_id, pool, credits, now()),
+        )
+        connection.commit()
+        connection.close()
+
+    def test_cross_user_settlement_is_idempotent_and_persistent(self):
+        health_status, health = ApiClient(self.base_url).call("GET", "/api/health")
+        self.assertEqual((health_status, health["status"]), (200, "ok"))
+
+        contributor, contributor_user = self.register("node@example.com")
+        requester, requester_user = self.register("requester@example.com")
+
+        rejected_status, rejected = contributor.call("POST", "/api/nodes/enroll", {
+            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5", "plan": "personal-plan",
+            "license": "personal-restricted", "scope": "private",
+        })
+        self.assertEqual((rejected_status, rejected["error"]["code"]), (403, "LICENSE_NOT_SHAREABLE"))
+
+        node_status, node = contributor.call("POST", "/api/nodes/enroll", {
+            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5", "plan": "prepaid",
+            "license": "personal-api", "scope": "network",
+        })
+        self.assertEqual(node_status, 201)
+        self.seed_pool(requester_user["id"], node["pool"], 10000)
+
+        headers = {"Idempotency-Key": "same-request-1"}
+        request_status, inference = requester.call("POST", "/api/inference", {
+            "pool": node["pool"], "prompt": "Return pong", "max_tokens": 64,
+        }, headers)
+        self.assertEqual(request_status, 202)
+        duplicate_status, duplicate = requester.call("POST", "/api/inference", {
+            "pool": node["pool"], "prompt": "ignored duplicate", "max_tokens": 64,
+        }, headers)
+        self.assertEqual((duplicate_status, duplicate["id"]), (202, inference["id"]))
+
+        node_headers = {"Authorization": "Node " + node["node_token"]}
+        poll_status, polled = ApiClient(self.base_url).call("POST", "/api/nodes/poll", {}, node_headers)
+        self.assertEqual((poll_status, polled["task"]["id"]), (200, inference["id"]))
+
+        receipt = {
+            "request_id": inference["id"], "provider_receipt_id": "mimo-receipt-001",
+            "input_tokens": 100, "output_tokens": 50,
+            "response": {"id": "mimo-receipt-001", "choices": [{"message": {"content": "pong"}}]},
+        }
+        settle_status, settled = ApiClient(self.base_url).call("POST", "/api/nodes/complete", receipt, node_headers)
+        self.assertEqual((settle_status, settled["status"], settled["credits"]), (200, "settled", 105))
+        repeat_status, repeated = ApiClient(self.base_url).call("POST", "/api/nodes/complete", receipt, node_headers)
+        self.assertEqual((repeat_status, repeated["status"]), (200, "already_settled"))
+
+        result_status, result = requester.call("GET", "/api/inference/" + inference["id"])
+        self.assertEqual((result_status, result["status"], result["response"]["choices"][0]["message"]["content"]), (200, "succeeded", "pong"))
+        _, requester_ledger = requester.call("GET", "/api/ledger")
+        _, contributor_ledger = contributor.call("GET", "/api/ledger")
+        self.assertEqual(requester_ledger["balances"][0]["balance"], 9895)
+        self.assertEqual(contributor_ledger["balances"][0]["balance"], 105)
+
+        restarted = CapacityMeshApp(self.db_path)
+        connection = restarted.db.connect()
+        self.assertEqual(restarted.db.balance(connection, contributor_user["id"], node["pool"]), 105)
+        connection.close()
+
+    def test_auth_and_balance_guards(self):
+        client, _ = self.register("guard@example.com")
+        bad_status, bad = client.call("POST", "/api/inference", {"pool": "x/y/prepaid", "prompt": "x"})
+        self.assertEqual((bad_status, bad["error"]["code"]), (400, "IDEMPOTENCY_KEY_REQUIRED"))
+        poor_status, poor = client.call("POST", "/api/inference", {"pool": "x/y/prepaid", "prompt": "x"}, {"Idempotency-Key": "poor"})
+        self.assertEqual((poor_status, poor["error"]["code"]), (402, "INSUFFICIENT_ACU"))
+        anon_status, anon = ApiClient(self.base_url).call("GET", "/api/ledger")
+        self.assertEqual((anon_status, anon["error"]["code"]), (401, "AUTH_REQUIRED"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
