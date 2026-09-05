@@ -186,6 +186,8 @@ Object.assign(i18n['zh-CN'], {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'登�
 Object.assign(i18n.en, {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'Log in',authRegister:'Sign up',authLoginTitle:'Log in to CapacityMesh',authRegisterTitle:'Create your CapacityMesh account',authCopy:'Use your email to save your workspace, ACU ledger, and node settings.',authEmail:'Email',authPassword:'Password',authConfirm:'Confirm password',authSessionCopy:'This device has an active session',authLogout:'Log out',authLocalNote:'Demo accounts stay on this device. Production requires server authentication and email verification.',authRequired:'Enter your email and password',authPasswordShort:'Password must be at least 8 characters',authMismatch:'Passwords do not match',authExists:'This email is already registered. Log in instead.',authInvalid:'Email or password is incorrect',authRegistered:'Account created and signed in',authLoggedOut:'Logged out'});
 Object.assign(i18n['zh-CN'], {planType:'容量来源类型',planHint:'只连接已获授权调度的官方 API 账户或企业合同容量。',planPrepaid:'官方 API 预付余额',planBilling:'官方 API 后付费账户',planReserved:'企业合同 / 预留容量',planPartner:'供应商合作容量',capacityReference:'账单项目 / 合同标识',sharingScope:'调度范围',scopeWorkspace:'仅当前企业工作区',scopeContract:'跨组织（需供应商书面授权）',poolId:'独立容量池',sharedUsageLabel:'共享使用',sharedUsageTitle:'成员怎样用上这个独立容量池',goRouting:'去智能路由',sharedStepOne:'管理员授权工作区成员',sharedStepOneCopy:'成员不接触贡献者的 API Key，只获得模型和 ACU 使用权限。',sharedStepTwo:'请求匹配对应模型池',sharedStepTwoCopy:'MiMo、百炼、Claude 等池分别路由，不跨模型扣减。',sharedStepThree:'调用后写入消费账本',sharedStepThreeCopy:'服务端核验 token、项目、成员和供应商回执，再扣减对应池余额。',windowAlways:'按预算和限流实时调度',windowCustom:'自定义闲置窗口 · 本地时间',planMismatch:'请确认模型、供应商与容量来源属于同一授权主体。',crossScopeLocked:'当前容量只允许企业工作区内部调度；跨组织需供应商书面授权。',providerNoteMimo:'MiMo Token Plan 使用 tp- 专属 Key；按量 API 使用 sk- Key，两者不可混用。',providerNoteAlibaba:'阿里百炼 Token Plan 使用 sk-sp- 专属 Key；普通 API 使用 sk- / sk-ws- Key。'});
 Object.assign(i18n.en, {planType:'Capacity source',planHint:'Connect only official API accounts or enterprise capacity authorized for orchestration.',planPrepaid:'Official API prepaid balance',planBilling:'Official API postpaid account',planReserved:'Enterprise contract / reserved capacity',planPartner:'Provider partner capacity',capacityReference:'Billing project / contract reference',sharingScope:'Routing scope',scopeWorkspace:'Current organization only',scopeContract:'Cross-organization (provider approval required)',poolId:'Isolated capacity pool',sharedUsageLabel:'Shared usage',sharedUsageTitle:'How members use this isolated pool',goRouting:'Open smart routing',sharedStepOne:'Admin authorizes workspace members',sharedStepOneCopy:'Members never see the contributor API key; they receive model and ACU permissions only.',sharedStepTwo:'Requests match the right model pool',sharedStepTwoCopy:'MiMo, Alibaba, Claude and other pools route separately without cross-model debits.',sharedStepThree:'Usage is written to the ledger',sharedStepThreeCopy:'The server verifies tokens, project, member and provider receipt before debiting that pool.',windowAlways:'Realtime scheduling by budget and rate limits',windowCustom:'Custom idle window · local time',planMismatch:'Confirm that the model, provider, and capacity source belong to the same authorized entity.',crossScopeLocked:'This capacity is limited to your organization. Cross-organization routing requires provider approval.',providerNoteMimo:'MiMo Token Plan uses tp- keys; pay-as-you-go API uses sk- keys. Do not mix them.',providerNoteAlibaba:'Alibaba Model Studio Token Plan uses dedicated sk-sp- keys; standard API uses sk- / sk-ws- keys.'});
+Object.assign(i18n['zh-CN'], {preferredPool:'优先容量池',poolAuto:'自动选择最合适的池',matchedPool:'匹配容量池',poolCreditBalance:'该池可用积分',insufficientPoolCredits:'该模型容量池的 ACU 不足，请先让对应节点贡献已验证用量'});
+Object.assign(i18n.en, {preferredPool:'Preferred capacity pool',poolAuto:'Automatically choose the best pool',matchedPool:'Matched capacity pool',poolCreditBalance:'Available credits in this pool',insufficientPoolCredits:'This model pool does not have enough ACU. Contribute verified usage from a matching node first.'});
 
 let currentLocale = 'zh-CN';
 const translate = (key) => i18n[currentLocale]?.[key] ?? i18n.en[key] ?? i18n['zh-CN'][key] ?? key;
@@ -258,8 +260,12 @@ colorSchemeQuery?.addEventListener?.('change', () => {
 });
 
 const routeModels = [
+  { name: 'Qwen3-Flash', provider: 'Alibaba Cloud', plan: 'prepaid', icon: 'Q', kind: 'model-gemini', price: 0.20, quality: 1, expiry: 4, balance: 36.8 },
+  { name: 'MiMo-V2.5', provider: 'Xiaomi MiMo', plan: 'prepaid', icon: 'M', kind: 'model-gpt', price: 0.28, quality: 2, expiry: 3, balance: 27.4 },
   { name: 'Gemini 1.5 Flash', provider: 'Google', icon: '✦', kind: 'model-gemini', price: 0.35, quality: 1, expiry: 5, balance: 41.0 },
   { name: 'GPT-4o mini', provider: 'OpenAI', icon: 'O', kind: 'model-gpt', price: 0.60, quality: 2, expiry: 12, balance: 18.6 },
+  { name: 'Qwen3-Max', provider: 'Alibaba Cloud', plan: 'prepaid', icon: 'Q', kind: 'model-claude', price: 1.25, quality: 3, expiry: 4, balance: 22.5 },
+  { name: 'MiMo-V2.5-Pro', provider: 'Xiaomi MiMo', plan: 'prepaid', icon: 'M', kind: 'model-claude', price: 1.10, quality: 3, expiry: 3, balance: 16.2 },
   { name: 'Claude 3.5 Sonnet', provider: 'Anthropic', icon: 'A', kind: 'model-claude', price: 2.10, quality: 3, expiry: 21, balance: 82.4 },
   { name: 'GPT-4o', provider: 'OpenAI', icon: 'O', kind: 'model-gpt', price: 3.60, quality: 3, expiry: 12, balance: 61.2 }
 ];
@@ -357,18 +363,22 @@ function renderRouteResult(notify = true) {
   const task = taskProfiles[document.querySelector('#task-type').value];
   const quality = Number(qualityRange.value);
   const expiryFirst = document.querySelector('#expiry-first').checked;
-  const eligible = routeModels.filter((model) => model.quality >= Math.max(task.minQuality, quality - 1));
+  const preferredProvider = document.querySelector('#route-provider')?.value || 'auto';
+  const poolCandidates = routeModels.filter((model) => preferredProvider === 'auto' || model.provider === preferredProvider);
+  const eligible = poolCandidates.filter((model) => model.quality >= Math.max(task.minQuality, quality - 1));
   const score = (model) => model.price + Math.abs(model.quality - quality) * 0.45 + (expiryFirst ? model.expiry * 0.09 : 0);
   const ranked = eligible.sort((a, b) => score(a) - score(b));
-  const choice = ranked[0] || routeModels[1];
+  const choice = ranked[0] || poolCandidates[0] || routeModels[0];
   const cost = (task.tokens / 1000000 * choice.price).toFixed(2);
   const baseline = (task.tokens / 1000000 * 3.6).toFixed(2);
   const saving = Math.max(0, Number(baseline) - Number(cost)).toFixed(2);
   const acuRequired = Math.round(task.tokens * (contributionWeights[choice.name] || 1));
-  pendingRouteSpend = { model: choice.name, tokens: task.tokens, credits: acuRequired };
+  const matchedPool = poolKey(choice.provider, choice.name, choice.plan || 'billing');
+  const availablePoolCredits = poolLedgerTotals(matchedPool).balance;
+  pendingRouteSpend = { pool: matchedPool, provider: choice.provider, model: choice.name, tokens: task.tokens, credits: acuRequired };
   routeResult.classList.add('has-result');
   const qualityLabel = [translate('qualitySave'), translate('qualityBalanced'), translate('qualityHigh')][quality - 1];
-  routeResult.innerHTML = `<div class="route-output"><div class="route-output-head"><div><p class="section-kicker">${translate('recommendedRoute')}</p><h3>${translate(task.labelKey)}</h3></div><span class="route-score">${translate('match')} ${Math.min(98, 82 + quality * 5)}%</span></div><div class="route-model"><div class="model-icon ${choice.kind}">${choice.icon}</div><div class="route-model-copy"><strong>${choice.name}</strong><span>${choice.provider} · ${translate('remainingQuota')} ${choice.balance.toFixed(1)}M</span></div><div class="route-cost"><strong>$${cost}</strong><span>${translate('estimatedCost')}</span></div></div><div class="route-reasons"><span><i data-lucide="check"></i>${translate('meetsQuality')} · ${qualityLabel}</span><span><i data-lucide="clock-3"></i>${expiryFirst ? `${translate('useExpiry')} · ${choice.expiry}d` : translate('lowestCost')}</span><span><i data-lucide="gauge"></i>${translate('estimatedUse')} ${(task.tokens / 1000).toFixed(0)}K token</span></div><div class="route-saving">${translate('estimatedSave')} <strong>$${saving}</strong> · ${translate('routeReady')}</div><div class="route-payment"><span>${translate('creditsRequired')} <strong>${acuRequired.toLocaleString(currentLocale)} ACU</strong></span><button class="button button-accent" data-pay-route><i data-lucide="play"></i>${translate('payWithCredits')}</button></div></div>`;
+  routeResult.innerHTML = `<div class="route-output"><div class="route-output-head"><div><p class="section-kicker">${translate('recommendedRoute')}</p><h3>${translate(task.labelKey)}</h3></div><span class="route-score">${translate('match')} ${Math.min(98, 82 + quality * 5)}%</span></div><div class="route-model"><div class="model-icon ${choice.kind}">${choice.icon}</div><div class="route-model-copy"><strong>${choice.name}</strong><span>${choice.provider} · ${translate('remainingQuota')} ${choice.balance.toFixed(1)}M</span><small>${translate('matchedPool')} · ${matchedPool}</small></div><div class="route-cost"><strong>$${cost}</strong><span>${translate('estimatedCost')}</span></div></div><div class="route-reasons"><span><i data-lucide="check"></i>${translate('meetsQuality')} · ${qualityLabel}</span><span><i data-lucide="clock-3"></i>${expiryFirst ? `${translate('useExpiry')} · ${choice.expiry}d` : translate('lowestCost')}</span><span><i data-lucide="gauge"></i>${translate('estimatedUse')} ${(task.tokens / 1000).toFixed(0)}K token</span></div><div class="route-saving">${translate('estimatedSave')} <strong>$${saving}</strong> · ${translate('routeReady')}</div><div class="route-payment"><span>${translate('creditsRequired')} <strong>${acuRequired.toLocaleString(currentLocale)} ACU</strong><small>${translate('poolCreditBalance')} · ${availablePoolCredits.toLocaleString(currentLocale)} ACU</small></span><button class="button button-accent" data-pay-route><i data-lucide="play"></i>${translate('payWithCredits')}</button></div></div>`;
   window.lucide?.createIcons();
   routeWasCalculated = true;
   if (notify) showToast(translate('routeGenerated'));
@@ -439,6 +449,13 @@ function ledgerTotals() {
   return { earned, spent, balance: earned - spent };
 }
 
+function poolLedgerTotals(pool) {
+  const entries = ledgerEntries.filter((entry) => entry.pool === pool);
+  const earned = entries.filter((entry) => entry.type === 'credit').reduce((sum, entry) => sum + entry.credits, 0);
+  const spent = entries.filter((entry) => entry.type === 'debit').reduce((sum, entry) => sum + entry.credits, 0);
+  return { earned, spent, balance: earned - spent };
+}
+
 function persistLedger() {
   ledgerState.node.ready = contributionReady;
   ledgerState.entries = ledgerEntries;
@@ -485,7 +502,7 @@ function renderContributionState() {
   receiptEntries.forEach((entry) => {
     const row = document.createElement('div');
     row.className = 'receipt-row';
-    row.innerHTML = `<span>${entry.id}</span><span>${entry.model}</span><span>${entry.tokens.toLocaleString(currentLocale)} token</span><span>+${entry.credits.toLocaleString(currentLocale, { maximumFractionDigits: 0 })} ACU</span><span class="verified">${translate('verified')}</span>`;
+    row.innerHTML = `<span>${entry.id}</span><span>${entry.model}<small>${entry.pool || 'legacy/default'}</small></span><span>${entry.tokens.toLocaleString(currentLocale)} token</span><span>+${entry.credits.toLocaleString(currentLocale, { maximumFractionDigits: 0 })} ACU</span><span class="verified">${translate('verified')}</span>`;
     receiptList.appendChild(row);
   });
   renderLedgerState();
@@ -511,7 +528,7 @@ function renderLedgerState() {
     const row = document.createElement('div');
     row.className = 'ledger-table-row';
     const sign = entry.type === 'credit' ? '+' : '−';
-    row.innerHTML = `<span>${entry.id}</span><span class="ledger-kind ${entry.type}"><i></i>${translate(entry.type === 'credit' ? 'earnedType' : 'spentType')}</span><span>${entry.model}</span><span>${entry.tokens.toLocaleString(currentLocale)} token</span><span class="ledger-change ${entry.type}">${sign}${entry.credits.toLocaleString(currentLocale)} ACU</span><span>${formatLedgerTime(entry.createdAt)}</span>`;
+    row.innerHTML = `<span>${entry.id}</span><span class="ledger-kind ${entry.type}"><i></i>${translate(entry.type === 'credit' ? 'earnedType' : 'spentType')}</span><span>${entry.model}<small>${entry.pool || 'legacy/default'}</small></span><span>${entry.tokens.toLocaleString(currentLocale)} token</span><span class="ledger-change ${entry.type}">${sign}${entry.credits.toLocaleString(currentLocale)} ACU</span><span>${formatLedgerTime(entry.createdAt)}</span>`;
     ledgerTable.appendChild(row);
   });
   const activityList = document.querySelector('#overview-activity-list');
@@ -563,8 +580,8 @@ ledgerFilter?.addEventListener('change', renderLedgerState);
 
 function settleRoute() {
   if (!pendingRouteSpend) return;
-  if (ledgerTotals().balance < pendingRouteSpend.credits) {
-    showToast(translate('insufficientCredits'));
+  if (poolLedgerTotals(pendingRouteSpend.pool).balance < pendingRouteSpend.credits) {
+    showToast(translate('insufficientPoolCredits'));
     return;
   }
   const count = ledgerEntries.filter((entry) => entry.type === 'debit').length + 1;
