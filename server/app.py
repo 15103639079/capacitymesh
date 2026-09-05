@@ -196,10 +196,10 @@ class CapacityMeshApp(object):
     def register(self, body):
         email = str(body.get("email", "")).strip().lower()
         password = str(body.get("password", ""))
-        if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        if len(email) > 254 or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
             raise ApiError(400, "INVALID_EMAIL", "邮箱格式不正确")
-        if len(password) < 10:
-            raise ApiError(400, "WEAK_PASSWORD", "密码至少 10 位")
+        if len(password) < 10 or len(password) > 128:
+            raise ApiError(400, "WEAK_PASSWORD", "密码需要 10–128 位")
         user_id = "usr_" + uuid.uuid4().hex
         connection = self.db.connect()
         try:
@@ -223,6 +223,17 @@ class CapacityMeshApp(object):
         connection.commit()
         connection.close()
         return {"user": {"id": row["id"], "email": row["email"]}, "session_token": raw_token}
+
+    def delete_session(self, headers):
+        jar = cookies.SimpleCookie()
+        jar.load(headers.get("Cookie", ""))
+        token = jar.get("cm_session")
+        if token:
+            connection = self.db.connect()
+            connection.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash(token.value),))
+            connection.commit()
+            connection.close()
+        return {"status": "logged_out"}
 
     def enroll_node(self, user, body):
         provider = str(body.get("provider", "")).strip()
@@ -311,7 +322,15 @@ class CapacityMeshApp(object):
     def ledger(self, user):
         connection = self.db.connect()
         rows = connection.execute(
-            "SELECT id, pool, kind, credits, request_id, receipt_id, created_at FROM ledger_entries WHERE user_id = ? ORDER BY created_at DESC LIMIT 200",
+            """
+            SELECT ledger_entries.id, ledger_entries.pool, ledger_entries.kind, ledger_entries.credits,
+                   ledger_entries.request_id, ledger_entries.receipt_id, ledger_entries.created_at,
+                   COALESCE(receipts.input_tokens + receipts.output_tokens, 0) AS tokens
+            FROM ledger_entries
+            LEFT JOIN receipts ON receipts.id = ledger_entries.receipt_id
+            WHERE ledger_entries.user_id = ?
+            ORDER BY ledger_entries.created_at DESC LIMIT 200
+            """,
             (user["id"],),
         ).fetchall()
         balances = connection.execute(
@@ -394,6 +413,36 @@ class CapacityMeshApp(object):
         finally:
             connection.close()
 
+    def fail_node(self, node, body):
+        request_id = str(body.get("request_id", ""))
+        message = str(body.get("error", "供应商请求失败"))[:500]
+        connection = self.db.connect()
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            request = connection.execute("SELECT * FROM inference_requests WHERE id = ?", (request_id,)).fetchone()
+            if not request or request["node_id"] != node["id"]:
+                raise ApiError(404, "ASSIGNMENT_NOT_FOUND", "节点未获分配该请求")
+            if request["status"] == "failed":
+                connection.rollback()
+                return {"status": "already_failed"}
+            if request["status"] != "running":
+                raise ApiError(409, "REQUEST_NOT_RUNNING", "请求不在运行中")
+            connection.execute(
+                "INSERT INTO ledger_entries VALUES (?, ?, ?, 'release', ?, ?, NULL, ?)",
+                ("led_" + uuid.uuid4().hex, request["requester_id"], request["pool"], request["reserved_credits"], request_id, now()),
+            )
+            connection.execute(
+                "UPDATE inference_requests SET status = 'failed', error = ?, completed_at = ? WHERE id = ?",
+                (message, now(), request_id),
+            )
+            connection.commit()
+            return {"status": "failed"}
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
 
 class ThreadingServer(ThreadingMixIn, HTTPServer):
     daemon_threads = True
@@ -443,7 +492,7 @@ class Handler(BaseHTTPRequestHandler):
             cookie = "cm_session=%s; Path=/; HttpOnly; SameSite=Lax; Max-Age=%d%s" % (result.pop("session_token"), SESSION_TTL, secure)
             return 200, result, {"Set-Cookie": cookie}
         if self.command == "POST" and path == "/api/auth/logout":
-            return 200, {"status": "logged_out"}, {"Set-Cookie": "cm_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"}
+            return 200, app.delete_session(self.headers), {"Set-Cookie": "cm_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"}
         if self.command == "GET" and path == "/api/auth/me":
             user = app.session_user(self.headers)
             return 200, {"user": {"id": user["id"], "email": user["email"]}}, {}
@@ -455,6 +504,8 @@ class Handler(BaseHTTPRequestHandler):
             return 200, app.poll_node(app.node_auth(self.headers)), {}
         if self.command == "POST" and path == "/api/nodes/complete":
             return 200, app.complete_node(app.node_auth(self.headers), body), {}
+        if self.command == "POST" and path == "/api/nodes/fail":
+            return 200, app.fail_node(app.node_auth(self.headers), body), {}
         if self.command == "GET" and path == "/api/ledger":
             return 200, app.ledger(app.session_user(self.headers)), {}
         if self.command == "POST" and path == "/api/inference":

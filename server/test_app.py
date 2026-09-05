@@ -114,6 +114,19 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         _, contributor_ledger = contributor.call("GET", "/api/ledger")
         self.assertEqual(requester_ledger["balances"][0]["balance"], 9895)
         self.assertEqual(contributor_ledger["balances"][0]["balance"], 105)
+        self.assertEqual(contributor_ledger["entries"][0]["tokens"], 150)
+
+        failed_status, failed_request = requester.call("POST", "/api/inference", {
+            "pool": node["pool"], "prompt": "provider will fail", "max_tokens": 32,
+        }, {"Idempotency-Key": "failed-request-1"})
+        self.assertEqual(failed_status, 202)
+        ApiClient(self.base_url).call("POST", "/api/nodes/poll", {}, node_headers)
+        failure_status, failure = ApiClient(self.base_url).call("POST", "/api/nodes/fail", {
+            "request_id": failed_request["id"], "error": "upstream timeout",
+        }, node_headers)
+        self.assertEqual((failure_status, failure["status"]), (200, "failed"))
+        _, after_failure = requester.call("GET", "/api/ledger")
+        self.assertEqual(after_failure["balances"][0]["balance"], 9895)
 
         restarted = CapacityMeshApp(self.db_path)
         connection = restarted.db.connect()
@@ -128,6 +141,10 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         self.assertEqual((poor_status, poor["error"]["code"]), (402, "INSUFFICIENT_ACU"))
         anon_status, anon = ApiClient(self.base_url).call("GET", "/api/ledger")
         self.assertEqual((anon_status, anon["error"]["code"]), (401, "AUTH_REQUIRED"))
+        logout_status, _ = client.call("POST", "/api/auth/logout")
+        after_logout_status, after_logout = client.call("GET", "/api/auth/me")
+        self.assertEqual(logout_status, 200)
+        self.assertEqual((after_logout_status, after_logout["error"]["code"]), (401, "AUTH_REQUIRED"))
 
 
 if __name__ == "__main__":

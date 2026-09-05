@@ -35,6 +35,25 @@ const ledgerFilter = document.querySelector('#ledger-filter');
 const ledgerEarned = document.querySelector('#ledger-earned');
 const ledgerSpent = document.querySelector('#ledger-spent');
 const ledgerBalance = document.querySelector('#ledger-balance');
+const routePrompt = document.querySelector('#route-prompt');
+const productionMode = window.location.protocol === 'https:';
+let currentUser = null;
+
+async function apiRequest(path, options = {}) {
+  if (!productionMode) throw Object.assign(new Error('生产账户和清算只能通过 HTTPS 使用'), { code: 'HTTPS_REQUIRED' });
+  const response = await fetch(path, {
+    credentials: 'same-origin',
+    ...options,
+    headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) }
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(payload.error?.message || `请求失败 (${response.status})`);
+    error.code = payload.error?.code || 'REQUEST_FAILED';
+    throw error;
+  }
+  return payload;
+}
 
 const i18n = {
   'zh-CN': {
@@ -182,8 +201,8 @@ Object.assign(i18n.fr, {appearance:'Apparence',appearanceCopy:'Mode clair confor
 Object.assign(i18n.es, {appearance:'Apariencia',appearanceCopy:'Elige claro cómodo, oscuro o según el dispositivo',themeSystem:'Auto',themeLight:'Claro',themeDark:'Oscuro',themeChanged:'Apariencia actualizada'});
 Object.assign(i18n.pt, {appearance:'Aparência',appearanceCopy:'Escolha claro confortável, escuro ou conforme o dispositivo',themeSystem:'Automático',themeLight:'Claro',themeDark:'Escuro',themeChanged:'Aparência atualizada'});
 Object.assign(i18n.it, {appearance:'Aspetto',appearanceCopy:'Scegli chiaro riposante, scuro o segui il dispositivo',themeSystem:'Auto',themeLight:'Chiaro',themeDark:'Scuro',themeChanged:'Aspetto aggiornato'});
-Object.assign(i18n['zh-CN'], {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'登录',authRegister:'注册',authLoginTitle:'登录 CapacityMesh',authRegisterTitle:'注册 CapacityMesh',authCopy:'使用邮箱保存你的工作区、ACU 账本和节点设置。',authEmail:'邮箱',authPassword:'密码',authConfirm:'确认密码',authSessionCopy:'此设备已保存登录状态',authLogout:'退出登录',authLocalNote:'演示版仅在本设备保存账户信息；正式上线需接入服务端鉴权和邮箱验证。',authRequired:'请输入邮箱和密码',authPasswordShort:'密码至少需要 8 位',authMismatch:'两次密码不一致',authExists:'该邮箱已注册，请直接登录',authInvalid:'邮箱或密码不正确',authRegistered:'注册成功，已自动登录',authLoggedOut:'已退出登录'});
-Object.assign(i18n.en, {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'Log in',authRegister:'Sign up',authLoginTitle:'Log in to CapacityMesh',authRegisterTitle:'Create your CapacityMesh account',authCopy:'Use your email to save your workspace, ACU ledger, and node settings.',authEmail:'Email',authPassword:'Password',authConfirm:'Confirm password',authSessionCopy:'This device has an active session',authLogout:'Log out',authLocalNote:'Demo accounts stay on this device. Production requires server authentication and email verification.',authRequired:'Enter your email and password',authPasswordShort:'Password must be at least 8 characters',authMismatch:'Passwords do not match',authExists:'This email is already registered. Log in instead.',authInvalid:'Email or password is incorrect',authRegistered:'Account created and signed in',authLoggedOut:'Logged out'});
+Object.assign(i18n['zh-CN'], {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'登录',authRegister:'注册',authLoginTitle:'登录 CapacityMesh',authRegisterTitle:'注册 CapacityMesh',authCopy:'使用邮箱保存你的工作区、ACU 账本和节点设置。',authEmail:'邮箱',authPassword:'密码',authConfirm:'确认密码',authSessionCopy:'HTTPS 服务端会话已生效',authLogout:'退出登录',authRequired:'请输入邮箱和密码',authPasswordShort:'密码至少需要 10 位',authMismatch:'两次密码不一致',authExists:'该邮箱已注册，请直接登录',authInvalid:'邮箱或密码不正确',authRegistered:'注册成功，已自动登录',authLoggedOut:'已退出登录'});
+Object.assign(i18n.en, {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'Log in',authRegister:'Sign up',authLoginTitle:'Log in to CapacityMesh',authRegisterTitle:'Create your CapacityMesh account',authCopy:'Use your email to save your workspace, ACU ledger, and node settings.',authEmail:'Email',authPassword:'Password',authConfirm:'Confirm password',authSessionCopy:'Secure server session is active',authLogout:'Log out',authRequired:'Enter your email and password',authPasswordShort:'Password must be at least 10 characters',authMismatch:'Passwords do not match',authExists:'This email is already registered. Log in instead.',authInvalid:'Email or password is incorrect',authRegistered:'Account created and signed in',authLoggedOut:'Logged out'});
 Object.assign(i18n['zh-CN'], {planType:'容量来源类型',planHint:'只连接已获授权调度的官方 API 账户或企业合同容量。',planPrepaid:'官方 API 预付余额',planBilling:'官方 API 后付费账户',planReserved:'企业合同 / 预留容量',planPartner:'供应商合作容量',capacityReference:'账单项目 / 合同标识',sharingScope:'调度范围',scopeWorkspace:'仅当前企业工作区',scopeContract:'跨组织（需供应商书面授权）',poolId:'独立容量池',sharedUsageLabel:'共享使用',sharedUsageTitle:'成员怎样用上这个独立容量池',goRouting:'去智能路由',sharedStepOne:'管理员授权工作区成员',sharedStepOneCopy:'成员不接触贡献者的 API Key，只获得模型和 ACU 使用权限。',sharedStepTwo:'请求匹配对应模型池',sharedStepTwoCopy:'MiMo、百炼、Claude 等池分别路由，不跨模型扣减。',sharedStepThree:'调用后写入消费账本',sharedStepThreeCopy:'服务端核验 token、项目、成员和供应商回执，再扣减对应池余额。',windowAlways:'按预算和限流实时调度',windowCustom:'自定义闲置窗口 · 本地时间',planMismatch:'请确认模型、供应商与容量来源属于同一授权主体。',crossScopeLocked:'当前容量只允许企业工作区内部调度；跨组织需供应商书面授权。',providerNoteMimo:'MiMo Token Plan 使用 tp- 专属 Key；按量 API 使用 sk- Key，两者不可混用。',providerNoteAlibaba:'阿里百炼 Token Plan 使用 sk-sp- 专属 Key；普通 API 使用 sk- / sk-ws- Key。'});
 Object.assign(i18n.en, {planType:'Capacity source',planHint:'Connect only official API accounts or enterprise capacity authorized for orchestration.',planPrepaid:'Official API prepaid balance',planBilling:'Official API postpaid account',planReserved:'Enterprise contract / reserved capacity',planPartner:'Provider partner capacity',capacityReference:'Billing project / contract reference',sharingScope:'Routing scope',scopeWorkspace:'Current organization only',scopeContract:'Cross-organization (provider approval required)',poolId:'Isolated capacity pool',sharedUsageLabel:'Shared usage',sharedUsageTitle:'How members use this isolated pool',goRouting:'Open smart routing',sharedStepOne:'Admin authorizes workspace members',sharedStepOneCopy:'Members never see the contributor API key; they receive model and ACU permissions only.',sharedStepTwo:'Requests match the right model pool',sharedStepTwoCopy:'MiMo, Alibaba, Claude and other pools route separately without cross-model debits.',sharedStepThree:'Usage is written to the ledger',sharedStepThreeCopy:'The server verifies tokens, project, member and provider receipt before debiting that pool.',windowAlways:'Realtime scheduling by budget and rate limits',windowCustom:'Custom idle window · local time',planMismatch:'Confirm that the model, provider, and capacity source belong to the same authorized entity.',crossScopeLocked:'This capacity is limited to your organization. Cross-organization routing requires provider approval.',providerNoteMimo:'MiMo Token Plan uses tp- keys; pay-as-you-go API uses sk- keys. Do not mix them.',providerNoteAlibaba:'Alibaba Model Studio Token Plan uses dedicated sk-sp- keys; standard API uses sk- / sk-ws- keys.'});
 Object.assign(i18n['zh-CN'], {preferredPool:'优先容量池',poolAuto:'自动选择最合适的池',matchedPool:'匹配容量池',poolCreditBalance:'该池可用积分',insufficientPoolCredits:'该模型容量池的 ACU 不足，请先让对应节点贡献已验证用量'});
@@ -199,6 +218,9 @@ Object.assign(i18n.es, {accountOwnerType:'Titular de la cuenta',ownerPersonal:'D
 Object.assign(i18n.pt, {accountOwnerType:'Titular da conta',ownerPersonal:'Desenvolvedor individual',ownerOrganization:'Empresa / organização',planPersonalSubscription:'Token Plan pessoal',planTeamSubscription:'Token Plan de equipe / assentos',scopeNetwork:'Rede pública de compensação',scopePrivate:'Somente este usuário',networkEligible:'Elegível para compensação pública',networkEligibleCopy:'A chave permanece local e apenas tokens verificados são liquidados em ACU.',personalPlanRestricted:'Somente uso pessoal',personalPlanRestrictedCopy:'As regras do provedor proíbem compartilhamento ou proxy; não gera ACU público.',personalApiHint:'APIs pessoais por uso e saldos pré-pagos podem ser executados localmente no escopo autorizado.',personalSubscriptionHint:'O Token Plan pessoal é apenas registrado e lembrado, sem roteamento público sem autorização.',restrictedPlanNotice:'Conector privado gerado; sem compensação pública',nodePrivate:'Nó privado',contributeTitle:'Pessoas e equipes transformam capacidade API ociosa em inferência futura.',contributeCopy:'O nó local atende solicitações reais e liquida tokens verificados em ACU.',sharedUsageTitle:'Como outras pessoas usam sua capacidade API ociosa',sharedStepOne:'Autorizar roteamento público no nó pessoal',sharedStepOneCopy:'A API Key permanece local e nunca fica visível a outros usuários.'});
 Object.assign(i18n.it, {accountOwnerType:'Titolare account',ownerPersonal:'Sviluppatore individuale',ownerOrganization:'Azienda / organizzazione',planPersonalSubscription:'Token Plan personale',planTeamSubscription:'Token Plan team / posti',scopeNetwork:'Rete pubblica di compensazione',scopePrivate:'Solo questo utente',networkEligible:'Idoneo alla compensazione pubblica',networkEligibleCopy:'La chiave resta locale e solo i token verificati vengono liquidati in ACU.',personalPlanRestricted:'Solo uso personale',personalPlanRestrictedCopy:'Le regole del provider vietano condivisione o proxy; non genera ACU pubblici.',personalApiHint:'API personali a consumo e saldi prepagati possono essere eseguiti localmente entro l’ambito autorizzato.',personalSubscriptionHint:'Il Token Plan personale viene solo registrato e ricordato, senza routing pubblico non autorizzato.',restrictedPlanNotice:'Connettore privato creato; nessuna compensazione pubblica',nodePrivate:'Nodo privato',contributeTitle:'Persone e team trasformano capacità API inutilizzata in inferenza futura.',contributeCopy:'Il nodo locale serve richieste reali e liquida i token verificati in ACU.',sharedUsageTitle:'Come altri usano la tua capacità API inutilizzata',sharedStepOne:'Autorizza il routing pubblico del nodo personale',sharedStepOneCopy:'La API Key resta locale e non è mai visibile agli altri utenti.'});
 
+Object.assign(i18n['zh-CN'], {realService:'真实清算服务',requestPrompt:'请求内容',requestPromptPlaceholder:'输入要交给模型的真实请求',refreshLedger:'刷新真实账本',waitingRealReceipt:'节点完成真实 API 请求后，服务端回执才会入账。',serverAccountNote:'账户使用 HTTPS 服务端会话；密码不会保存在浏览器本地。',loginRequired:'请先登录',requestQueued:'真实请求已入队，正在等待匹配节点',requestSucceeded:'请求已完成并写入账本',requestFailed:'请求执行失败',promptRequired:'请先输入请求内容',connectorFailed:'节点创建失败'});
+Object.assign(i18n.en, {realService:'Live clearing service',requestPrompt:'Request content',requestPromptPlaceholder:'Enter the real request to send to the model',refreshLedger:'Refresh live ledger',waitingRealReceipt:'Only a server-verified receipt from a completed API request is credited.',serverAccountNote:'Accounts use secure HTTPS server sessions; passwords are not stored in browser storage.',loginRequired:'Log in first',requestQueued:'Live request queued and waiting for a matching node',requestSucceeded:'Request completed and recorded in the ledger',requestFailed:'Request failed',promptRequired:'Enter request content first',connectorFailed:'Could not create node'});
+
 let currentLocale = 'zh-CN';
 const translate = (key) => i18n[currentLocale]?.[key] ?? i18n.en[key] ?? i18n['zh-CN'][key] ?? key;
 
@@ -208,6 +230,7 @@ function applyLanguage(locale) {
   document.title = translate('pageTitle');
   document.querySelectorAll('[data-i18n]').forEach((node) => { node.textContent = translate(node.dataset.i18n); });
   document.querySelectorAll('[data-i18n-html]').forEach((node) => { node.innerHTML = translate(node.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => { node.placeholder = translate(node.dataset.i18nPlaceholder); });
   if (languageSelect) languageSelect.value = currentLocale;
   storage?.setItem('quota-language', currentLocale);
   const activeLabel = document.querySelector('.nav-item.active [data-i18n]');
@@ -218,6 +241,7 @@ function applyLanguage(locale) {
   if (typeof receiptEntries !== 'undefined') renderContributionState();
   if (typeof ledgerEntries !== 'undefined') renderLedgerState();
   if (typeof syncContributionPlan === 'function' && contributionPlan) syncContributionPlan();
+  if (typeof renderAuthState === 'function') renderAuthState();
   syncThemeControls();
 }
 
@@ -436,7 +460,7 @@ function syncContributionScope() {
     ? [['private', 'scopePrivate']]
     : isPersonal
       ? [['network', 'scopeNetwork'], ['private', 'scopePrivate']]
-      : [['workspace', 'scopeWorkspace'], ['contract', 'scopeContract']];
+      : [['workspace', 'scopeWorkspace']];
   contributionScope.innerHTML = scopes.map(([value, key]) => `<option value="${value}">${translate(key)}</option>`).join('');
   contributionScope.value = !restricted && isPersonal && wasRestricted ? 'network' : scopes.some(([value]) => value === previous) ? previous : scopes[0][0];
   if (contributionEligibility) contributionEligibility.dataset.state = restricted ? 'restricted' : 'eligible';
@@ -469,6 +493,7 @@ const legacyLedgerStorageKey = 'quota-commons:ledger-v1';
 const defaultLedgerState = { node: { ready: false, owner: 'personal', provider: 'Alibaba Cloud', model: 'Qwen3-Max', plan: 'prepaid', reference: '', scope: 'network', license: 'personal-api', eligibleForClearing: true, window: 'realtime', cap: 5, command: 'DASHSCOPE_API_KEY=*** npx capacitymesh-agent connect' }, entries: [] };
 let ledgerState = (() => {
   try {
+    if (productionMode) return structuredClone(defaultLedgerState);
     const saved = JSON.parse(storage?.getItem(ledgerStorageKey) || storage?.getItem(legacyLedgerStorageKey) || 'null');
     if (saved?.node && Array.isArray(saved?.entries)) {
       saved.node.command = String(saved.node.command || defaultLedgerState.node.command).replace('quota-commons-agent', 'capacitymesh-agent');
@@ -481,7 +506,7 @@ let contributionReady = ledgerState.node.ready;
 let contributionTokens = 0;
 let contributionCredits = 0;
 const ledgerEntries = ledgerState.entries;
-const receiptEntries = ledgerEntries.filter((entry) => entry.type === 'credit');
+let receiptEntries = ledgerEntries.filter((entry) => entry.type === 'credit');
 
 function ledgerTotals() {
   const earned = ledgerEntries.filter((entry) => entry.type === 'credit').reduce((sum, entry) => sum + entry.credits, 0);
@@ -499,7 +524,32 @@ function poolLedgerTotals(pool) {
 function persistLedger() {
   ledgerState.node.ready = contributionReady;
   ledgerState.entries = ledgerEntries;
+  if (productionMode) return;
   storage?.setItem(ledgerStorageKey, JSON.stringify(ledgerState));
+}
+
+async function syncServerState() {
+  if (!productionMode || !currentUser) return;
+  const [ledger, nodes] = await Promise.all([apiRequest('/api/ledger'), apiRequest('/api/nodes')]);
+  ledgerEntries.splice(0, ledgerEntries.length, ...ledger.entries
+    .filter((entry) => ['credit', 'pilot_credit', 'debit'].includes(entry.kind))
+    .map((entry) => ({
+      id: entry.id,
+      type: entry.kind === 'debit' ? 'debit' : 'credit',
+      pool: entry.pool,
+      provider: entry.pool.split('/')[0],
+      model: entry.pool.split('/')[1] || '未知模型',
+      tokens: Number(entry.tokens || 0),
+      credits: Math.abs(Number(entry.credits || 0)),
+      createdAt: new Date(Number(entry.created_at) * 1000).toISOString()
+    })));
+  receiptEntries = ledgerEntries.filter((entry) => entry.type === 'credit' && entry.tokens > 0);
+  const latestNode = nodes.nodes?.[0];
+  if (latestNode) {
+    contributionReady = true;
+    ledgerState.node = { ...ledgerState.node, ready: true, provider: latestNode.provider, model: latestNode.model, plan: latestNode.plan, scope: latestNode.scope, license: latestNode.license, eligibleForClearing: true };
+  }
+  renderContributionState();
 }
 
 function hydrateContributionForm() {
@@ -528,6 +578,7 @@ function syncContributionModels() {
 
 function renderContributionState() {
   if (!nodeConsole) return;
+  receiptEntries = ledgerEntries.filter((entry) => entry.type === 'credit' && entry.tokens > 0);
   contributionTokens = receiptEntries.reduce((sum, entry) => sum + entry.tokens, 0);
   contributionCredits = receiptEntries.reduce((sum, entry) => sum + entry.credits, 0);
   const status = nodeConsole.querySelector('.node-console-head > span > span');
@@ -590,58 +641,94 @@ contributionPlan?.addEventListener('change', syncContributionPlan);
 contributionScope?.addEventListener('change', () => {
   if (contributionScope.value === 'contract') showToast(translate('crossScopeLocked'));
 });
-contributionForm?.addEventListener('submit', (event) => {
+const providerAgentSettings = {
+  'Alibaba Cloud': { baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', protocol: 'openai', model: { 'Qwen3-Max': 'qwen3-max', 'Qwen3-Flash': 'qwen3-flash' } },
+  'Xiaomi MiMo': { baseUrl: 'https://api.xiaomimimo.com/v1', protocol: 'openai', model: { 'MiMo-V2.5-Pro': 'mimo-v2.5-pro', 'MiMo-V2.5': 'mimo-v2.5' } },
+  Google: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', protocol: 'openai', model: { 'Gemini 1.5 Flash': 'gemini-1.5-flash' } },
+  Anthropic: { baseUrl: 'https://api.anthropic.com/v1', protocol: 'anthropic', model: { 'Claude 3.5 Sonnet': 'claude-3-5-sonnet-latest' } },
+  Mistral: { baseUrl: 'https://api.mistral.ai/v1', protocol: 'openai', model: { 'Mistral Large': 'mistral-large-latest' } },
+  Cohere: { baseUrl: 'https://api.cohere.com/compatibility/v1', protocol: 'openai', model: { 'Command R+': 'command-r-plus' } },
+  OpenAI: { baseUrl: 'https://api.openai.com/v1', protocol: 'openai', model: { 'GPT-4o mini': 'gpt-4o-mini', 'GPT-4o': 'gpt-4o' } }
+};
+
+contributionForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
-  contributionReady = true;
-  const envName = { OpenAI: 'OPENAI_API_KEY', Anthropic: 'ANTHROPIC_API_KEY', Google: 'GOOGLE_API_KEY', Mistral: 'MISTRAL_API_KEY', Cohere: 'COHERE_API_KEY', 'Alibaba Cloud': 'DASHSCOPE_API_KEY', 'Xiaomi MiMo': 'MIMO_API_KEY' }[contributionProvider.value];
   const windowValue = document.querySelector('#contribution-window').value;
   const cap = document.querySelector('#contribution-cap').value;
   const plan = contributionPlan?.value || 'billing';
   const reference = contributionReference?.value.trim() || 'unlabeled-capacity';
   const scope = contributionScope?.value || 'workspace';
   const owner = contributionOwner?.value || 'organization';
-  const eligibleForClearing = !currentContributionIsRestricted();
+  const eligibleForClearing = !currentContributionIsRestricted() && scope !== 'private' && scope !== 'contract';
   const license = eligibleForClearing ? (owner === 'personal' ? 'personal-api' : 'organization-authorized') : 'personal-restricted';
-  const providerSlug = contributionProvider.value.toLowerCase().replace(/\s+/g, '-');
-  connectorCommand.textContent = `${envName}=*** npx capacitymesh-agent connect --owner ${owner} --provider ${providerSlug} --model "${contributionModel.value}" --source ${plan} --reference "${reference}" --scope ${scope} --license ${license} --window ${windowValue} --cap ${cap}M`;
-  ledgerState.node = { ready: true, owner, provider: contributionProvider.value, model: contributionModel.value, plan, reference, scope, license, eligibleForClearing, window: windowValue, cap: Number(cap), command: connectorCommand.textContent };
-  persistLedger();
-  renderContributionState();
-  showToast(translate(eligibleForClearing ? 'connectorReady' : 'restrictedPlanNotice'));
-});
-
-simulateUsageButton?.addEventListener('click', () => {
-  if (ledgerState.node.eligibleForClearing === false) {
+  if (!eligibleForClearing) {
+    contributionReady = false;
+    connectorCommand.textContent = translate('restrictedPlanNotice');
+    renderContributionState();
     showToast(translate('restrictedPlanNotice'));
     return;
   }
-  const tokens = 184320 + receiptEntries.length * 32768;
-  const model = contributionModel.value;
-  const credits = Math.round(tokens * contributionWeights[model]);
-  const entry = { id: `CM-C${String(receiptEntries.length + 1).padStart(4, '0')}`, type: 'credit', pool: poolKey(contributionProvider.value, model, contributionPlan.value), owner: ledgerState.node.owner, scope: ledgerState.node.scope, license: ledgerState.node.license, provider: contributionProvider.value, model, tokens, credits, createdAt: new Date().toISOString() };
-  receiptEntries.unshift(entry);
-  ledgerEntries.unshift(entry);
-  persistLedger();
-  renderContributionState();
-  showToast(translate('usageVerified'));
+  if (!currentUser) {
+    showToast(translate('loginRequired'));
+    openAuth();
+    return;
+  }
+  const submit = contributionForm.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  try {
+    const node = await apiRequest('/api/nodes/enroll', { method: 'POST', body: JSON.stringify({ provider: contributionProvider.value, model: contributionModel.value, plan, license, scope }) });
+    const settings = providerAgentSettings[contributionProvider.value];
+    const apiModel = settings.model[contributionModel.value] || contributionModel.value;
+    connectorCommand.textContent = `curl -fsS https://8-210-123-2.sslip.io/capacitymesh_agent.py -o capacitymesh_agent.py && CAPACITYMESH_SERVER="https://8-210-123-2.sslip.io" CAPACITYMESH_NODE_TOKEN="${node.node_token}" PROVIDER_PROTOCOL="${settings.protocol}" PROVIDER_BASE_URL="${settings.baseUrl}" PROVIDER_MODEL="${apiModel}" PROVIDER_API_KEY="填写你的密钥" python3 capacitymesh_agent.py`;
+    contributionReady = true;
+    ledgerState.node = { ready: true, owner, provider: contributionProvider.value, model: contributionModel.value, plan, reference, scope, license, eligibleForClearing, window: windowValue, cap: Number(cap), command: '节点令牌仅在创建时显示' };
+    renderContributionState();
+    showToast(translate('connectorReady'));
+  } catch (error) {
+    showToast(error.message || translate('connectorFailed'));
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+simulateUsageButton?.addEventListener('click', async () => {
+  if (!currentUser) return openAuth();
+  try { await syncServerState(); showToast(translate('refreshLedger')); } catch (error) { showToast(error.message); }
 });
 
 ledgerFilter?.addEventListener('change', renderLedgerState);
 
-function settleRoute() {
+async function settleRoute() {
   if (!pendingRouteSpend) return;
-  if (poolLedgerTotals(pendingRouteSpend.pool).balance < pendingRouteSpend.credits) {
-    showToast(translate('insufficientPoolCredits'));
-    return;
-  }
-  const count = ledgerEntries.filter((entry) => entry.type === 'debit').length + 1;
-  ledgerEntries.unshift({ id: `CM-D${String(count).padStart(4, '0')}`, type: 'debit', ...pendingRouteSpend, createdAt: new Date().toISOString() });
-  persistLedger();
-  renderContributionState();
+  if (!currentUser) { showToast(translate('loginRequired')); openAuth(); return; }
+  const prompt = routePrompt?.value.trim();
+  if (!prompt) { showToast(translate('promptRequired')); routePrompt?.focus(); return; }
   const button = document.querySelector('[data-pay-route]');
-  if (button) { button.disabled = true; button.textContent = translate('requestPaid'); }
-  pendingRouteSpend = null;
-  showToast(translate('requestPaid'));
+  if (button) button.disabled = true;
+  try {
+    const created = await apiRequest('/api/inference', { method: 'POST', headers: { 'Idempotency-Key': crypto.randomUUID?.() || `web-${Date.now()}` }, body: JSON.stringify({ pool: pendingRouteSpend.pool, prompt, max_tokens: Math.min(2048, Math.max(64, Math.round(pendingRouteSpend.tokens / 4))) }) });
+    showToast(translate('requestQueued'));
+    const result = await waitForInference(created.id);
+    if (result.status !== 'succeeded') throw new Error(result.error || translate('requestFailed'));
+    const content = result.response?.choices?.[0]?.message?.content || result.response?.content?.[0]?.text || JSON.stringify(result.response);
+    routeResult.insertAdjacentHTML('beforeend', `<div class="route-live-response"><strong>${translate('requestSucceeded')}</strong><p></p></div>`);
+    routeResult.querySelector('.route-live-response p').textContent = content;
+    pendingRouteSpend = null;
+    await syncServerState();
+    showToast(translate('requestSucceeded'));
+  } catch (error) {
+    showToast(error.code === 'INSUFFICIENT_ACU' ? translate('insufficientPoolCredits') : error.message);
+    if (button) button.disabled = false;
+  }
+}
+
+async function waitForInference(requestId) {
+  for (let attempt = 0; attempt < 90; attempt += 1) {
+    const result = await apiRequest(`/api/inference/${requestId}`);
+    if (['succeeded', 'failed'].includes(result.status)) return result;
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  throw new Error('等待节点超时，请稍后在账本查看');
 }
 
 document.querySelector('#copy-command')?.addEventListener('click', async () => {
@@ -665,7 +752,7 @@ function showToast(message) {
   showToast.timer = setTimeout(() => toast.classList.remove('show'), 2600);
 }
 
-// 本地演示鉴权：正式环境必须替换为服务端会话与邮箱验证。
+// 生产账户使用 HttpOnly + Secure Cookie，密码不写入浏览器存储。
 const authBackdrop = document.querySelector('#auth-backdrop');
 const authForm = document.querySelector('#auth-form');
 const authEmail = document.querySelector('#auth-email');
@@ -677,18 +764,12 @@ const authSubmit = document.querySelector('#auth-submit');
 const authSession = document.querySelector('#auth-session');
 const authSessionEmail = document.querySelector('#auth-session-email');
 let authMode = 'login';
-const authUsersKey = 'capacitymesh:auth-users';
-const authSessionKey = 'capacitymesh:auth-session';
-const readAuthUsers = () => { try { return JSON.parse(storage?.getItem(authUsersKey) || '{}'); } catch { return {}; } };
-const hashAuthPassword = async (value) => {
-  if (window.crypto?.subtle) { const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)); return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
-  return value;
-};
 function renderAuthState() {
-  const session = storage?.getItem(authSessionKey);
-  const loggedIn = Boolean(session);
+  const loggedIn = Boolean(currentUser);
   authForm.hidden = loggedIn; authSession.hidden = !loggedIn;
-  if (loggedIn) authSessionEmail.textContent = session;
+  const tabs = authBackdrop?.querySelector('.auth-tabs');
+  if (tabs) tabs.hidden = loggedIn;
+  if (loggedIn) authSessionEmail.textContent = currentUser.email;
   document.querySelectorAll('[data-auth-open] [data-i18n="authLogin"],.auth-topbar-button [data-i18n="authLogin"]').forEach((node) => { node.textContent = loggedIn ? translate('authLogout') : translate('authLogin'); });
 }
 function setAuthMode(mode) {
@@ -698,21 +779,49 @@ function setAuthMode(mode) {
 }
 function openAuth() { renderAuthState(); setAuthMode('login'); authBackdrop?.removeAttribute('hidden'); document.body.style.overflow = 'hidden'; authEmail?.focus(); window.lucide?.createIcons(); }
 function closeAuth() { authBackdrop.hidden = true; document.body.style.overflow = ''; authError.hidden = true; }
-document.addEventListener('click', (event) => { if (event.target.closest('[data-auth-open]')) openAuth(); if (event.target.closest('[data-auth-close]') || event.target === authBackdrop) closeAuth(); if (event.target.closest('[data-auth-mode]')) setAuthMode(event.target.closest('[data-auth-mode]').dataset.authMode); if (event.target.closest('#auth-logout')) { storage?.removeItem(authSessionKey); renderAuthState(); showToast(translate('authLoggedOut')); } });
-document.querySelectorAll('[data-auth-open]').forEach((button) => button.addEventListener('click', openAuth));
+document.addEventListener('click', async (event) => {
+  if (event.target.closest('[data-auth-open]')) openAuth();
+  if (event.target.closest('[data-auth-close]') || event.target === authBackdrop) closeAuth();
+  if (event.target.closest('[data-auth-mode]')) setAuthMode(event.target.closest('[data-auth-mode]').dataset.authMode);
+  if (event.target.closest('#auth-logout')) {
+    try { await apiRequest('/api/auth/logout', { method: 'POST', body: '{}' }); } catch { /* 过期会话也应允许本地退出 */ }
+    currentUser = null;
+    ledgerEntries.splice(0, ledgerEntries.length);
+    receiptEntries = [];
+    contributionReady = false;
+    renderAuthState(); renderContributionState(); closeAuth(); showToast(translate('authLoggedOut'));
+  }
+});
 authForm?.addEventListener('submit', async (event) => {
-  event.preventDefault(); const email = authEmail.value.trim().toLowerCase(); const password = authPassword.value; const users = readAuthUsers();
+  event.preventDefault(); const email = authEmail.value.trim().toLowerCase(); const password = authPassword.value;
   if (!email || !password) return (authError.textContent = translate('authRequired'), authError.hidden = false);
-  if (password.length < 8) return (authError.textContent = translate('authPasswordShort'), authError.hidden = false);
+  if (password.length < 10) return (authError.textContent = translate('authPasswordShort'), authError.hidden = false);
   if (authMode === 'register' && password !== authConfirm.value) return (authError.textContent = translate('authMismatch'), authError.hidden = false);
-  const hash = await hashAuthPassword(password);
-  if (authMode === 'register') { if (users[email]) return (authError.textContent = translate('authExists'), authError.hidden = false); users[email] = hash; storage?.setItem(authUsersKey, JSON.stringify(users)); storage?.setItem(authSessionKey, email); showToast(translate('authRegistered')); }
-  else if (users[email] !== hash) return (authError.textContent = translate('authInvalid'), authError.hidden = false);
-  else { storage?.setItem(authSessionKey, email); showToast(translate('authLogin')); }
-  closeAuth(); renderAuthState();
+  authSubmit.disabled = true;
+  try {
+    const result = await apiRequest(`/api/auth/${authMode === 'register' ? 'register' : 'login'}`, { method: 'POST', body: JSON.stringify({ email, password }) });
+    currentUser = result.user;
+    authPassword.value = ''; authConfirm.value = '';
+    closeAuth(); renderAuthState(); await syncServerState();
+    showToast(translate(authMode === 'register' ? 'authRegistered' : 'authLogin'));
+  } catch (error) {
+    const key = { EMAIL_EXISTS: 'authExists', INVALID_CREDENTIALS: 'authInvalid', WEAK_PASSWORD: 'authPasswordShort', HTTPS_REQUIRED: 'serverAccountNote' }[error.code];
+    authError.textContent = key ? translate(key) : error.message;
+    authError.hidden = false;
+  } finally { authSubmit.disabled = false; }
 });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && authBackdrop && !authBackdrop.hidden) closeAuth(); });
 renderAuthState();
+
+async function initializeSession() {
+  if (!productionMode) return;
+  try {
+    const result = await apiRequest('/api/auth/me');
+    currentUser = result.user;
+    renderAuthState();
+    await syncServerState();
+  } catch { currentUser = null; renderAuthState(); }
+}
 
 const savedLocale = storage?.getItem('quota-language');
 const browserLocale = typeof navigator !== 'undefined' ? navigator.language : 'zh-CN';
@@ -721,5 +830,8 @@ applyTheme(storage?.getItem('capacitymesh:theme') || 'system');
 hydrateContributionForm();
 persistLedger();
 applyLanguage(initialLocale);
+const deepLinkedView = new URLSearchParams(window.location.search).get('view');
+if (['overview', 'pools', 'ledger', 'routing', 'members', 'providers', 'settings'].includes(deepLinkedView)) setView(deepLinkedView);
+initializeSession();
 window.lucide?.createIcons();
 window.addEventListener('load', () => window.lucide?.createIcons(), { once: true });
