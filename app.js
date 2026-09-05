@@ -188,6 +188,16 @@ Object.assign(i18n['zh-CN'], {planType:'容量来源类型',planHint:'只连接�
 Object.assign(i18n.en, {planType:'Capacity source',planHint:'Connect only official API accounts or enterprise capacity authorized for orchestration.',planPrepaid:'Official API prepaid balance',planBilling:'Official API postpaid account',planReserved:'Enterprise contract / reserved capacity',planPartner:'Provider partner capacity',capacityReference:'Billing project / contract reference',sharingScope:'Routing scope',scopeWorkspace:'Current organization only',scopeContract:'Cross-organization (provider approval required)',poolId:'Isolated capacity pool',sharedUsageLabel:'Shared usage',sharedUsageTitle:'How members use this isolated pool',goRouting:'Open smart routing',sharedStepOne:'Admin authorizes workspace members',sharedStepOneCopy:'Members never see the contributor API key; they receive model and ACU permissions only.',sharedStepTwo:'Requests match the right model pool',sharedStepTwoCopy:'MiMo, Alibaba, Claude and other pools route separately without cross-model debits.',sharedStepThree:'Usage is written to the ledger',sharedStepThreeCopy:'The server verifies tokens, project, member and provider receipt before debiting that pool.',windowAlways:'Realtime scheduling by budget and rate limits',windowCustom:'Custom idle window · local time',planMismatch:'Confirm that the model, provider, and capacity source belong to the same authorized entity.',crossScopeLocked:'This capacity is limited to your organization. Cross-organization routing requires provider approval.',providerNoteMimo:'MiMo Token Plan uses tp- keys; pay-as-you-go API uses sk- keys. Do not mix them.',providerNoteAlibaba:'Alibaba Model Studio Token Plan uses dedicated sk-sp- keys; standard API uses sk- / sk-ws- keys.'});
 Object.assign(i18n['zh-CN'], {preferredPool:'优先容量池',poolAuto:'自动选择最合适的池',matchedPool:'匹配容量池',poolCreditBalance:'该池可用积分',insufficientPoolCredits:'该模型容量池的 ACU 不足，请先让对应节点贡献已验证用量'});
 Object.assign(i18n.en, {preferredPool:'Preferred capacity pool',poolAuto:'Automatically choose the best pool',matchedPool:'Matched capacity pool',poolCreditBalance:'Available credits in this pool',insufficientPoolCredits:'This model pool does not have enough ACU. Contribute verified usage from a matching node first.'});
+Object.assign(i18n['zh-CN'], {accountOwnerType:'账户主体',ownerPersonal:'个人开发者',ownerOrganization:'企业 / 组织',planPersonalSubscription:'个人 Token Plan 套餐',planTeamSubscription:'团队 Token Plan / 席位套餐',scopeNetwork:'平台公共清算池',scopePrivate:'仅本人设备',networkEligible:'可加入公共清算池',networkEligibleCopy:'节点代执行请求，密钥不离开本机，只对已验证 token 结算 ACU。',personalPlanRestricted:'仅本人使用',personalPlanRestrictedCopy:'该个人套餐的官方规则不允许多人共用或生产代理，暂不产生公共 ACU。',personalApiHint:'个人按量 API 或预付余额可在授权范围内由本地节点代执行。',personalSubscriptionHint:'个人 Token Plan 只登记与提醒；未获供应商授权前不进入公共调度。',restrictedPlanNotice:'已生成仅本人连接器；该套餐暂不参与公共清算',nodePrivate:'仅本人节点',contributeTitle:'个人和团队，都能把闲置 API 容量换成未来调用权。',contributeCopy:'个人 API 和已授权组织容量由本地节点承接真实请求，完成后核验 token 并结算 ACU。',sharedUsageTitle:'其他个人怎样用上你的闲置 API 容量',sharedStepOne:'个人节点授权公共调度',sharedStepOneCopy:'贡献者的 API Key 留在本机，其他用户只提交请求，无法看到密钥。'});
+Object.assign(i18n.en, {accountOwnerType:'Account owner',ownerPersonal:'Individual developer',ownerOrganization:'Business / organization',planPersonalSubscription:'Personal Token Plan',planTeamSubscription:'Team Token Plan / seats',scopeNetwork:'Public clearing network',scopePrivate:'This user only',networkEligible:'Eligible for public clearing',networkEligibleCopy:'The node executes requests while the key stays local. Only verified tokens settle into ACU.',personalPlanRestricted:'Personal use only',personalPlanRestrictedCopy:'Provider rules prohibit multi-user or production proxy use for this personal plan, so it cannot mint public ACU.',personalApiHint:'Personal pay-as-you-go APIs and prepaid API balances can be node-routed within their authorized scope.',personalSubscriptionHint:'A personal Token Plan can be tracked and reminded, but is not publicly routed without provider authorization.',restrictedPlanNotice:'Private connector generated. This plan is not eligible for public clearing.',nodePrivate:'Private node',contributeTitle:'Individuals and teams can turn idle API capacity into future inference.',contributeCopy:'Personal APIs and authorized organization capacity serve real requests through a local node, then verified tokens settle into ACU.',sharedUsageTitle:'How other individuals use your idle API capacity',sharedStepOne:'Authorize public routing on a personal node',sharedStepOneCopy:'The contributor API key stays local. Other users submit requests but never see the key.'});
+Object.assign(i18n['zh-TW'], {accountOwnerType:'帳戶主體',ownerPersonal:'個人開發者',ownerOrganization:'企業 / 組織',planPersonalSubscription:'個人 Token Plan 套餐',planTeamSubscription:'團隊 Token Plan / 席位套餐',scopeNetwork:'平台公共清算池',scopePrivate:'僅本人裝置',networkEligible:'可加入公共清算池',networkEligibleCopy:'節點代為執行請求，金鑰不離開本機，僅對已驗證 token 結算 ACU。',personalPlanRestricted:'僅本人使用',personalPlanRestrictedCopy:'供應商規則禁止多人共用或生產代理，因此不產生公共 ACU。',personalApiHint:'個人按量 API 或預付餘額可在授權範圍內由本地節點執行。',personalSubscriptionHint:'個人 Token Plan 可登記與提醒，但未獲授權前不進入公共調度。',restrictedPlanNotice:'已產生僅本人連接器，不參與公共清算',nodePrivate:'僅本人節點',contributeTitle:'個人和團隊都能將閒置 API 容量轉為未來呼叫權。',contributeCopy:'個人 API 與授權組織容量由本地節點承接真實請求，核驗 token 後結算 ACU。',sharedUsageTitle:'其他個人如何使用你的閒置 API 容量',sharedStepOne:'個人節點授權公共調度',sharedStepOneCopy:'API Key 保留在本機，其他使用者只能提交請求。'});
+Object.assign(i18n.ja, {accountOwnerType:'アカウント区分',ownerPersonal:'個人開発者',ownerOrganization:'企業 / 組織',planPersonalSubscription:'個人 Token Plan',planTeamSubscription:'チーム Token Plan / シート',scopeNetwork:'公開清算ネットワーク',scopePrivate:'本人のみ',networkEligible:'公開清算に参加可能',networkEligibleCopy:'キーはローカルに保持し、ノードがリクエストを実行。検証済み token のみ ACU 精算します。',personalPlanRestricted:'個人利用のみ',personalPlanRestrictedCopy:'プロバイダー規約が複数人利用や代理実行を禁止しているため、公開 ACU は発行しません。',personalApiHint:'個人の従量 API とプリペイド残高は、許可範囲内でローカルノードから実行できます。',personalSubscriptionHint:'個人 Token Plan は記録と通知のみ。許可なしで公開ルーティングは行いません。',restrictedPlanNotice:'個人用コネクターを生成しました',nodePrivate:'個人ノード',contributeTitle:'個人もチームも、余った API 容量を将来の推論に変換。',contributeCopy:'ローカルノードが実リクエストを処理し、検証済み token を ACU として精算します。',sharedUsageTitle:'他の個人が余った API 容量を使う仕組み',sharedStepOne:'個人ノードで公開ルーティングを許可',sharedStepOneCopy:'API Key はローカルに残り、他の利用者からは見えません。'});
+Object.assign(i18n.ko, {accountOwnerType:'계정 유형',ownerPersonal:'개인 개발자',ownerOrganization:'기업 / 조직',planPersonalSubscription:'개인 Token Plan',planTeamSubscription:'팀 Token Plan / 좌석',scopeNetwork:'공개 청산 네트워크',scopePrivate:'본인만',networkEligible:'공개 청산 참여 가능',networkEligibleCopy:'키는 로컬에 남고 노드가 요청을 실행합니다. 검증된 token만 ACU로 정산합니다.',personalPlanRestricted:'개인 사용 전용',personalPlanRestrictedCopy:'공급자 규정이 다중 사용자 및 프록시 실행을 금지하므로 공개 ACU를 적립하지 않습니다.',personalApiHint:'개인 종량제 API와 선불 잔액은 허용 범위에서 로컬 노드로 실행할 수 있습니다.',personalSubscriptionHint:'개인 Token Plan은 기록과 알림만 제공하며 승인 없이 공개 라우팅하지 않습니다.',restrictedPlanNotice:'개인용 커넥터가 생성되었습니다',nodePrivate:'개인 노드',contributeTitle:'개인과 팀 모두 유휴 API 용량을 미래 추론으로 전환합니다.',contributeCopy:'로컬 노드가 실제 요청을 처리하고 검증된 token을 ACU로 정산합니다.',sharedUsageTitle:'다른 개인이 나의 유휴 API 용량을 사용하는 방법',sharedStepOne:'개인 노드의 공개 라우팅 허용',sharedStepOneCopy:'API Key는 로컬에 남아 다른 사용자에게 보이지 않습니다.'});
+Object.assign(i18n.de, {accountOwnerType:'Kontoinhaber',ownerPersonal:'Einzelentwickler',ownerOrganization:'Unternehmen / Organisation',planPersonalSubscription:'Persönlicher Token Plan',planTeamSubscription:'Team Token Plan / Plätze',scopeNetwork:'Öffentliches Clearing-Netz',scopePrivate:'Nur dieser Nutzer',networkEligible:'Für öffentliches Clearing geeignet',networkEligibleCopy:'Der Schlüssel bleibt lokal; nur verifizierte Tokens werden als ACU abgerechnet.',personalPlanRestricted:'Nur persönliche Nutzung',personalPlanRestrictedCopy:'Anbieterregeln untersagen Mehrfachnutzung oder Proxy-Betrieb; daher entstehen keine öffentlichen ACU.',personalApiHint:'Persönliche nutzungsbasierte APIs und Guthaben können im erlaubten Umfang lokal ausgeführt werden.',personalSubscriptionHint:'Persönliche Token Plans werden nur erfasst und erinnert, nicht ohne Freigabe öffentlich geroutet.',restrictedPlanNotice:'Privater Connector erstellt; kein öffentliches Clearing',nodePrivate:'Privater Knoten',contributeTitle:'Einzelpersonen und Teams wandeln freie API-Kapazität in künftige Inferenz um.',contributeCopy:'Lokale Knoten bedienen echte Anfragen; verifizierte Tokens werden als ACU abgerechnet.',sharedUsageTitle:'So nutzen andere Ihre freie API-Kapazität',sharedStepOne:'Öffentliches Routing am persönlichen Knoten erlauben',sharedStepOneCopy:'Der API-Schlüssel bleibt lokal und ist für andere Nutzer nie sichtbar.'});
+Object.assign(i18n.fr, {accountOwnerType:'Titulaire du compte',ownerPersonal:'Développeur individuel',ownerOrganization:'Entreprise / organisation',planPersonalSubscription:'Token Plan personnel',planTeamSubscription:'Token Plan équipe / sièges',scopeNetwork:'Réseau public de compensation',scopePrivate:'Utilisateur uniquement',networkEligible:'Admissible à la compensation publique',networkEligibleCopy:'La clé reste locale et seuls les tokens vérifiés sont réglés en ACU.',personalPlanRestricted:'Usage personnel uniquement',personalPlanRestrictedCopy:'Les règles fournisseur interdisent le partage ou le proxy; aucun ACU public ne peut être créé.',personalApiHint:'Les API personnelles à l’usage et soldes prépayés peuvent être exécutés localement dans leur périmètre autorisé.',personalSubscriptionHint:'Un Token Plan personnel est suivi et rappelé, sans routage public sans autorisation.',restrictedPlanNotice:'Connecteur privé créé; pas de compensation publique',nodePrivate:'Nœud privé',contributeTitle:'Individus et équipes transforment leur capacité API inutilisée en inférence future.',contributeCopy:'Le nœud local traite de vraies requêtes puis règle les tokens vérifiés en ACU.',sharedUsageTitle:'Comment d’autres utilisent votre capacité API inutilisée',sharedStepOne:'Autoriser le routage public du nœud personnel',sharedStepOneCopy:'La clé API reste locale et n’est jamais visible par les autres utilisateurs.'});
+Object.assign(i18n.es, {accountOwnerType:'Titular de la cuenta',ownerPersonal:'Desarrollador individual',ownerOrganization:'Empresa / organización',planPersonalSubscription:'Token Plan personal',planTeamSubscription:'Token Plan de equipo / asientos',scopeNetwork:'Red pública de compensación',scopePrivate:'Solo este usuario',networkEligible:'Apto para compensación pública',networkEligibleCopy:'La clave permanece local y solo los tokens verificados se liquidan como ACU.',personalPlanRestricted:'Solo uso personal',personalPlanRestrictedCopy:'Las reglas del proveedor prohíben compartir o usar proxy; no genera ACU públicos.',personalApiHint:'Las API personales por uso y los saldos prepagados pueden ejecutarse localmente dentro de su alcance autorizado.',personalSubscriptionHint:'El Token Plan personal solo se registra y recuerda; no se enruta públicamente sin autorización.',restrictedPlanNotice:'Conector privado generado; sin compensación pública',nodePrivate:'Nodo privado',contributeTitle:'Personas y equipos convierten capacidad API inactiva en inferencia futura.',contributeCopy:'El nodo local atiende solicitudes reales y liquida tokens verificados como ACU.',sharedUsageTitle:'Cómo otros usan tu capacidad API inactiva',sharedStepOne:'Autorizar el enrutamiento público del nodo personal',sharedStepOneCopy:'La API Key permanece local y nunca es visible para otros usuarios.'});
+Object.assign(i18n.pt, {accountOwnerType:'Titular da conta',ownerPersonal:'Desenvolvedor individual',ownerOrganization:'Empresa / organização',planPersonalSubscription:'Token Plan pessoal',planTeamSubscription:'Token Plan de equipe / assentos',scopeNetwork:'Rede pública de compensação',scopePrivate:'Somente este usuário',networkEligible:'Elegível para compensação pública',networkEligibleCopy:'A chave permanece local e apenas tokens verificados são liquidados em ACU.',personalPlanRestricted:'Somente uso pessoal',personalPlanRestrictedCopy:'As regras do provedor proíbem compartilhamento ou proxy; não gera ACU público.',personalApiHint:'APIs pessoais por uso e saldos pré-pagos podem ser executados localmente no escopo autorizado.',personalSubscriptionHint:'O Token Plan pessoal é apenas registrado e lembrado, sem roteamento público sem autorização.',restrictedPlanNotice:'Conector privado gerado; sem compensação pública',nodePrivate:'Nó privado',contributeTitle:'Pessoas e equipes transformam capacidade API ociosa em inferência futura.',contributeCopy:'O nó local atende solicitações reais e liquida tokens verificados em ACU.',sharedUsageTitle:'Como outras pessoas usam sua capacidade API ociosa',sharedStepOne:'Autorizar roteamento público no nó pessoal',sharedStepOneCopy:'A API Key permanece local e nunca fica visível a outros usuários.'});
+Object.assign(i18n.it, {accountOwnerType:'Titolare account',ownerPersonal:'Sviluppatore individuale',ownerOrganization:'Azienda / organizzazione',planPersonalSubscription:'Token Plan personale',planTeamSubscription:'Token Plan team / posti',scopeNetwork:'Rete pubblica di compensazione',scopePrivate:'Solo questo utente',networkEligible:'Idoneo alla compensazione pubblica',networkEligibleCopy:'La chiave resta locale e solo i token verificati vengono liquidati in ACU.',personalPlanRestricted:'Solo uso personale',personalPlanRestrictedCopy:'Le regole del provider vietano condivisione o proxy; non genera ACU pubblici.',personalApiHint:'API personali a consumo e saldi prepagati possono essere eseguiti localmente entro l’ambito autorizzato.',personalSubscriptionHint:'Il Token Plan personale viene solo registrato e ricordato, senza routing pubblico non autorizzato.',restrictedPlanNotice:'Connettore privato creato; nessuna compensazione pubblica',nodePrivate:'Nodo privato',contributeTitle:'Persone e team trasformano capacità API inutilizzata in inferenza futura.',contributeCopy:'Il nodo locale serve richieste reali e liquida i token verificati in ACU.',sharedUsageTitle:'Come altri usano la tua capacità API inutilizzata',sharedStepOne:'Autorizza il routing pubblico del nodo personale',sharedStepOneCopy:'La API Key resta locale e non è mai visibile agli altri utenti.'});
 
 let currentLocale = 'zh-CN';
 const translate = (key) => i18n[currentLocale]?.[key] ?? i18n.en[key] ?? i18n['zh-CN'][key] ?? key;
@@ -207,6 +217,7 @@ function applyLanguage(locale) {
   if (typeof activeModalType !== 'undefined' && activeModalType) syncModalCopy(activeModalType);
   if (typeof receiptEntries !== 'undefined') renderContributionState();
   if (typeof ledgerEntries !== 'undefined') renderLedgerState();
+  if (typeof syncContributionPlan === 'function' && contributionPlan) syncContributionPlan();
   syncThemeControls();
 }
 
@@ -405,28 +416,57 @@ const contributionPlans = {
   OpenAI: ['prepaid', 'billing', 'reserved', 'partner']
 };
 const contributionPlan = document.querySelector('#contribution-plan');
+const contributionOwner = document.querySelector('#contribution-owner');
 const contributionPlanHint = document.querySelector('#contribution-plan-hint');
 const contributionReference = document.querySelector('#contribution-reference');
 const contributionScope = document.querySelector('#contribution-scope');
 const contributionPoolId = document.querySelector('#contribution-pool-id');
+const contributionEligibility = document.querySelector('#contribution-eligibility');
+const eligibilityTitle = document.querySelector('#eligibility-title');
+const eligibilityCopy = document.querySelector('#eligibility-copy');
 const poolKey = (provider, model, plan) => `${String(provider).toLowerCase().replace(/\s+/g, '-')}/${String(model).toLowerCase().replace(/\s+/g, '-')}/${plan}`;
+const currentContributionIsRestricted = () => contributionOwner?.value === 'personal' && contributionPlan?.value === 'personal-plan';
+function syncContributionScope() {
+  if (!contributionScope) return;
+  const previous = contributionScope.value;
+  const wasRestricted = contributionEligibility?.dataset.state === 'restricted';
+  const restricted = currentContributionIsRestricted();
+  const isPersonal = contributionOwner?.value === 'personal';
+  const scopes = restricted
+    ? [['private', 'scopePrivate']]
+    : isPersonal
+      ? [['network', 'scopeNetwork'], ['private', 'scopePrivate']]
+      : [['workspace', 'scopeWorkspace'], ['contract', 'scopeContract']];
+  contributionScope.innerHTML = scopes.map(([value, key]) => `<option value="${value}">${translate(key)}</option>`).join('');
+  contributionScope.value = !restricted && isPersonal && wasRestricted ? 'network' : scopes.some(([value]) => value === previous) ? previous : scopes[0][0];
+  if (contributionEligibility) contributionEligibility.dataset.state = restricted ? 'restricted' : 'eligible';
+  if (eligibilityTitle) eligibilityTitle.textContent = translate(restricted ? 'personalPlanRestricted' : 'networkEligible');
+  if (eligibilityCopy) eligibilityCopy.textContent = translate(restricted ? 'personalPlanRestrictedCopy' : 'networkEligibleCopy');
+  if (simulateUsageButton) simulateUsageButton.disabled = !contributionReady || restricted;
+}
 function syncContributionPlan() {
   if (!contributionPlan || !contributionModel) return;
   const current = contributionPlan.value;
-  const plans = contributionPlans[contributionProvider.value] || ['billing', 'reserved'];
-  const labels = { prepaid: 'planPrepaid', billing: 'planBilling', reserved: 'planReserved', partner: 'planPartner' };
+  const isPersonal = contributionOwner?.value === 'personal';
+  const basePlans = contributionPlans[contributionProvider.value] || ['billing', 'reserved'];
+  const supportsTokenPlan = ['Alibaba Cloud', 'Xiaomi MiMo'].includes(contributionProvider.value);
+  const plans = isPersonal
+    ? [...basePlans.filter((type) => ['prepaid', 'billing'].includes(type)), ...(supportsTokenPlan ? ['personal-plan'] : [])]
+    : [...basePlans, ...(supportsTokenPlan ? ['team-plan'] : [])];
+  const labels = { prepaid: 'planPrepaid', billing: 'planBilling', reserved: 'planReserved', partner: 'planPartner', 'personal-plan': 'planPersonalSubscription', 'team-plan': 'planTeamSubscription' };
   contributionPlan.innerHTML = plans.map((type) => `<option value="${type}">${translate(labels[type])}</option>`).join('');
   contributionPlan.value = plans.includes(current) ? current : plans[0];
-  const isReserved = ['reserved', 'partner'].includes(contributionPlan.value);
+  const isReserved = ['reserved', 'partner', 'team-plan'].includes(contributionPlan.value);
   const windowSelect = document.querySelector('#contribution-window');
   if (windowSelect) { windowSelect.innerHTML = `<option value="${isReserved ? 'custom' : 'realtime'}">${translate(isReserved ? 'windowCustom' : 'windowAlways')}</option>`; }
-  if (contributionPlanHint) contributionPlanHint.textContent = translate(contributionProvider.value === 'Xiaomi MiMo' ? 'providerNoteMimo' : contributionProvider.value === 'Alibaba Cloud' ? 'providerNoteAlibaba' : 'planHint');
+  if (contributionPlanHint) contributionPlanHint.textContent = translate(currentContributionIsRestricted() ? 'personalSubscriptionHint' : isPersonal ? 'personalApiHint' : contributionProvider.value === 'Xiaomi MiMo' ? 'providerNoteMimo' : contributionProvider.value === 'Alibaba Cloud' ? 'providerNoteAlibaba' : 'planHint');
+  syncContributionScope();
   if (contributionPoolId) contributionPoolId.textContent = poolKey(contributionProvider.value, contributionModel.value, contributionPlan.value);
 }
 const contributionWeights = { 'GPT-4o mini': 0.6, 'GPT-4o': 1.8, 'Claude 3.5 Sonnet': 1.6, 'Gemini 1.5 Flash': 0.45, 'Qwen3-Max': 1.2, 'Qwen3-Flash': 0.35, 'MiMo-V2.5-Pro': 1.1, 'MiMo-V2.5': 0.7, 'Mistral Large': 0.9, 'Command R+': 0.7 };
 const ledgerStorageKey = 'capacitymesh:ledger-v1';
 const legacyLedgerStorageKey = 'quota-commons:ledger-v1';
-const defaultLedgerState = { node: { ready: false, provider: 'Alibaba Cloud', model: 'Qwen3-Max', plan: 'prepaid', reference: '', scope: 'workspace', window: 'realtime', cap: 5, command: 'DASHSCOPE_API_KEY=*** npx capacitymesh-agent connect' }, entries: [] };
+const defaultLedgerState = { node: { ready: false, owner: 'personal', provider: 'Alibaba Cloud', model: 'Qwen3-Max', plan: 'prepaid', reference: '', scope: 'network', license: 'personal-api', eligibleForClearing: true, window: 'realtime', cap: 5, command: 'DASHSCOPE_API_KEY=*** npx capacitymesh-agent connect' }, entries: [] };
 let ledgerState = (() => {
   try {
     const saved = JSON.parse(storage?.getItem(ledgerStorageKey) || storage?.getItem(legacyLedgerStorageKey) || 'null');
@@ -464,11 +504,12 @@ function persistLedger() {
 
 function hydrateContributionForm() {
   if (!contributionForm) return;
+  if (contributionOwner) contributionOwner.value = ledgerState.node.owner || 'organization';
   contributionProvider.value = ledgerState.node.provider;
   syncContributionModels();
   contributionModel.value = contributionModels[contributionProvider.value].includes(ledgerState.node.model) ? ledgerState.node.model : contributionModel.options[0].value;
   syncContributionPlan();
-  contributionPlan.value = contributionPlans[contributionProvider.value].includes(ledgerState.node.plan) ? ledgerState.node.plan : contributionPlans[contributionProvider.value][0];
+  contributionPlan.value = Array.from(contributionPlan.options).some((option) => option.value === ledgerState.node.plan) ? ledgerState.node.plan : contributionPlan.options[0].value;
   syncContributionPlan();
   if (contributionReference) contributionReference.value = ledgerState.node.reference || '';
   if (contributionScope) contributionScope.value = ledgerState.node.scope || 'workspace';
@@ -490,9 +531,9 @@ function renderContributionState() {
   contributionTokens = receiptEntries.reduce((sum, entry) => sum + entry.tokens, 0);
   contributionCredits = receiptEntries.reduce((sum, entry) => sum + entry.credits, 0);
   const status = nodeConsole.querySelector('.node-console-head > span > span');
-  status.textContent = translate(contributionReady ? 'nodeReady' : 'waitingSetup');
+  status.textContent = translate(contributionReady ? (ledgerState.node.eligibleForClearing === false ? 'nodePrivate' : 'nodeReady') : 'waitingSetup');
   nodeConsole.classList.toggle('is-ready', contributionReady);
-  if (simulateUsageButton) simulateUsageButton.disabled = !contributionReady;
+  if (simulateUsageButton) simulateUsageButton.disabled = !contributionReady || ledgerState.node.eligibleForClearing === false;
   if (verifiedTokenValue) verifiedTokenValue.textContent = contributionTokens.toLocaleString(currentLocale);
   if (earnedCreditValue) earnedCreditValue.textContent = contributionCredits.toLocaleString(currentLocale, { maximumFractionDigits: 0 });
   if (!receiptList) return;
@@ -502,7 +543,7 @@ function renderContributionState() {
   receiptEntries.forEach((entry) => {
     const row = document.createElement('div');
     row.className = 'receipt-row';
-    row.innerHTML = `<span>${entry.id}</span><span>${entry.model}<small>${entry.pool || 'legacy/default'}</small></span><span>${entry.tokens.toLocaleString(currentLocale)} token</span><span>+${entry.credits.toLocaleString(currentLocale, { maximumFractionDigits: 0 })} ACU</span><span class="verified">${translate('verified')}</span>`;
+    row.innerHTML = `<span>${entry.id}</span><span>${entry.model}<small>${entry.pool || 'legacy/default'}${entry.owner ? ` · ${translate(entry.owner === 'personal' ? 'ownerPersonal' : 'ownerOrganization')}` : ''}</small></span><span>${entry.tokens.toLocaleString(currentLocale)} token</span><span>+${entry.credits.toLocaleString(currentLocale, { maximumFractionDigits: 0 })} ACU</span><span class="verified">${translate('verified')}</span>`;
     receiptList.appendChild(row);
   });
   renderLedgerState();
@@ -543,6 +584,7 @@ function renderLedgerState() {
 }
 
 contributionProvider?.addEventListener('change', syncContributionModels);
+contributionOwner?.addEventListener('change', syncContributionPlan);
 contributionModel?.addEventListener('change', syncContributionPlan);
 contributionPlan?.addEventListener('change', syncContributionPlan);
 contributionScope?.addEventListener('change', () => {
@@ -557,18 +599,26 @@ contributionForm?.addEventListener('submit', (event) => {
   const plan = contributionPlan?.value || 'billing';
   const reference = contributionReference?.value.trim() || 'unlabeled-capacity';
   const scope = contributionScope?.value || 'workspace';
-  connectorCommand.textContent = `${envName}=*** npx capacitymesh-agent connect --provider ${contributionProvider.value.toLowerCase()} --model "${contributionModel.value}" --source ${plan} --reference "${reference}" --scope ${scope} --window ${windowValue} --cap ${cap}M`;
-  ledgerState.node = { ready: true, provider: contributionProvider.value, model: contributionModel.value, plan, reference, scope, window: windowValue, cap: Number(cap), command: connectorCommand.textContent };
+  const owner = contributionOwner?.value || 'organization';
+  const eligibleForClearing = !currentContributionIsRestricted();
+  const license = eligibleForClearing ? (owner === 'personal' ? 'personal-api' : 'organization-authorized') : 'personal-restricted';
+  const providerSlug = contributionProvider.value.toLowerCase().replace(/\s+/g, '-');
+  connectorCommand.textContent = `${envName}=*** npx capacitymesh-agent connect --owner ${owner} --provider ${providerSlug} --model "${contributionModel.value}" --source ${plan} --reference "${reference}" --scope ${scope} --license ${license} --window ${windowValue} --cap ${cap}M`;
+  ledgerState.node = { ready: true, owner, provider: contributionProvider.value, model: contributionModel.value, plan, reference, scope, license, eligibleForClearing, window: windowValue, cap: Number(cap), command: connectorCommand.textContent };
   persistLedger();
   renderContributionState();
-  showToast(translate('connectorReady'));
+  showToast(translate(eligibleForClearing ? 'connectorReady' : 'restrictedPlanNotice'));
 });
 
 simulateUsageButton?.addEventListener('click', () => {
+  if (ledgerState.node.eligibleForClearing === false) {
+    showToast(translate('restrictedPlanNotice'));
+    return;
+  }
   const tokens = 184320 + receiptEntries.length * 32768;
   const model = contributionModel.value;
   const credits = Math.round(tokens * contributionWeights[model]);
-  const entry = { id: `CM-C${String(receiptEntries.length + 1).padStart(4, '0')}`, type: 'credit', pool: poolKey(contributionProvider.value, model, contributionPlan.value), provider: contributionProvider.value, model, tokens, credits, createdAt: new Date().toISOString() };
+  const entry = { id: `CM-C${String(receiptEntries.length + 1).padStart(4, '0')}`, type: 'credit', pool: poolKey(contributionProvider.value, model, contributionPlan.value), owner: ledgerState.node.owner, scope: ledgerState.node.scope, license: ledgerState.node.license, provider: contributionProvider.value, model, tokens, credits, createdAt: new Date().toISOString() };
   receiptEntries.unshift(entry);
   ledgerEntries.unshift(entry);
   persistLedger();

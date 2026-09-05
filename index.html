@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#111614" id="theme-color-meta" />
     <title>CapacityMesh · AI 容量清算网络</title>
     <script>try{const m=localStorage.getItem('capacitymesh:theme')||'system';const d=m==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m;document.documentElement.dataset.theme=d;document.documentElement.dataset.themeMode=m}catch{document.documentElement.dataset.theme='dark';document.documentElement.dataset.themeMode='system'}</script>
-    <link rel="stylesheet" href="styles.css?v=20260905-3" />
+    <link rel="stylesheet" href="styles.css?v=20260905-4" />
   </head>
   <body>
     <div class="app-shell">
@@ -163,12 +163,14 @@
           <div class="contribute-grid">
             <form class="contribution-setup" id="contribution-form">
               <div class="panel-title"><div><p class="section-kicker" data-i18n="nodeSetup">节点设置</p><h3 data-i18n="configureContribution">连接容量来源</h3></div><i data-lucide="sliders-horizontal"></i></div>
+              <label class="contribution-field"><span data-i18n="accountOwnerType">账户主体</span><select id="contribution-owner"><option value="personal" data-i18n="ownerPersonal">个人开发者</option><option value="organization" data-i18n="ownerOrganization">企业 / 组织</option></select></label>
               <label class="contribution-field"><span data-i18n="apiProvider">API 供应商</span><select id="contribution-provider"><option>Alibaba Cloud</option><option>Xiaomi MiMo</option><option>Google</option><option>Anthropic</option><option>Mistral</option><option>Cohere</option><option>OpenAI</option></select></label>
               <label class="contribution-field"><span data-i18n="model">Model 模型</span><select id="contribution-model"><option>GPT-4o mini</option><option>GPT-4o</option><option>Claude 3.5 Sonnet</option><option>Gemini 1.5 Flash</option></select></label>
               <label class="contribution-field"><span data-i18n="planType">容量来源类型</span><select id="contribution-plan"></select></label>
               <label class="contribution-field"><span data-i18n="capacityReference">账单项目 / 合同标识</span><input id="contribution-reference" type="text" maxlength="64" placeholder="例如：prod-gemini-apac" /></label>
               <label class="contribution-field"><span data-i18n="sharingScope">调度范围</span><select id="contribution-scope"><option value="workspace" data-i18n="scopeWorkspace">仅当前企业工作区</option><option value="contract" data-i18n="scopeContract">跨组织（需供应商书面授权）</option></select></label>
               <p class="plan-hint" id="contribution-plan-hint" data-i18n="planHint">只连接已获授权调度的官方 API 账户或企业合同容量。</p>
+              <div class="eligibility-card" id="contribution-eligibility" data-state="eligible"><i data-lucide="shield-check"></i><span><strong id="eligibility-title" data-i18n="networkEligible">可加入公共清算池</strong><small id="eligibility-copy" data-i18n="networkEligibleCopy">节点代执行请求，密钥不离开本机，只对已验证 token 结算 ACU。</small></span></div>
               <p class="pool-id-line"><span data-i18n="poolId">独立容量池</span><code id="contribution-pool-id">alibaba-cloud/qwen3-max/prepaid</code></p>
               <label class="contribution-field"><span data-i18n="idleWindow">闲置共享时段</span><select id="contribution-window"><option value="night" data-i18n="windowNight">00:00–08:00 · 本地时间</option><option value="work" data-i18n="windowWork">09:00–18:00 · 本地时间</option><option value="weekend" data-i18n="windowWeekend">仅周末</option></select></label>
               <label class="contribution-field"><span data-i18n="dailyCap">每日贡献上限</span><span class="input-with-unit"><input id="contribution-cap" type="number" min="1" max="100" value="5" /><em>M token</em></span></label>
@@ -204,7 +206,7 @@
 
     <div class="toast" id="toast" role="status"><i data-lucide="check-circle-2"></i><span data-i18n="operationComplete">操作已完成</span></div>
     <div class="auth-backdrop" id="auth-backdrop" hidden><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="modal-close icon-button" data-auth-close type="button" aria-label="关闭"><i data-lucide="x"></i></button><p class="section-kicker" data-i18n="authKicker">CAPACITYMESH ACCOUNT</p><h2 id="auth-title" data-i18n="authLoginTitle">登录 CapacityMesh</h2><p class="auth-copy" data-i18n="authCopy">使用邮箱保存你的工作区、ACU 账本和节点设置。</p><div class="auth-tabs" role="tablist"><button type="button" class="active" data-auth-mode="login" data-i18n="authLogin">登录</button><button type="button" data-auth-mode="register" data-i18n="authRegister">注册</button></div><form id="auth-form"><label><span data-i18n="authEmail">邮箱</span><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com" /></label><label><span data-i18n="authPassword">密码</span><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="至少 8 位" /></label><label id="auth-confirm-field" hidden><span data-i18n="authConfirm">确认密码</span><input id="auth-confirm" type="password" autocomplete="new-password" minlength="8" /></label><p class="auth-error" id="auth-error" role="alert" hidden></p><button class="button button-accent" type="submit" id="auth-submit" data-i18n="authLogin">登录</button></form><div class="auth-session" id="auth-session" hidden><div class="auth-session-icon"><i data-lucide="shield-check"></i></div><strong id="auth-session-email"></strong><span data-i18n="authSessionCopy">此设备已保存登录状态</span><button class="button button-outline" id="auth-logout" type="button" data-i18n="authLogout">退出登录</button></div><p class="auth-note" data-i18n="authLocalNote">演示版仅在本设备保存账户信息；正式上线需接入服务端鉴权和邮箱验证。</p></section></div>
-    <script defer src="app.js?v=20260905-7"></script>
+    <script defer src="app.js?v=20260905-9"></script>
     <script async src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" onload="window.lucide?.createIcons()"></script>
   </body>
 </html>
