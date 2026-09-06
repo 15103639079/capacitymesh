@@ -35,7 +35,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.db_path = os.path.join(self.temp.name, "test.db")
-        self.app = CapacityMeshApp(self.db_path)
+        self.app = CapacityMeshApp(self.db_path, master_key=b"t" * 32)
         self.server = ThreadingServer(("127.0.0.1", 0), Handler)
         self.server.app = self.app
         self.thread = threading.Thread(target=self.server.serve_forever)
@@ -145,6 +145,58 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         after_logout_status, after_logout = client.call("GET", "/api/auth/me")
         self.assertEqual(logout_status, 200)
         self.assertEqual((after_logout_status, after_logout["error"]["code"]), (401, "AUTH_REQUIRED"))
+
+    def test_hosted_encrypted_key_and_consumer_api(self):
+        contributor, contributor_user = self.register("hosted@example.com")
+        consumer, consumer_user = self.register("consumer@example.com")
+        self.app.provider_configs = {
+            "Xiaomi MiMo": {"base_url": "https://unused.test/v1", "protocol": "openai", "models": {"MiMo-V2.5-Pro": "mimo-v2.5-pro"}}
+        }
+        status, credential = contributor.call("POST", "/api/credentials", {
+            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5-Pro", "plan": "prepaid",
+            "license": "personal-api", "scope": "network", "api_key": "sk-super-secret-provider-key",
+            "window_start": 0, "window_end": 0, "timezone_offset": 480, "daily_cap": 1000000,
+        })
+        self.assertEqual(status, 201)
+        connection = self.app.db.connect()
+        stored = connection.execute("SELECT key_ciphertext FROM hosted_credentials WHERE id = ?", (credential["id"],)).fetchone()[0]
+        connection.close()
+        self.assertNotIn("super-secret", stored)
+        self.assertEqual(self.app.cipher.decrypt(stored, credential["id"]), "sk-super-secret-provider-key")
+
+        key_status, access = consumer.call("POST", "/api/access-keys", {"name": "SDK"})
+        self.assertEqual(key_status, 201)
+        self.seed_pool(consumer_user["id"], credential["pool"], 10000)
+        self.app.call_provider = lambda stored_credential, prompt, max_tokens: ({
+            "id": "provider-hosted-1", "model": "mimo-v2.5-pro",
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": "hosted pong"}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 20, "completion_tokens": 10, "total_tokens": 30},
+        }, 20, 10)
+        api_status, result = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
+            "model": credential["pool"], "messages": [{"role": "user", "content": "ping"}], "max_tokens": 32,
+        }, {"Authorization": "Bearer " + access["api_key"]})
+        self.assertEqual((api_status, result["choices"][0]["message"]["content"]), (200, "hosted pong"))
+        connection = self.app.db.connect()
+        hosted_usage = connection.execute("SELECT used_tokens FROM hosted_credentials WHERE id = ?", (credential["id"],)).fetchone()[0]
+        connection.close()
+        self.assertEqual(hosted_usage, 30)
+        _, contributor_ledger = contributor.call("GET", "/api/ledger")
+        self.assertEqual(contributor_ledger["balances"][0]["balance"], 33)
+
+        paused_status, paused = contributor.call("POST", "/api/credentials/" + credential["id"] + "/status", {"paused": True})
+        self.assertEqual((paused_status, paused["status"]), (200, "paused"))
+        unavailable_status, unavailable = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
+            "model": credential["pool"], "messages": [{"role": "user", "content": "paused"}]},
+            {"Authorization": "Bearer " + access["api_key"]})
+        self.assertEqual((unavailable_status, unavailable["error"]["code"]), (502, "INFERENCE_FAILED"))
+        _, consumer_ledger = consumer.call("GET", "/api/ledger")
+        self.assertEqual(consumer_ledger["balances"][0]["balance"], 9967)
+        revoke_status, _ = consumer.call("POST", "/api/access-keys/" + access["id"] + "/revoke")
+        rejected_status, rejected = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
+            "model": credential["pool"], "messages": [{"role": "user", "content": "ping"}]},
+            {"Authorization": "Bearer " + access["api_key"]})
+        self.assertEqual(revoke_status, 200)
+        self.assertEqual((rejected_status, rejected["error"]["code"]), (401, "INVALID_API_KEY"))
 
 
 if __name__ == "__main__":

@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
 import hashlib
+import base64
 import json
 import os
 import re
 import secrets
 import sqlite3
 import sys
+import threading
 import time
 import uuid
 from http import cookies
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 from urllib.parse import parse_qs, urlparse
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 
 DB_PATH = os.environ.get("CAPACITYMESH_DB", os.path.join(os.path.dirname(__file__), "capacitymesh.db"))
@@ -19,6 +25,7 @@ HOST = os.environ.get("CAPACITYMESH_HOST", "127.0.0.1")
 PORT = int(os.environ.get("CAPACITYMESH_PORT", "8787"))
 SESSION_TTL = 30 * 24 * 60 * 60
 PBKDF2_ROUNDS = 120000
+MASTER_KEY_FILE = os.environ.get("CAPACITYMESH_MASTER_KEY_FILE", "")
 MODEL_WEIGHT_PER_MILLE = {
     "Qwen3-Flash": 350,
     "Qwen3-Max": 1200,
@@ -29,10 +36,32 @@ MODEL_WEIGHT_PER_MILLE = {
     "GPT-4o mini": 600,
     "GPT-4o": 1800,
 }
+PROVIDER_CONFIGS = {
+    "Alibaba Cloud": {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "protocol": "openai", "models": {"Qwen3-Max": "qwen3-max", "Qwen3-Flash": "qwen3-flash"}},
+    "Xiaomi MiMo": {"base_url": "https://api.xiaomimimo.com/v1", "protocol": "openai", "models": {"MiMo-V2.5-Pro": "mimo-v2.5-pro", "MiMo-V2.5": "mimo-v2.5"}},
+    "Google": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "protocol": "openai", "models": {"Gemini 1.5 Flash": "gemini-1.5-flash"}},
+    "Anthropic": {"base_url": "https://api.anthropic.com/v1", "protocol": "anthropic", "models": {"Claude 3.5 Sonnet": "claude-3-5-sonnet-latest"}},
+    "Mistral": {"base_url": "https://api.mistral.ai/v1", "protocol": "openai", "models": {"Mistral Large": "mistral-large-latest"}},
+    "Cohere": {"base_url": "https://api.cohere.com/compatibility/v1", "protocol": "openai", "models": {"Command R+": "command-r-plus"}},
+    "OpenAI": {"base_url": "https://api.openai.com/v1", "protocol": "openai", "models": {"GPT-4o mini": "gpt-4o-mini", "GPT-4o": "gpt-4o"}},
+}
 
 
 def now():
     return int(time.time())
+
+
+def local_clock(offset_minutes, timestamp=None):
+    value = time.gmtime((timestamp or now()) + offset_minutes * 60)
+    return time.strftime("%Y-%m-%d", value), value.tm_hour * 60 + value.tm_min
+
+
+def schedule_allows(start, end, minute):
+    if start == end:
+        return True
+    if start < end:
+        return start <= minute < end
+    return minute >= start or minute < end
 
 
 def token_hash(value):
@@ -56,6 +85,25 @@ def password_matches(password, encoded):
         return secrets.compare_digest(actual, expected)
     except (ValueError, TypeError):
         return False
+
+
+class SecretCipher(object):
+    def __init__(self, key=None):
+        if key is None and MASTER_KEY_FILE:
+            with open(MASTER_KEY_FILE, "rb") as handle:
+                key = base64.urlsafe_b64decode(handle.read().strip())
+        self.key = key
+
+    def encrypt(self, value, context):
+        if not self.key or len(self.key) != 32:
+            raise ApiError(503, "KEY_VAULT_UNAVAILABLE", "密钥保险库未配置")
+        nonce = os.urandom(12)
+        ciphertext = AESGCM(self.key).encrypt(nonce, value.encode("utf-8"), context.encode("utf-8"))
+        return base64.urlsafe_b64encode(nonce + ciphertext).decode("ascii")
+
+    def decrypt(self, value, context):
+        raw = base64.urlsafe_b64decode(value.encode("ascii"))
+        return AESGCM(self.key).decrypt(raw[:12], raw[12:], context.encode("utf-8")).decode("utf-8")
 
 
 class Database(object):
@@ -101,6 +149,41 @@ class Database(object):
                 last_seen INTEGER,
                 created_at INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS hosted_credentials (
+                id TEXT PRIMARY KEY,
+                node_id TEXT NOT NULL UNIQUE REFERENCES nodes(id),
+                user_id TEXT NOT NULL REFERENCES users(id),
+                key_ciphertext TEXT NOT NULL,
+                protocol TEXT NOT NULL,
+                base_url TEXT NOT NULL,
+                api_model TEXT NOT NULL,
+                window_start INTEGER NOT NULL,
+                window_end INTEGER NOT NULL,
+                timezone_offset INTEGER NOT NULL,
+                daily_cap INTEGER NOT NULL,
+                used_date TEXT,
+                used_tokens INTEGER NOT NULL DEFAULT 0,
+                status TEXT NOT NULL,
+                last_used INTEGER,
+                created_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS access_keys (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL REFERENCES users(id),
+                token_hash TEXT NOT NULL UNIQUE,
+                prefix TEXT NOT NULL,
+                name TEXT NOT NULL,
+                status TEXT NOT NULL,
+                last_used INTEGER,
+                created_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS secret_events (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL REFERENCES users(id),
+                credential_id TEXT,
+                action TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS inference_requests (
                 id TEXT PRIMARY KEY,
                 requester_id TEXT NOT NULL REFERENCES users(id),
@@ -116,6 +199,7 @@ class Database(object):
                 idempotency_key TEXT NOT NULL,
                 created_at INTEGER NOT NULL,
                 completed_at INTEGER,
+                capacity_reserved_tokens INTEGER NOT NULL DEFAULT 0,
                 UNIQUE(requester_id, idempotency_key)
             );
             CREATE TABLE IF NOT EXISTS receipts (
@@ -141,7 +225,12 @@ class Database(object):
             );
             CREATE INDEX IF NOT EXISTS ledger_user_pool ON ledger_entries(user_id, pool, created_at);
             CREATE INDEX IF NOT EXISTS request_queue ON inference_requests(status, pool, created_at);
+            CREATE INDEX IF NOT EXISTS hosted_pool_status ON hosted_credentials(status, node_id);
+            CREATE INDEX IF NOT EXISTS access_key_hash ON access_keys(token_hash, status);
         """)
+        columns = {row["name"] for row in connection.execute("PRAGMA table_info(inference_requests)").fetchall()}
+        if "capacity_reserved_tokens" not in columns:
+            connection.execute("ALTER TABLE inference_requests ADD COLUMN capacity_reserved_tokens INTEGER NOT NULL DEFAULT 0")
         connection.commit()
         connection.close()
 
@@ -162,8 +251,10 @@ class ApiError(Exception):
 
 
 class CapacityMeshApp(object):
-    def __init__(self, db_path=DB_PATH):
+    def __init__(self, db_path=DB_PATH, master_key=None, provider_configs=None):
         self.db = Database(db_path)
+        self.cipher = SecretCipher(master_key)
+        self.provider_configs = provider_configs or PROVIDER_CONFIGS
 
     def session_user(self, headers):
         raw = headers.get("Cookie", "")
@@ -191,6 +282,23 @@ class CapacityMeshApp(object):
         connection.close()
         if not row:
             raise ApiError(401, "INVALID_NODE_TOKEN", "节点令牌无效")
+        return dict(row)
+
+    def access_key_user(self, headers):
+        authorization = headers.get("Authorization", "")
+        if not authorization.startswith("Bearer cm_"):
+            raise ApiError(401, "INVALID_API_KEY", "缺少或无效的 CapacityMesh API Key")
+        connection = self.db.connect()
+        row = connection.execute(
+            "SELECT users.*, access_keys.id AS access_key_id FROM access_keys JOIN users ON users.id = access_keys.user_id WHERE access_keys.token_hash = ? AND access_keys.status = 'active'",
+            (token_hash(authorization[7:].strip()),),
+        ).fetchone()
+        if row:
+            connection.execute("UPDATE access_keys SET last_used = ? WHERE id = ?", (now(), row["access_key_id"]))
+            connection.commit()
+        connection.close()
+        if not row:
+            raise ApiError(401, "INVALID_API_KEY", "CapacityMesh API Key 无效或已撤销")
         return dict(row)
 
     def register(self, body):
@@ -268,6 +376,105 @@ class CapacityMeshApp(object):
         connection.close()
         return {"nodes": [dict(row) for row in rows]}
 
+    def create_hosted_credential(self, user, body):
+        provider = str(body.get("provider", "")).strip()
+        model = str(body.get("model", "")).strip()
+        plan = str(body.get("plan", "")).strip()
+        license_name = str(body.get("license", "")).strip()
+        scope = str(body.get("scope", "")).strip()
+        api_key = str(body.get("api_key", "")).strip()
+        config = self.provider_configs.get(provider)
+        if not config or model not in config["models"] or not plan:
+            raise ApiError(400, "UNSUPPORTED_PROVIDER_MODEL", "该供应商或模型暂不支持托管调度")
+        if license_name not in ("personal-api", "organization-authorized") or scope not in ("network", "workspace"):
+            raise ApiError(403, "LICENSE_NOT_SHAREABLE", "该容量许可证不允许共享调度")
+        if len(api_key) < 8 or len(api_key) > 512:
+            raise ApiError(400, "INVALID_PROVIDER_KEY", "请输入有效的供应商 API Key")
+        start = int(body.get("window_start", 0))
+        end = int(body.get("window_end", 0))
+        offset = int(body.get("timezone_offset", 0))
+        daily_cap = int(body.get("daily_cap", 0))
+        if start < 0 or start > 1439 or end < 0 or end > 1439 or offset < -720 or offset > 840:
+            raise ApiError(400, "INVALID_SCHEDULE", "共享时间配置无效")
+        if daily_cap < 1 or daily_cap > 100000000:
+            raise ApiError(400, "INVALID_DAILY_CAP", "每日上限需在 1–100M token 之间")
+        credential_id = "cred_" + uuid.uuid4().hex
+        node_id = "nod_" + uuid.uuid4().hex
+        pool = "%s/%s/%s" % (slug(provider), slug(model), slug(plan))
+        encrypted = self.cipher.encrypt(api_key, credential_id)
+        connection = self.db.connect()
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            connection.execute(
+                "INSERT INTO nodes VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NULL, ?)",
+                (node_id, user["id"], token_hash(secrets.token_urlsafe(32)), provider, model, plan, pool, license_name, scope, now()),
+            )
+            connection.execute(
+                "INSERT INTO hosted_credentials VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, 'active', NULL, ?)",
+                (credential_id, node_id, user["id"], encrypted, config["protocol"], config["base_url"], config["models"][model], start, end, offset, daily_cap, now()),
+            )
+            connection.execute("INSERT INTO secret_events VALUES (?, ?, ?, 'created', ?)", ("sec_" + uuid.uuid4().hex, user["id"], credential_id, now()))
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+        return {"id": credential_id, "node_id": node_id, "pool": pool, "status": "active", "key_hint": api_key[:3] + "…" + api_key[-4:]}
+
+    def list_hosted_credentials(self, user):
+        connection = self.db.connect()
+        rows = connection.execute(
+            """SELECT hosted_credentials.id, nodes.provider, nodes.model, nodes.plan, nodes.pool, nodes.license, nodes.scope,
+                      hosted_credentials.window_start, hosted_credentials.window_end, hosted_credentials.timezone_offset,
+                      hosted_credentials.daily_cap, hosted_credentials.used_date, hosted_credentials.used_tokens,
+                      hosted_credentials.status, hosted_credentials.last_used, hosted_credentials.created_at
+               FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id
+               WHERE hosted_credentials.user_id = ? ORDER BY hosted_credentials.created_at DESC""",
+            (user["id"],),
+        ).fetchall()
+        connection.close()
+        return {"credentials": [dict(row) for row in rows]}
+
+    def set_hosted_status(self, user, credential_id, paused):
+        status = "paused" if paused else "active"
+        connection = self.db.connect()
+        row = connection.execute("SELECT node_id FROM hosted_credentials WHERE id = ? AND user_id = ?", (credential_id, user["id"])).fetchone()
+        if not row:
+            connection.close()
+            raise ApiError(404, "CREDENTIAL_NOT_FOUND", "托管凭据不存在")
+        connection.execute("UPDATE hosted_credentials SET status = ? WHERE id = ?", (status, credential_id))
+        connection.execute("UPDATE nodes SET status = ? WHERE id = ?", (status, row["node_id"]))
+        connection.execute("INSERT INTO secret_events VALUES (?, ?, ?, ?, ?)", ("sec_" + uuid.uuid4().hex, user["id"], credential_id, status, now()))
+        connection.commit()
+        connection.close()
+        return {"id": credential_id, "status": status}
+
+    def create_access_key(self, user, body):
+        name = str(body.get("name", "默认调用密钥"))[:64]
+        raw = "cm_" + secrets.token_urlsafe(32)
+        key_id = "key_" + uuid.uuid4().hex
+        connection = self.db.connect()
+        connection.execute("INSERT INTO access_keys VALUES (?, ?, ?, ?, ?, 'active', NULL, ?)", (key_id, user["id"], token_hash(raw), raw[:11], name, now()))
+        connection.commit()
+        connection.close()
+        return {"id": key_id, "name": name, "api_key": raw, "prefix": raw[:11], "status": "active"}
+
+    def list_access_keys(self, user):
+        connection = self.db.connect()
+        rows = connection.execute("SELECT id, prefix, name, status, last_used, created_at FROM access_keys WHERE user_id = ? ORDER BY created_at DESC", (user["id"],)).fetchall()
+        connection.close()
+        return {"keys": [dict(row) for row in rows]}
+
+    def revoke_access_key(self, user, key_id):
+        connection = self.db.connect()
+        changed = connection.execute("UPDATE access_keys SET status = 'revoked' WHERE id = ? AND user_id = ?", (key_id, user["id"])).rowcount
+        connection.commit()
+        connection.close()
+        if not changed:
+            raise ApiError(404, "ACCESS_KEY_NOT_FOUND", "调用密钥不存在")
+        return {"id": key_id, "status": "revoked"}
+
     def create_inference(self, user, body, idempotency_key):
         pool = str(body.get("pool", "")).strip()
         prompt = str(body.get("prompt", ""))
@@ -306,6 +513,171 @@ class CapacityMeshApp(object):
         finally:
             connection.close()
         return {"id": request_id, "status": "queued", "pool": pool, "reserved_credits": reserved}
+
+    def resolve_pool(self, requested_model):
+        if requested_model.count("/") == 2:
+            return requested_model
+        connection = self.db.connect()
+        rows = connection.execute(
+            "SELECT nodes.pool, nodes.model FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id WHERE hosted_credentials.status = 'active' ORDER BY hosted_credentials.created_at"
+        ).fetchall()
+        connection.close()
+        wanted = slug(requested_model)
+        matches = [row["pool"] for row in rows if slug(row["model"]) == wanted]
+        if not matches:
+            raise ApiError(404, "MODEL_POOL_UNAVAILABLE", "没有可用的同模型容量池")
+        return matches[0]
+
+    def claim_hosted(self, request_id):
+        connection = self.db.connect()
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            request = connection.execute("SELECT * FROM inference_requests WHERE id = ? AND status = 'queued'", (request_id,)).fetchone()
+            if not request:
+                connection.rollback()
+                return None, None
+            rows = connection.execute(
+                """SELECT hosted_credentials.*, nodes.provider, nodes.model, nodes.plan, nodes.pool,
+                          nodes.license, nodes.scope, nodes.token_hash, nodes.created_at AS node_created_at
+                   FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id
+                   WHERE hosted_credentials.status = 'active' AND nodes.pool = ? ORDER BY COALESCE(hosted_credentials.last_used, 0), hosted_credentials.created_at""",
+                (request["pool"],),
+            ).fetchall()
+            selected = None
+            estimated = request["max_tokens"] + (len(request["prompt"].encode("utf-8")) + 3) // 4
+            for row in rows:
+                day, minute = local_clock(row["timezone_offset"])
+                used = row["used_tokens"] if row["used_date"] == day else 0
+                if schedule_allows(row["window_start"], row["window_end"], minute) and used + estimated <= row["daily_cap"]:
+                    selected = row
+                    break
+            if not selected:
+                connection.rollback()
+                return None, None
+            changed = connection.execute("UPDATE inference_requests SET status = 'running', node_id = ? WHERE id = ? AND status = 'queued'", (selected["node_id"], request_id)).rowcount
+            if changed:
+                day, _ = local_clock(selected["timezone_offset"])
+                used = selected["used_tokens"] if selected["used_date"] == day else 0
+                connection.execute(
+                    "UPDATE hosted_credentials SET used_date = ?, used_tokens = ?, last_used = ? WHERE id = ?",
+                    (day, used + estimated, now(), selected["id"]),
+                )
+                connection.execute("UPDATE inference_requests SET capacity_reserved_tokens = ? WHERE id = ?", (estimated, request_id))
+            connection.commit()
+            if not changed:
+                return None, None
+            node = {"id": selected["node_id"], "user_id": selected["user_id"], "provider": selected["provider"], "model": selected["model"], "plan": selected["plan"], "pool": selected["pool"], "license": selected["license"], "scope": selected["scope"]}
+            return dict(selected), node
+        finally:
+            connection.close()
+
+    def call_provider(self, credential, prompt, max_tokens):
+        api_key = self.cipher.decrypt(credential["key_ciphertext"], credential["id"])
+        if credential["protocol"] == "anthropic":
+            payload = {"model": credential["api_model"], "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}
+            url = credential["base_url"] + "/messages"
+            headers = {"Content-Type": "application/json", "x-api-key": api_key, "anthropic-version": "2023-06-01"}
+        else:
+            payload = {"model": credential["api_model"], "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}
+            url = credential["base_url"] + "/chat/completions"
+            headers = {"Content-Type": "application/json", "Authorization": "Bearer " + api_key}
+        request = Request(url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=headers)
+        try:
+            with urlopen(request, timeout=180) as response:
+                result = json.loads(response.read().decode("utf-8"))
+        except HTTPError as error:
+            detail = error.read(2048).decode("utf-8", "replace")
+            raise ApiError(502, "PROVIDER_ERROR", "供应商返回 %s：%s" % (error.code, detail[:400]))
+        finally:
+            api_key = None
+        usage = result.get("usage") or {}
+        input_tokens = int(usage.get("prompt_tokens", usage.get("input_tokens", 0)))
+        output_tokens = int(usage.get("completion_tokens", usage.get("output_tokens", 0)))
+        if input_tokens + output_tokens <= 0:
+            raise ApiError(502, "USAGE_MISSING", "供应商回应未包含 token 用量，已拒绝结算")
+        return result, input_tokens, output_tokens
+
+    def run_hosted(self, request_id):
+        credential = node = None
+        try:
+            credential, node = self.claim_hosted(request_id)
+            if not credential:
+                connection = self.db.connect()
+                hosted = connection.execute(
+                    "SELECT 1 FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id JOIN inference_requests ON inference_requests.pool = nodes.pool WHERE inference_requests.id = ? LIMIT 1",
+                    (request_id,),
+                ).fetchone()
+                connection.close()
+                if hosted:
+                    self.fail_unassigned(request_id, "当前时段没有可用的托管容量，或节点已达每日上限")
+                return
+            connection = self.db.connect()
+            request = connection.execute("SELECT prompt, max_tokens FROM inference_requests WHERE id = ?", (request_id,)).fetchone()
+            connection.close()
+            result, input_tokens, output_tokens = self.call_provider(credential, request["prompt"], request["max_tokens"])
+            self.complete_node(node, {"request_id": request_id, "provider_receipt_id": str(result.get("id") or ("provider_" + uuid.uuid4().hex)), "input_tokens": input_tokens, "output_tokens": output_tokens, "response": result})
+        except Exception as error:
+            if node:
+                try:
+                    self.fail_node(node, {"request_id": request_id, "error": getattr(error, "message", str(error))})
+                except Exception:
+                    pass
+
+    def fail_unassigned(self, request_id, message):
+        connection = self.db.connect()
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            request = connection.execute("SELECT * FROM inference_requests WHERE id = ? AND status = 'queued'", (request_id,)).fetchone()
+            if not request:
+                connection.rollback()
+                return
+            connection.execute("INSERT INTO ledger_entries VALUES (?, ?, ?, 'release', ?, ?, NULL, ?)", ("led_" + uuid.uuid4().hex, request["requester_id"], request["pool"], request["reserved_credits"], request_id, now()))
+            connection.execute("UPDATE inference_requests SET status = 'failed', error = ?, completed_at = ? WHERE id = ?", (message, now(), request_id))
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    def start_hosted(self, request_id):
+        thread = threading.Thread(target=self.run_hosted, args=(request_id,))
+        thread.daemon = True
+        thread.start()
+
+    def openai_chat(self, user, body, idempotency_key):
+        if body.get("stream"):
+            raise ApiError(400, "STREAM_NOT_SUPPORTED", "当前版本请使用 stream=false")
+        messages = body.get("messages") or []
+        model = str(body.get("model", "")).strip()
+        max_tokens = int(body.get("max_tokens", body.get("max_completion_tokens", 512)))
+        prompt = next((str(item.get("content", "")) for item in reversed(messages) if item.get("role") == "user"), "")
+        pool = self.resolve_pool(model)
+        created = self.create_inference(user, {"pool": pool, "prompt": prompt, "max_tokens": max_tokens}, idempotency_key)
+        self.start_hosted(created["id"])
+        deadline = time.time() + 185
+        while time.time() < deadline:
+            connection = self.db.connect()
+            row = connection.execute("SELECT status, response_json, error FROM inference_requests WHERE id = ?", (created["id"],)).fetchone()
+            connection.close()
+            if row["status"] == "succeeded":
+                response = json.loads(row["response_json"])
+                if "choices" in response:
+                    return response
+                text = "".join(part.get("text", "") for part in response.get("content", []) if isinstance(part, dict))
+                return {"id": response.get("id", created["id"]), "object": "chat.completion", "model": model, "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}], "usage": response.get("usage", {})}
+            if row["status"] == "failed":
+                raise ApiError(502, "INFERENCE_FAILED", row["error"] or "供应商请求失败")
+            time.sleep(0.25)
+        raise ApiError(504, "INFERENCE_TIMEOUT", "未在限定时间内匹配到可用容量")
+
+    def openai_models(self):
+        connection = self.db.connect()
+        rows = connection.execute(
+            "SELECT DISTINCT nodes.pool FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id WHERE hosted_credentials.status = 'active' ORDER BY nodes.pool"
+        ).fetchall()
+        connection.close()
+        return {"object": "list", "data": [{"id": row["pool"], "object": "model", "owned_by": "capacitymesh"} for row in rows]}
 
     def get_inference(self, user, request_id):
         connection = self.db.connect()
@@ -402,6 +774,13 @@ class CapacityMeshApp(object):
                 "UPDATE inference_requests SET status = 'succeeded', response_json = ?, actual_credits = ?, completed_at = ? WHERE id = ?",
                 (json.dumps(response, ensure_ascii=False), actual, now(), request_id),
             )
+            hosted = connection.execute("SELECT id, timezone_offset, used_date, used_tokens FROM hosted_credentials WHERE node_id = ?", (node["id"],)).fetchone()
+            if hosted:
+                day, _ = local_clock(hosted["timezone_offset"])
+                used = hosted["used_tokens"] if hosted["used_date"] == day else 0
+                actual_tokens = input_tokens + output_tokens
+                reconciled = max(0, used - int(request["capacity_reserved_tokens"] or 0) + actual_tokens)
+                connection.execute("UPDATE hosted_credentials SET used_date = ?, used_tokens = ?, last_used = ? WHERE id = ?", (day, reconciled, now(), hosted["id"]))
             connection.commit()
             return {"status": "settled", "receipt_id": receipt_id, "credits": actual}
         except sqlite3.IntegrityError:
@@ -427,6 +806,14 @@ class CapacityMeshApp(object):
                 return {"status": "already_failed"}
             if request["status"] != "running":
                 raise ApiError(409, "REQUEST_NOT_RUNNING", "请求不在运行中")
+            hosted = connection.execute("SELECT id, timezone_offset, used_date, used_tokens FROM hosted_credentials WHERE node_id = ?", (node["id"],)).fetchone()
+            if hosted and request["capacity_reserved_tokens"]:
+                day, _ = local_clock(hosted["timezone_offset"])
+                used = hosted["used_tokens"] if hosted["used_date"] == day else 0
+                connection.execute(
+                    "UPDATE hosted_credentials SET used_date = ?, used_tokens = ? WHERE id = ?",
+                    (day, max(0, used - request["capacity_reserved_tokens"]), hosted["id"]),
+                )
             connection.execute(
                 "INSERT INTO ledger_entries VALUES (?, ?, ?, 'release', ?, ?, NULL, ?)",
                 ("led_" + uuid.uuid4().hex, request["requester_id"], request["pool"], request["reserved_credits"], request_id, now()),
@@ -500,6 +887,20 @@ class Handler(BaseHTTPRequestHandler):
             return 201, app.enroll_node(app.session_user(self.headers), body), {}
         if self.command == "GET" and path == "/api/nodes":
             return 200, app.list_nodes(app.session_user(self.headers)), {}
+        if self.command == "POST" and path == "/api/credentials":
+            return 201, app.create_hosted_credential(app.session_user(self.headers), body), {}
+        if self.command == "GET" and path == "/api/credentials":
+            return 200, app.list_hosted_credentials(app.session_user(self.headers)), {}
+        credential_match = re.match(r"^/api/credentials/(cred_[a-f0-9]+)/status$", path)
+        if self.command == "POST" and credential_match:
+            return 200, app.set_hosted_status(app.session_user(self.headers), credential_match.group(1), bool(body.get("paused"))), {}
+        if self.command == "POST" and path == "/api/access-keys":
+            return 201, app.create_access_key(app.session_user(self.headers), body), {}
+        if self.command == "GET" and path == "/api/access-keys":
+            return 200, app.list_access_keys(app.session_user(self.headers)), {}
+        access_match = re.match(r"^/api/access-keys/(key_[a-f0-9]+)/revoke$", path)
+        if self.command == "POST" and access_match:
+            return 200, app.revoke_access_key(app.session_user(self.headers), access_match.group(1)), {}
         if self.command == "POST" and path == "/api/nodes/poll":
             return 200, app.poll_node(app.node_auth(self.headers)), {}
         if self.command == "POST" and path == "/api/nodes/complete":
@@ -512,7 +913,15 @@ class Handler(BaseHTTPRequestHandler):
             key = self.headers.get("Idempotency-Key", "").strip()
             if not key:
                 raise ApiError(400, "IDEMPOTENCY_KEY_REQUIRED", "缺少 Idempotency-Key")
-            return 202, app.create_inference(app.session_user(self.headers), body, key), {}
+            result = app.create_inference(app.session_user(self.headers), body, key)
+            app.start_hosted(result["id"])
+            return 202, result, {}
+        if self.command == "POST" and path == "/v1/chat/completions":
+            key = self.headers.get("Idempotency-Key", "").strip() or ("sdk_" + uuid.uuid4().hex)
+            return 200, app.openai_chat(app.access_key_user(self.headers), body, key), {}
+        if self.command == "GET" and path == "/v1/models":
+            app.access_key_user(self.headers)
+            return 200, app.openai_models(), {}
         match = re.match(r"^/api/inference/(req_[a-f0-9]+)$", path)
         if self.command == "GET" and match:
             return 200, app.get_inference(app.session_user(self.headers), match.group(1)), {}

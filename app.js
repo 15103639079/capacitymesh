@@ -23,6 +23,7 @@ const themeMeta = document.querySelector('#theme-color-meta');
 const contributionForm = document.querySelector('#contribution-form');
 const contributionProvider = document.querySelector('#contribution-provider');
 const contributionModel = document.querySelector('#contribution-model');
+const contributionApiKey = document.querySelector('#contribution-api-key');
 const connectorCommand = document.querySelector('#connector-command');
 const simulateUsageButton = document.querySelector('#simulate-usage');
 const nodeConsole = document.querySelector('#node-console');
@@ -36,8 +37,14 @@ const ledgerEarned = document.querySelector('#ledger-earned');
 const ledgerSpent = document.querySelector('#ledger-spent');
 const ledgerBalance = document.querySelector('#ledger-balance');
 const routePrompt = document.querySelector('#route-prompt');
+const pauseCredentialButton = document.querySelector('#pause-credential');
+const accessKeyOutput = document.querySelector('#api-key-output');
+const accessKeyValue = document.querySelector('#access-key-value');
+const accessKeyList = document.querySelector('#access-key-list');
 const productionMode = window.location.protocol === 'https:';
 let currentUser = null;
+let hostedCredentials = [];
+let accessKeys = [];
 
 async function apiRequest(path, options = {}) {
   if (!productionMode) throw Object.assign(new Error('生产账户和清算只能通过 HTTPS 使用'), { code: 'HTTPS_REQUIRED' });
@@ -220,6 +227,20 @@ Object.assign(i18n.it, {accountOwnerType:'Titolare account',ownerPersonal:'Svilu
 
 Object.assign(i18n['zh-CN'], {realService:'真实清算服务',requestPrompt:'请求内容',requestPromptPlaceholder:'输入要交给模型的真实请求',refreshLedger:'刷新真实账本',waitingRealReceipt:'节点完成真实 API 请求后，服务端回执才会入账。',serverAccountNote:'账户使用 HTTPS 服务端会话；密码不会保存在浏览器本地。',loginRequired:'请先登录',requestQueued:'真实请求已入队，正在等待匹配节点',requestSucceeded:'请求已完成并写入账本',requestFailed:'请求执行失败',promptRequired:'请先输入请求内容',connectorFailed:'节点创建失败'});
 Object.assign(i18n.en, {realService:'Live clearing service',requestPrompt:'Request content',requestPromptPlaceholder:'Enter the real request to send to the model',refreshLedger:'Refresh live ledger',waitingRealReceipt:'Only a server-verified receipt from a completed API request is credited.',serverAccountNote:'Accounts use secure HTTPS server sessions; passwords are not stored in browser storage.',loginRequired:'Log in first',requestQueued:'Live request queued and waiting for a matching node',requestSucceeded:'Request completed and recorded in the ledger',requestFailed:'Request failed',promptRequired:'Enter request content first',connectorFailed:'Could not create node'});
+Object.assign(i18n['zh-CN'], {providerApiKey:'供应商 API Key',providerApiKeyPlaceholder:'仅通过 HTTPS 提交，加密后不再回显',scheduleStart:'开始共享',scheduleEnd:'结束共享',hostCredential:'加密托管并开始调度',encryptedKeyNote:'API Key 仅在调用瞬间解密；数据库只保存 AES-GCM 密文，页面永不回显。',hostedScheduler:'平台自动调度',vaultStatus:'密钥保险库状态',notHosted:'尚未托管 API 容量',pauseContribution:'暂停贡献',resumeContribution:'恢复贡献',nodePaused:'贡献已暂停',credentialHosted:'API Key 已加密托管',consumerApiLabel:'使用者 API',consumerApiTitle:'生成你自己的 API，调用共享容量。',generateAccessKey:'生成 API Key',consumerApiCopy:'兼容 OpenAI Chat Completions。密钥只显示一次，请立即复制保存。',accessKeyCreated:'API Key 已生成，请立即保存',accessKeyCopied:'API Key 已复制',activeKey:'使用中',revokeAccessKey:'撤销',revokedKey:'已撤销',hostKeyRequired:'请输入供应商 API Key',scheduleSaved:'调度时间和每日上限已生效'});
+Object.assign(i18n.en, {providerApiKey:'Provider API Key',providerApiKeyPlaceholder:'Submitted only over HTTPS and never shown again after encryption',scheduleStart:'Sharing starts',scheduleEnd:'Sharing ends',hostCredential:'Encrypt, host and start routing',encryptedKeyNote:'The API Key is decrypted only for a provider call. The database stores AES-GCM ciphertext and the page never reveals it.',hostedScheduler:'Platform scheduler',vaultStatus:'Key vault status',notHosted:'No hosted API capacity yet',pauseContribution:'Pause contribution',resumeContribution:'Resume contribution',nodePaused:'Contribution paused',credentialHosted:'API Key encrypted and hosted',consumerApiLabel:'Consumer API',consumerApiTitle:'Generate your own API to call shared capacity.',generateAccessKey:'Generate API Key',consumerApiCopy:'OpenAI Chat Completions compatible. The secret is shown once; copy it now.',accessKeyCreated:'API Key created. Save it now.',accessKeyCopied:'API Key copied',activeKey:'Active',revokeAccessKey:'Revoke',revokedKey:'Revoked',hostKeyRequired:'Enter your provider API Key',scheduleSaved:'Schedule and daily cap are active'});
+Object.assign(i18n['zh-CN'], {networkEligibleCopy:'API Key 加密托管后由平台按时段代执行，只对真实 token 结算 ACU。',contributeTitle:'托管你的闲置 API 容量，平台自动调度。',contributeCopy:'选择空闲时段和每日上限，需要时一键暂停。每次真实请求完成后才结算。',flowLocalKey:'密文进入保险库',flowLocalKeyCopy:'API Key 经 HTTPS 提交后使用 AES-GCM 加密。',sharedStepOne:'贡献者设定时段与上限',sharedStepOneCopy:'使用者永远看不到供应商 API Key，贡献者可随时暂停。'});
+Object.assign(i18n.en, {networkEligibleCopy:'The encrypted API Key is used by the platform only in the chosen window; only real token usage settles into ACU.',contributeTitle:'Host idle API capacity and let the platform schedule it.',contributeCopy:'Choose an idle window and daily cap, and pause at any time. Settlement happens only after a real request completes.',flowLocalKey:'Ciphertext enters the vault',flowLocalKeyCopy:'The API Key is submitted over HTTPS and encrypted with AES-GCM.',sharedStepOne:'Contributor sets the window and cap',sharedStepOneCopy:'Consumers never see the provider API Key, and the contributor can pause at any time.'});
+Object.assign(i18n['zh-CN'], {demoSchedule:'真实时段策略',timeShiftCopy:'平台仅在贡献者设定的本地时段和每日上限内分配请求；贡献者可随时手动暂停。',poolModelHint:'model 填页面显示的完整容量池 ID，严格按池结算。'});
+Object.assign(i18n.en, {demoSchedule:'Live schedule policy',timeShiftCopy:'Requests are assigned only inside the contributor’s local schedule and daily cap. The contributor can pause manually at any time.',poolModelHint:'Use the full capacity-pool ID as model so settlement can never cross pools.'});
+Object.assign(i18n['zh-TW'], {providerApiKey:'供應商 API Key',providerApiKeyPlaceholder:'僅透過 HTTPS 提交，加密後不再顯示',scheduleStart:'開始共享',scheduleEnd:'結束共享',hostCredential:'加密託管並開始調度',encryptedKeyNote:'API Key 僅在供應商呼叫時解密；資料庫只保存 AES-GCM 密文，頁面不會再次顯示。',hostedScheduler:'平台自動調度',vaultStatus:'金鑰保險庫狀態',notHosted:'尚未託管 API 容量',pauseContribution:'暫停貢獻',resumeContribution:'恢復貢獻',nodePaused:'貢獻已暫停',credentialHosted:'API Key 已加密託管',consumerApiLabel:'使用者 API',consumerApiTitle:'產生自己的 API，呼叫共享容量。',generateAccessKey:'產生 API Key',consumerApiCopy:'相容 OpenAI Chat Completions。密鑰只顯示一次，請立即保存。',accessKeyCreated:'API Key 已產生，請立即保存',accessKeyCopied:'API Key 已複製',activeKey:'使用中',revokeAccessKey:'撤銷',revokedKey:'已撤銷',hostKeyRequired:'請輸入供應商 API Key',scheduleSaved:'調度時間與每日上限已生效',networkEligibleCopy:'API Key 加密託管後由平台在指定時段代執行，只對真實 token 結算 ACU。',contributeTitle:'託管閒置 API 容量，由平台自動調度。',contributeCopy:'選擇空閒時段與每日上限，需要時可立即暫停；只有真實請求完成後才結算。',flowLocalKey:'密文進入保險庫',flowLocalKeyCopy:'API Key 經 HTTPS 提交後使用 AES-GCM 加密。',sharedStepOne:'貢獻者設定時段與上限',sharedStepOneCopy:'使用者看不到供應商 API Key，貢獻者可隨時暫停。',demoSchedule:'即時時段策略',timeShiftCopy:'平台只在貢獻者設定的本地時段與每日上限內分配請求；貢獻者可隨時手動暫停。',poolModelHint:'model 請填完整容量池 ID，嚴格按池結算。'});
+Object.assign(i18n.ja, {providerApiKey:'プロバイダー API Key',providerApiKeyPlaceholder:'HTTPS で送信し、暗号化後は再表示しません',scheduleStart:'共有開始',scheduleEnd:'共有終了',hostCredential:'暗号化してホストを開始',encryptedKeyNote:'API Key はプロバイダー呼び出し時だけ復号され、DB には AES-GCM 暗号文のみ保存されます。',hostedScheduler:'プラットフォーム自動配信',vaultStatus:'キーボールト状態',notHosted:'ホスト済み容量なし',pauseContribution:'提供を一時停止',resumeContribution:'提供を再開',nodePaused:'提供は一時停止中',credentialHosted:'API Key を暗号化して保管しました',consumerApiLabel:'利用者 API',consumerApiTitle:'自分の API で共有容量を呼び出す。',generateAccessKey:'API Key を生成',consumerApiCopy:'OpenAI Chat Completions 互換。秘密鍵は一度だけ表示されます。',accessKeyCreated:'API Key を生成しました。今すぐ保存してください',accessKeyCopied:'API Key をコピーしました',activeKey:'有効',revokeAccessKey:'無効化',revokedKey:'無効化済み',hostKeyRequired:'プロバイダー API Key を入力してください',scheduleSaved:'時間帯と一日上限を保存しました',networkEligibleCopy:'暗号化された API Key は指定時間帯だけ使用され、実 token のみ ACU に精算されます。',contributeTitle:'空き API 容量をホストし、自動で配信。',contributeCopy:'空き時間帯と一日上限を設定し、いつでも停止できます。精算は実リクエスト完了後のみです。',flowLocalKey:'暗号文を保管庫へ',flowLocalKeyCopy:'API Key は HTTPS 送信後に AES-GCM で暗号化されます。',sharedStepOne:'提供者が時間帯と上限を設定',sharedStepOneCopy:'利用者にはプロバイダー API Key が見えず、提供者はいつでも停止できます。',demoSchedule:'実稼働スケジュール',timeShiftCopy:'設定された現地時間帯と一日上限内だけでリクエストを割り当てます。',poolModelHint:'model には完全な容量プール ID を指定します。'});
+Object.assign(i18n.ko, {providerApiKey:'공급자 API Key',providerApiKeyPlaceholder:'HTTPS로 제출하며 암호화 후 다시 표시하지 않음',scheduleStart:'공유 시작',scheduleEnd:'공유 종료',hostCredential:'암호화 호스팅 및 라우팅 시작',encryptedKeyNote:'API Key는 공급자 호출 시에만 복호화되며 DB에는 AES-GCM 암호문만 저장됩니다.',hostedScheduler:'플랫폼 자동 스케줄러',vaultStatus:'키 금고 상태',notHosted:'호스팅된 API 용량 없음',pauseContribution:'기여 일시 중지',resumeContribution:'기여 재개',nodePaused:'기여 일시 중지됨',credentialHosted:'API Key 암호화 호스팅 완료',consumerApiLabel:'사용자 API',consumerApiTitle:'내 API로 공유 용량을 호출하세요.',generateAccessKey:'API Key 생성',consumerApiCopy:'OpenAI Chat Completions 호환. 비밀 키는 한 번만 표시됩니다.',accessKeyCreated:'API Key가 생성되었습니다. 지금 저장하세요',accessKeyCopied:'API Key 복사됨',activeKey:'활성',revokeAccessKey:'취소',revokedKey:'취소됨',hostKeyRequired:'공급자 API Key를 입력하세요',scheduleSaved:'시간대와 일일 한도가 적용되었습니다',networkEligibleCopy:'암호화된 API Key는 지정 시간대에만 사용되며 실제 token만 ACU로 정산됩니다.',contributeTitle:'유휴 API 용량을 호스팅하고 자동으로 배정하세요.',contributeCopy:'유휴 시간대와 일일 한도를 정하고 언제든 중지할 수 있습니다. 실제 요청 완료 후에만 정산합니다.',flowLocalKey:'암호문을 금고에 저장',flowLocalKeyCopy:'API Key는 HTTPS 제출 후 AES-GCM으로 암호화됩니다.',sharedStepOne:'기여자가 시간대와 한도 설정',sharedStepOneCopy:'사용자는 공급자 API Key를 볼 수 없으며 기여자는 언제든 중지할 수 있습니다.',demoSchedule:'실시간 스케줄 정책',timeShiftCopy:'설정한 현지 시간대와 일일 한도 내에서만 요청을 배정합니다.',poolModelHint:'model에는 전체 용량 풀 ID를 입력하세요.'});
+Object.assign(i18n.de, {providerApiKey:'Anbieter-API-Key',providerApiKeyPlaceholder:'Nur über HTTPS übertragen und nach Verschlüsselung nie wieder angezeigt',scheduleStart:'Freigabe beginnt',scheduleEnd:'Freigabe endet',hostCredential:'Verschlüsseln, hosten und Routing starten',encryptedKeyNote:'Der API-Key wird nur für Anbieteraufrufe entschlüsselt; die Datenbank speichert nur AES-GCM-Chiffretext.',hostedScheduler:'Automatische Plattformsteuerung',vaultStatus:'Schlüsseltresor-Status',notHosted:'Noch keine API-Kapazität gehostet',pauseContribution:'Beitrag pausieren',resumeContribution:'Beitrag fortsetzen',nodePaused:'Beitrag pausiert',credentialHosted:'API-Key verschlüsselt gehostet',consumerApiLabel:'Nutzer-API',consumerApiTitle:'Eigene API für gemeinsame Kapazität erzeugen.',generateAccessKey:'API-Key erzeugen',consumerApiCopy:'Kompatibel mit OpenAI Chat Completions. Das Geheimnis wird nur einmal angezeigt.',accessKeyCreated:'API-Key erstellt. Jetzt speichern',accessKeyCopied:'API-Key kopiert',activeKey:'Aktiv',revokeAccessKey:'Widerrufen',revokedKey:'Widerrufen',hostKeyRequired:'Anbieter-API-Key eingeben',scheduleSaved:'Zeitplan und Tageslimit sind aktiv',networkEligibleCopy:'Der verschlüsselte API-Key wird nur im gewählten Zeitfenster genutzt; nur echte Tokens werden als ACU verbucht.',contributeTitle:'Freie API-Kapazität hosten und automatisch verteilen.',contributeCopy:'Leerlaufzeit und Tageslimit wählen und jederzeit pausieren. Abrechnung erst nach einer echten Anfrage.',flowLocalKey:'Chiffretext in den Tresor',flowLocalKeyCopy:'Der API-Key wird über HTTPS übertragen und mit AES-GCM verschlüsselt.',sharedStepOne:'Anbieter legt Zeitfenster und Limit fest',sharedStepOneCopy:'Nutzer sehen den Anbieter-Key nie; der Beitrag kann jederzeit pausiert werden.',demoSchedule:'Aktive Zeitplanregel',timeShiftCopy:'Anfragen werden nur im lokalen Zeitfenster und Tageslimit zugeteilt.',poolModelHint:'Als model die vollständige Kapazitätspool-ID verwenden.'});
+Object.assign(i18n.fr, {providerApiKey:'Clé API fournisseur',providerApiKeyPlaceholder:'Envoyée uniquement via HTTPS et jamais réaffichée après chiffrement',scheduleStart:'Début du partage',scheduleEnd:'Fin du partage',hostCredential:'Chiffrer, héberger et démarrer',encryptedKeyNote:'La clé API est déchiffrée uniquement lors d’un appel fournisseur ; la base ne conserve que le chiffré AES-GCM.',hostedScheduler:'Planificateur de la plateforme',vaultStatus:'État du coffre de clés',notHosted:'Aucune capacité API hébergée',pauseContribution:'Suspendre la contribution',resumeContribution:'Reprendre la contribution',nodePaused:'Contribution suspendue',credentialHosted:'Clé API chiffrée et hébergée',consumerApiLabel:'API utilisateur',consumerApiTitle:'Générez votre API pour appeler la capacité partagée.',generateAccessKey:'Générer une clé API',consumerApiCopy:'Compatible OpenAI Chat Completions. Le secret n’est affiché qu’une fois.',accessKeyCreated:'Clé API créée. Enregistrez-la maintenant',accessKeyCopied:'Clé API copiée',activeKey:'Active',revokeAccessKey:'Révoquer',revokedKey:'Révoquée',hostKeyRequired:'Saisissez la clé API fournisseur',scheduleSaved:'La plage et la limite quotidienne sont actives',networkEligibleCopy:'La clé chiffrée est utilisée uniquement dans la plage choisie ; seuls les tokens réels sont réglés en ACU.',contributeTitle:'Hébergez votre capacité API inactive et laissez la plateforme la planifier.',contributeCopy:'Choisissez une plage inactive et une limite quotidienne, avec suspension à tout moment. Règlement après requête réelle.',flowLocalKey:'Chiffré dans le coffre',flowLocalKeyCopy:'La clé API est envoyée via HTTPS puis chiffrée en AES-GCM.',sharedStepOne:'Le contributeur fixe plage et limite',sharedStepOneCopy:'Les utilisateurs ne voient jamais la clé fournisseur ; le contributeur peut suspendre à tout moment.',demoSchedule:'Règle horaire active',timeShiftCopy:'Les requêtes ne sont attribuées que dans la plage locale et la limite quotidienne choisies.',poolModelHint:'Utilisez l’ID complet du pool comme model.'});
+Object.assign(i18n.es, {providerApiKey:'API Key del proveedor',providerApiKeyPlaceholder:'Se envía solo por HTTPS y no vuelve a mostrarse tras cifrarse',scheduleStart:'Inicio del uso compartido',scheduleEnd:'Fin del uso compartido',hostCredential:'Cifrar, alojar e iniciar',encryptedKeyNote:'La API Key solo se descifra al llamar al proveedor; la base guarda únicamente texto cifrado AES-GCM.',hostedScheduler:'Programador de la plataforma',vaultStatus:'Estado de la bóveda',notHosted:'Aún no hay capacidad API alojada',pauseContribution:'Pausar contribución',resumeContribution:'Reanudar contribución',nodePaused:'Contribución pausada',credentialHosted:'API Key cifrada y alojada',consumerApiLabel:'API de usuario',consumerApiTitle:'Genera tu API para usar capacidad compartida.',generateAccessKey:'Generar API Key',consumerApiCopy:'Compatible con OpenAI Chat Completions. El secreto se muestra una sola vez.',accessKeyCreated:'API Key creada. Guárdala ahora',accessKeyCopied:'API Key copiada',activeKey:'Activa',revokeAccessKey:'Revocar',revokedKey:'Revocada',hostKeyRequired:'Introduce la API Key del proveedor',scheduleSaved:'El horario y el límite diario están activos',networkEligibleCopy:'La clave cifrada solo se usa en el horario elegido; solo tokens reales se liquidan como ACU.',contributeTitle:'Aloja capacidad API inactiva y deja que la plataforma la programe.',contributeCopy:'Elige horario y límite diario, y pausa cuando quieras. Solo se liquida tras una solicitud real.',flowLocalKey:'Cifrado en la bóveda',flowLocalKeyCopy:'La API Key se envía por HTTPS y se cifra con AES-GCM.',sharedStepOne:'El contribuidor fija horario y límite',sharedStepOneCopy:'Los usuarios nunca ven la clave del proveedor y el contribuidor puede pausar.',demoSchedule:'Política horaria activa',timeShiftCopy:'Las solicitudes solo se asignan dentro del horario local y límite diario elegidos.',poolModelHint:'Usa el ID completo del pool como model.'});
+Object.assign(i18n.pt, {providerApiKey:'API Key do provedor',providerApiKeyPlaceholder:'Enviada apenas por HTTPS e nunca exibida após criptografia',scheduleStart:'Início do compartilhamento',scheduleEnd:'Fim do compartilhamento',hostCredential:'Criptografar, hospedar e iniciar',encryptedKeyNote:'A API Key só é descriptografada na chamada ao provedor; o banco guarda apenas texto AES-GCM cifrado.',hostedScheduler:'Agendador da plataforma',vaultStatus:'Estado do cofre de chaves',notHosted:'Nenhuma capacidade API hospedada',pauseContribution:'Pausar contribuição',resumeContribution:'Retomar contribuição',nodePaused:'Contribuição pausada',credentialHosted:'API Key criptografada e hospedada',consumerApiLabel:'API do usuário',consumerApiTitle:'Gere sua API para usar a capacidade compartilhada.',generateAccessKey:'Gerar API Key',consumerApiCopy:'Compatível com OpenAI Chat Completions. O segredo aparece uma única vez.',accessKeyCreated:'API Key criada. Salve agora',accessKeyCopied:'API Key copiada',activeKey:'Ativa',revokeAccessKey:'Revogar',revokedKey:'Revogada',hostKeyRequired:'Digite a API Key do provedor',scheduleSaved:'Horário e limite diário ativos',networkEligibleCopy:'A chave cifrada só é usada no horário escolhido; apenas tokens reais são liquidados em ACU.',contributeTitle:'Hospede capacidade API ociosa e deixe a plataforma agendar.',contributeCopy:'Escolha horário e limite diário e pause quando quiser. Liquidação só após solicitação real.',flowLocalKey:'Texto cifrado no cofre',flowLocalKeyCopy:'A API Key é enviada por HTTPS e criptografada com AES-GCM.',sharedStepOne:'Contribuidor define horário e limite',sharedStepOneCopy:'Usuários nunca veem a chave do provedor; o contribuidor pode pausar.',demoSchedule:'Política de horário ativa',timeShiftCopy:'Solicitações só são atribuídas no horário local e limite diário escolhidos.',poolModelHint:'Use o ID completo do pool como model.'});
+Object.assign(i18n.it, {providerApiKey:'API Key del provider',providerApiKeyPlaceholder:'Inviata solo tramite HTTPS e mai più mostrata dopo la cifratura',scheduleStart:'Inizio condivisione',scheduleEnd:'Fine condivisione',hostCredential:'Cifra, ospita e avvia',encryptedKeyNote:'La API Key viene decifrata solo durante la chiamata al provider; il database conserva solo testo AES-GCM cifrato.',hostedScheduler:'Pianificazione piattaforma',vaultStatus:'Stato cassaforte chiavi',notHosted:'Nessuna capacità API ospitata',pauseContribution:'Sospendi contributo',resumeContribution:'Riprendi contributo',nodePaused:'Contributo sospeso',credentialHosted:'API Key cifrata e ospitata',consumerApiLabel:'API utente',consumerApiTitle:'Genera la tua API per usare capacità condivisa.',generateAccessKey:'Genera API Key',consumerApiCopy:'Compatibile con OpenAI Chat Completions. Il segreto viene mostrato una sola volta.',accessKeyCreated:'API Key creata. Salvala ora',accessKeyCopied:'API Key copiata',activeKey:'Attiva',revokeAccessKey:'Revoca',revokedKey:'Revocata',hostKeyRequired:'Inserisci la API Key del provider',scheduleSaved:'Finestra e limite giornaliero attivi',networkEligibleCopy:'La chiave cifrata è usata solo nella finestra scelta; solo token reali vengono liquidati in ACU.',contributeTitle:'Ospita capacità API inutilizzata e lascia che la piattaforma la pianifichi.',contributeCopy:'Scegli finestra e limite giornaliero e sospendi quando vuoi. Liquidazione solo dopo richieste reali.',flowLocalKey:'Testo cifrato in cassaforte',flowLocalKeyCopy:'La API Key viene inviata via HTTPS e cifrata con AES-GCM.',sharedStepOne:'Il contributore imposta finestra e limite',sharedStepOneCopy:'Gli utenti non vedono mai la chiave del provider; il contributore può sospendere.',demoSchedule:'Regola oraria attiva',timeShiftCopy:'Le richieste vengono assegnate solo nella finestra locale e nel limite giornaliero scelti.',poolModelHint:'Usa l’ID completo del pool come model.'});
 
 let currentLocale = 'zh-CN';
 const translate = (key) => i18n[currentLocale]?.[key] ?? i18n.en[key] ?? i18n['zh-CN'][key] ?? key;
@@ -242,6 +263,7 @@ function applyLanguage(locale) {
   if (typeof ledgerEntries !== 'undefined') renderLedgerState();
   if (typeof syncContributionPlan === 'function' && contributionPlan) syncContributionPlan();
   if (typeof renderAuthState === 'function') renderAuthState();
+  if (typeof renderAccessKeys === 'function') renderAccessKeys();
   syncThemeControls();
 }
 
@@ -480,17 +502,19 @@ function syncContributionPlan() {
   const labels = { prepaid: 'planPrepaid', billing: 'planBilling', reserved: 'planReserved', partner: 'planPartner', 'personal-plan': 'planPersonalSubscription', 'team-plan': 'planTeamSubscription' };
   contributionPlan.innerHTML = plans.map((type) => `<option value="${type}">${translate(labels[type])}</option>`).join('');
   contributionPlan.value = plans.includes(current) ? current : plans[0];
-  const isReserved = ['reserved', 'partner', 'team-plan'].includes(contributionPlan.value);
-  const windowSelect = document.querySelector('#contribution-window');
-  if (windowSelect) { windowSelect.innerHTML = `<option value="${isReserved ? 'custom' : 'realtime'}">${translate(isReserved ? 'windowCustom' : 'windowAlways')}</option>`; }
   if (contributionPlanHint) contributionPlanHint.textContent = translate(currentContributionIsRestricted() ? 'personalSubscriptionHint' : isPersonal ? 'personalApiHint' : contributionProvider.value === 'Xiaomi MiMo' ? 'providerNoteMimo' : contributionProvider.value === 'Alibaba Cloud' ? 'providerNoteAlibaba' : 'planHint');
   syncContributionScope();
   if (contributionPoolId) contributionPoolId.textContent = poolKey(contributionProvider.value, contributionModel.value, contributionPlan.value);
 }
+function syncScheduleFields() {
+  const custom = document.querySelector('#contribution-window')?.value === 'custom';
+  const fields = document.querySelector('#schedule-fields');
+  if (fields) fields.hidden = !custom;
+}
 const contributionWeights = { 'GPT-4o mini': 0.6, 'GPT-4o': 1.8, 'Claude 3.5 Sonnet': 1.6, 'Gemini 1.5 Flash': 0.45, 'Qwen3-Max': 1.2, 'Qwen3-Flash': 0.35, 'MiMo-V2.5-Pro': 1.1, 'MiMo-V2.5': 0.7, 'Mistral Large': 0.9, 'Command R+': 0.7 };
 const ledgerStorageKey = 'capacitymesh:ledger-v1';
 const legacyLedgerStorageKey = 'quota-commons:ledger-v1';
-const defaultLedgerState = { node: { ready: false, owner: 'personal', provider: 'Alibaba Cloud', model: 'Qwen3-Max', plan: 'prepaid', reference: '', scope: 'network', license: 'personal-api', eligibleForClearing: true, window: 'realtime', cap: 5, command: 'DASHSCOPE_API_KEY=*** npx capacitymesh-agent connect' }, entries: [] };
+const defaultLedgerState = { node: { ready: false, owner: 'personal', provider: 'Alibaba Cloud', model: 'Qwen3-Max', plan: 'prepaid', reference: '', scope: 'network', license: 'personal-api', eligibleForClearing: true, window: 'custom', cap: 5, command: '尚未托管 API 容量' }, entries: [] };
 let ledgerState = (() => {
   try {
     if (productionMode) return structuredClone(defaultLedgerState);
@@ -530,7 +554,7 @@ function persistLedger() {
 
 async function syncServerState() {
   if (!productionMode || !currentUser) return;
-  const [ledger, nodes] = await Promise.all([apiRequest('/api/ledger'), apiRequest('/api/nodes')]);
+  const [ledger, credentials, keys] = await Promise.all([apiRequest('/api/ledger'), apiRequest('/api/credentials'), apiRequest('/api/access-keys')]);
   ledgerEntries.splice(0, ledgerEntries.length, ...ledger.entries
     .filter((entry) => ['credit', 'pilot_credit', 'debit'].includes(entry.kind))
     .map((entry) => ({
@@ -544,12 +568,17 @@ async function syncServerState() {
       createdAt: new Date(Number(entry.created_at) * 1000).toISOString()
     })));
   receiptEntries = ledgerEntries.filter((entry) => entry.type === 'credit' && entry.tokens > 0);
-  const latestNode = nodes.nodes?.[0];
+  hostedCredentials = credentials.credentials || [];
+  accessKeys = keys.keys || [];
+  const latestNode = hostedCredentials[0];
   if (latestNode) {
     contributionReady = true;
     ledgerState.node = { ...ledgerState.node, ready: true, provider: latestNode.provider, model: latestNode.model, plan: latestNode.plan, scope: latestNode.scope, license: latestNode.license, eligibleForClearing: true };
+    connectorCommand.removeAttribute('data-i18n');
+    connectorCommand.textContent = `${translate('credentialHosted')} · ${latestNode.pool} · ${latestNode.used_tokens.toLocaleString(currentLocale)}/${latestNode.daily_cap.toLocaleString(currentLocale)} token`;
   }
   renderContributionState();
+  renderAccessKeys();
 }
 
 function hydrateContributionForm() {
@@ -563,7 +592,9 @@ function hydrateContributionForm() {
   syncContributionPlan();
   if (contributionReference) contributionReference.value = ledgerState.node.reference || '';
   if (contributionScope) contributionScope.value = ledgerState.node.scope || 'workspace';
-  document.querySelector('#contribution-window').value = ledgerState.node.window;
+  const savedWindow = ['custom', 'always'].includes(ledgerState.node.window) ? ledgerState.node.window : 'custom';
+  document.querySelector('#contribution-window').value = savedWindow;
+  syncScheduleFields();
   document.querySelector('#contribution-cap').value = ledgerState.node.cap;
   connectorCommand.textContent = ledgerState.node.command;
 }
@@ -582,9 +613,16 @@ function renderContributionState() {
   contributionTokens = receiptEntries.reduce((sum, entry) => sum + entry.tokens, 0);
   contributionCredits = receiptEntries.reduce((sum, entry) => sum + entry.credits, 0);
   const status = nodeConsole.querySelector('.node-console-head > span > span');
-  status.textContent = translate(contributionReady ? (ledgerState.node.eligibleForClearing === false ? 'nodePrivate' : 'nodeReady') : 'waitingSetup');
+  const latestCredential = hostedCredentials[0];
+  status.textContent = translate(latestCredential?.status === 'paused' ? 'nodePaused' : contributionReady ? (ledgerState.node.eligibleForClearing === false ? 'nodePrivate' : 'nodeReady') : 'waitingSetup');
   nodeConsole.classList.toggle('is-ready', contributionReady);
   if (simulateUsageButton) simulateUsageButton.disabled = !contributionReady || ledgerState.node.eligibleForClearing === false;
+  if (pauseCredentialButton) {
+    pauseCredentialButton.hidden = !latestCredential;
+    pauseCredentialButton.querySelector('span').textContent = translate(latestCredential?.status === 'paused' ? 'resumeContribution' : 'pauseContribution');
+    const icon = pauseCredentialButton.querySelector('svg');
+    if (icon) icon.setAttribute('data-lucide', latestCredential?.status === 'paused' ? 'play' : 'pause');
+  }
   if (verifiedTokenValue) verifiedTokenValue.textContent = contributionTokens.toLocaleString(currentLocale);
   if (earnedCreditValue) earnedCreditValue.textContent = contributionCredits.toLocaleString(currentLocale, { maximumFractionDigits: 0 });
   if (!receiptList) return;
@@ -598,6 +636,28 @@ function renderContributionState() {
     receiptList.appendChild(row);
   });
   renderLedgerState();
+}
+
+function renderAccessKeys() {
+  if (!accessKeyList) return;
+  accessKeyList.replaceChildren();
+  accessKeys.forEach((key) => {
+    const row = document.createElement('div');
+    row.className = 'access-key-row';
+    const copy = document.createElement('span');
+    const name = document.createElement('strong');
+    const meta = document.createElement('small');
+    name.textContent = key.name;
+    meta.textContent = `${key.prefix}… · ${translate(key.status === 'active' ? 'activeKey' : 'revokedKey')}`;
+    copy.append(name, meta);
+    row.append(copy);
+    if (key.status === 'active') {
+      const button = document.createElement('button');
+      button.className = 'text-button'; button.type = 'button'; button.dataset.revokeAccessKey = key.id; button.textContent = translate('revokeAccessKey');
+      row.append(button);
+    }
+    accessKeyList.append(row);
+  });
 }
 
 function formatLedgerTime(value) {
@@ -638,18 +698,11 @@ contributionProvider?.addEventListener('change', syncContributionModels);
 contributionOwner?.addEventListener('change', syncContributionPlan);
 contributionModel?.addEventListener('change', syncContributionPlan);
 contributionPlan?.addEventListener('change', syncContributionPlan);
+document.querySelector('#contribution-window')?.addEventListener('change', syncScheduleFields);
 contributionScope?.addEventListener('change', () => {
   if (contributionScope.value === 'contract') showToast(translate('crossScopeLocked'));
 });
-const providerAgentSettings = {
-  'Alibaba Cloud': { baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', protocol: 'openai', model: { 'Qwen3-Max': 'qwen3-max', 'Qwen3-Flash': 'qwen3-flash' } },
-  'Xiaomi MiMo': { baseUrl: 'https://api.xiaomimimo.com/v1', protocol: 'openai', model: { 'MiMo-V2.5-Pro': 'mimo-v2.5-pro', 'MiMo-V2.5': 'mimo-v2.5' } },
-  Google: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', protocol: 'openai', model: { 'Gemini 1.5 Flash': 'gemini-1.5-flash' } },
-  Anthropic: { baseUrl: 'https://api.anthropic.com/v1', protocol: 'anthropic', model: { 'Claude 3.5 Sonnet': 'claude-3-5-sonnet-latest' } },
-  Mistral: { baseUrl: 'https://api.mistral.ai/v1', protocol: 'openai', model: { 'Mistral Large': 'mistral-large-latest' } },
-  Cohere: { baseUrl: 'https://api.cohere.com/compatibility/v1', protocol: 'openai', model: { 'Command R+': 'command-r-plus' } },
-  OpenAI: { baseUrl: 'https://api.openai.com/v1', protocol: 'openai', model: { 'GPT-4o mini': 'gpt-4o-mini', 'GPT-4o': 'gpt-4o' } }
-};
+const timeToMinutes = (value) => { const [hour, minute] = String(value || '00:00').split(':').map(Number); return hour * 60 + minute; };
 
 contributionForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -673,22 +726,38 @@ contributionForm?.addEventListener('submit', async (event) => {
     openAuth();
     return;
   }
+  const apiKey = contributionApiKey?.value.trim();
+  if (!apiKey) { showToast(translate('hostKeyRequired')); contributionApiKey?.focus(); return; }
+  const always = windowValue === 'always';
+  const windowStart = always ? 0 : timeToMinutes(document.querySelector('#contribution-start').value);
+  const windowEnd = always ? 0 : timeToMinutes(document.querySelector('#contribution-end').value);
   const submit = contributionForm.querySelector('button[type="submit"]');
   submit.disabled = true;
   try {
-    const node = await apiRequest('/api/nodes/enroll', { method: 'POST', body: JSON.stringify({ provider: contributionProvider.value, model: contributionModel.value, plan, license, scope }) });
-    const settings = providerAgentSettings[contributionProvider.value];
-    const apiModel = settings.model[contributionModel.value] || contributionModel.value;
-    connectorCommand.textContent = `curl -fsS https://8-210-123-2.sslip.io/capacitymesh_agent.py -o capacitymesh_agent.py && CAPACITYMESH_SERVER="https://8-210-123-2.sslip.io" CAPACITYMESH_NODE_TOKEN="${node.node_token}" PROVIDER_PROTOCOL="${settings.protocol}" PROVIDER_BASE_URL="${settings.baseUrl}" PROVIDER_MODEL="${apiModel}" PROVIDER_API_KEY="填写你的密钥" python3 capacitymesh_agent.py`;
+    const credential = await apiRequest('/api/credentials', { method: 'POST', body: JSON.stringify({ provider: contributionProvider.value, model: contributionModel.value, plan, license, scope, api_key: apiKey, window_start: windowStart, window_end: windowEnd, timezone_offset: -new Date().getTimezoneOffset(), daily_cap: Number(cap) * 1000000 }) });
+    contributionApiKey.value = '';
+    connectorCommand.removeAttribute('data-i18n');
+    connectorCommand.textContent = `${translate('credentialHosted')} · ${credential.key_hint} · ${credential.pool}`;
     contributionReady = true;
-    ledgerState.node = { ready: true, owner, provider: contributionProvider.value, model: contributionModel.value, plan, reference, scope, license, eligibleForClearing, window: windowValue, cap: Number(cap), command: '节点令牌仅在创建时显示' };
-    renderContributionState();
-    showToast(translate('connectorReady'));
+    ledgerState.node = { ready: true, owner, provider: contributionProvider.value, model: contributionModel.value, plan, reference, scope, license, eligibleForClearing, window: windowValue, cap: Number(cap), command: translate('credentialHosted') };
+    await syncServerState();
+    showToast(translate('scheduleSaved'));
   } catch (error) {
     showToast(error.message || translate('connectorFailed'));
   } finally {
     submit.disabled = false;
   }
+});
+
+pauseCredentialButton?.addEventListener('click', async () => {
+  const credential = hostedCredentials[0];
+  if (!credential) return;
+  pauseCredentialButton.disabled = true;
+  try {
+    await apiRequest(`/api/credentials/${credential.id}/status`, { method: 'POST', body: JSON.stringify({ paused: credential.status !== 'paused' }) });
+    await syncServerState();
+  } catch (error) { showToast(error.message); }
+  finally { pauseCredentialButton.disabled = false; }
 });
 
 simulateUsageButton?.addEventListener('click', async () => {
@@ -730,6 +799,29 @@ async function waitForInference(requestId) {
   }
   throw new Error('等待节点超时，请稍后在账本查看');
 }
+
+document.querySelector('#generate-access-key')?.addEventListener('click', async () => {
+  if (!currentUser) { openAuth(); return; }
+  try {
+    const result = await apiRequest('/api/access-keys', { method: 'POST', body: JSON.stringify({ name: '默认调用密钥' }) });
+    accessKeyValue.textContent = result.api_key;
+    accessKeyOutput.hidden = false;
+    await syncServerState();
+    showToast(translate('accessKeyCreated'));
+  } catch (error) { showToast(error.message); }
+});
+
+document.querySelector('#copy-access-key')?.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(accessKeyValue.textContent); showToast(translate('accessKeyCopied')); } catch { showToast(translate('requestFailed')); }
+});
+
+accessKeyList?.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-revoke-access-key]');
+  if (!button) return;
+  button.disabled = true;
+  try { await apiRequest(`/api/access-keys/${button.dataset.revokeAccessKey}/revoke`, { method: 'POST', body: '{}' }); await syncServerState(); }
+  catch (error) { showToast(error.message); button.disabled = false; }
+});
 
 document.querySelector('#copy-command')?.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(connectorCommand.textContent); } catch { /* clipboard may be unavailable in local preview */ }
@@ -788,6 +880,8 @@ document.addEventListener('click', async (event) => {
     currentUser = null;
     ledgerEntries.splice(0, ledgerEntries.length);
     receiptEntries = [];
+    hostedCredentials = [];
+    accessKeys = [];
     contributionReady = false;
     renderAuthState(); renderContributionState(); closeAuth(); showToast(translate('authLoggedOut'));
   }

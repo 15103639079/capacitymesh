@@ -8,6 +8,7 @@ User=capacitymesh
 Group=capacitymesh
 WorkingDirectory=/opt/capacitymesh/server
 Environment=CAPACITYMESH_DB=/var/lib/capacitymesh/capacitymesh.db
+Environment=CAPACITYMESH_MASTER_KEY_FILE=/etc/capacitymesh/master.key
 Environment=CAPACITYMESH_HOST=127.0.0.1
 Environment=CAPACITYMESH_PORT=8787
 ExecStart=/usr/bin/python3 /opt/capacitymesh/server/app.py

@@ -5,6 +5,7 @@
 - 静态站点：`/var/www/capacitymesh`
 - API 程序：`/opt/capacitymesh/server/app.py`
 - SQLite 数据库：`/var/lib/capacitymesh/capacitymesh.db`
+- 托管密钥主密钥：`/etc/capacitymesh/master.key`
 - systemd 服务：`capacitymesh-api.service`
 - 内部监听：`127.0.0.1:8787`
 
@@ -19,6 +20,10 @@ journalctl -u capacitymesh-api -n 100 --no-pager
 ## 安全开关
 
 裸 IP 的 HTTP 环境只开放 `/api/health`。`/api/auth/*`、`/api/nodes/*`、`/api/inference/*` 和 `/api/ledger` 在 Nginx 层返回 `426 HTTPS_REQUIRED`。只能在正式域名、可信 TLS 证书和 HTTPS 强制跳转完成后开放。
+
+供应商 API Key 经 HTTPS 进入服务端，使用独立主密钥做 AES-GCM 加密后才写入数据库。页面不回显明文，应用日志也不得记录 Authorization 头或请求体。应用在调用供应商时必须短暂解密，因此不应宣称“平台管理员绝对无法取得密钥”。上线扩容前应将主密钥迁移至 KMS/HSM，并对解密动作做独立审计。
+
+主密钥必须是 32 字节随机值的 URL-safe Base64 编码，权限建议为 `root:capacitymesh 0640`。不得提交到 Git；如果遗失，已托管密文将无法恢复，用户需重新输入供应商 Key。
 
 ## 备份
 
@@ -37,3 +42,5 @@ sqlite3 /var/lib/capacitymesh/capacitymesh.db ".backup '/var/lib/capacitymesh/ba
 - `(provider, provider_receipt_id)` 全局唯一。
 - 容量节点只能领取与自身 `provider/model/plan` 完全匹配的请求。
 - 预占、释放、扣款和贡献贷记在同一数据库事务内完成。
+- 托管节点在请求执行前预占当日 token 上限，成功后按真实用量调整，失败则释放。
+- 消费者 API Key 只保存 SHA-256 摘要，明文仅在创建时显示一次。
