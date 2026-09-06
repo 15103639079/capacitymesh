@@ -45,3 +45,4 @@ sqlite3 /var/lib/capacitymesh/capacitymesh.db ".backup '/var/lib/capacitymesh/ba
 - 托管节点在请求执行前预占当日 token 上限，成功后按真实用量调整，失败则释放。
 - 消费者 API Key 只保存 SHA-256 摘要，明文仅在创建时显示一次。
 - 注册赠送由 `CAPACITYMESH_SIGNUP_GRANT_POOL` 和 `CAPACITYMESH_SIGNUP_GRANT_CREDITS` 配置；`one_signup_grant` 唯一索引保证每个账户在该池只入账一次。
+- MiMo 凭据按官方前缀选择入口：`sk-` 使用按量 API，`tp-` 使用 Token Plan API。非官方前缀或供应商返回 401/403 的凭据会自动隔离，同一容量池的请求继续尝试下一个节点。

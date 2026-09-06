@@ -47,6 +47,8 @@ PROVIDER_CONFIGS = {
     "Cohere": {"base_url": "https://api.cohere.com/compatibility/v1", "protocol": "openai", "models": {"Command R+": "command-r-plus"}},
     "OpenAI": {"base_url": "https://api.openai.com/v1", "protocol": "openai", "models": {"GPT-4o mini": "gpt-4o-mini", "GPT-4o": "gpt-4o"}},
 }
+MIMO_PAYG_URL = "https://api.xiaomimimo.com/v1"
+MIMO_TOKEN_PLAN_URL = "https://token-plan-cn.xiaomimimo.com/v1"
 
 
 def now():
@@ -246,11 +248,12 @@ class Database(object):
 
 
 class ApiError(Exception):
-    def __init__(self, status, code, message):
+    def __init__(self, status, code, message, provider_status=None):
         Exception.__init__(self, message)
         self.status = status
         self.code = code
         self.message = message
+        self.provider_status = provider_status
 
 
 class CapacityMeshApp(object):
@@ -261,6 +264,42 @@ class CapacityMeshApp(object):
         self.signup_grant_pool = signup_grant_pool
         self.signup_grant_credits = max(0, int(signup_grant_credits))
         self.backfill_signup_grants()
+        self.normalize_hosted_credentials()
+
+    def provider_base_url(self, provider, api_key, default_url):
+        if provider == "Xiaomi MiMo":
+            if api_key.startswith("tp-"):
+                return MIMO_TOKEN_PLAN_URL
+            if api_key.startswith("sk-"):
+                return MIMO_PAYG_URL
+            raise ApiError(400, "INVALID_PROVIDER_KEY", "MiMo 按量 API 需要 sk- Key，Token Plan 需要 tp- Key")
+        return default_url
+
+    def normalize_hosted_credentials(self):
+        connection = self.db.connect()
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            rows = connection.execute(
+                """SELECT hosted_credentials.id, hosted_credentials.node_id, hosted_credentials.key_ciphertext,
+                          hosted_credentials.base_url, nodes.provider
+                   FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id"""
+            ).fetchall()
+            for row in rows:
+                try:
+                    api_key = self.cipher.decrypt(row["key_ciphertext"], row["id"])
+                    base_url = self.provider_base_url(row["provider"], api_key, row["base_url"])
+                    connection.execute("UPDATE hosted_credentials SET base_url = ? WHERE id = ?", (base_url, row["id"]))
+                except ApiError as error:
+                    if error.code != "INVALID_PROVIDER_KEY":
+                        raise
+                    connection.execute("UPDATE hosted_credentials SET status = 'invalid' WHERE id = ?", (row["id"],))
+                    connection.execute("UPDATE nodes SET status = 'invalid' WHERE id = ?", (row["node_id"],))
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
 
     def grant_signup_credit(self, connection, user_id):
         if not self.signup_grant_pool or not self.signup_grant_credits:
@@ -431,6 +470,7 @@ class CapacityMeshApp(object):
         credential_id = "cred_" + uuid.uuid4().hex
         node_id = "nod_" + uuid.uuid4().hex
         pool = "%s/%s/%s" % (slug(provider), slug(model), slug(plan))
+        base_url = self.provider_base_url(provider, api_key, config["base_url"])
         encrypted = self.cipher.encrypt(api_key, credential_id)
         connection = self.db.connect()
         try:
@@ -441,7 +481,7 @@ class CapacityMeshApp(object):
             )
             connection.execute(
                 "INSERT INTO hosted_credentials VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, 'active', NULL, ?)",
-                (credential_id, node_id, user["id"], encrypted, config["protocol"], config["base_url"], config["models"][model], start, end, offset, daily_cap, now()),
+                (credential_id, node_id, user["id"], encrypted, config["protocol"], base_url, config["models"][model], start, end, offset, daily_cap, now()),
             )
             connection.execute("INSERT INTO secret_events VALUES (?, ?, ?, 'created', ?)", ("sec_" + uuid.uuid4().hex, user["id"], credential_id, now()))
             connection.commit()
@@ -495,6 +535,32 @@ class CapacityMeshApp(object):
         rows = connection.execute("SELECT id, prefix, name, status, last_used, created_at FROM access_keys WHERE user_id = ? ORDER BY created_at DESC", (user["id"],)).fetchall()
         connection.close()
         return {"keys": [dict(row) for row in rows]}
+
+    def available_pools(self, user):
+        connection = self.db.connect()
+        rows = connection.execute(
+            """SELECT nodes.pool, nodes.provider, nodes.model, nodes.plan,
+                      hosted_credentials.window_start, hosted_credentials.window_end,
+                      hosted_credentials.timezone_offset, hosted_credentials.daily_cap,
+                      hosted_credentials.used_date, hosted_credentials.used_tokens
+               FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id
+               WHERE hosted_credentials.status = 'active' ORDER BY nodes.pool"""
+        ).fetchall()
+        grouped = {}
+        for row in rows:
+            pool = row["pool"]
+            item = grouped.setdefault(pool, {
+                "id": pool, "provider": row["provider"], "model": row["model"],
+                "plan": row["plan"], "available_nodes": 0,
+            })
+            day, minute = local_clock(row["timezone_offset"])
+            used = row["used_tokens"] if row["used_date"] == day else 0
+            if schedule_allows(row["window_start"], row["window_end"], minute) and used < row["daily_cap"]:
+                item["available_nodes"] += 1
+        for item in grouped.values():
+            item["balance"] = self.db.balance(connection, user["id"], item["id"])
+        connection.close()
+        return {"pools": list(grouped.values())}
 
     def revoke_access_key(self, user, key_id):
         connection = self.db.connect()
@@ -603,13 +669,15 @@ class CapacityMeshApp(object):
 
     def call_provider(self, credential, prompt, max_tokens):
         api_key = self.cipher.decrypt(credential["key_ciphertext"], credential["id"])
+        base_url = self.provider_base_url(credential["provider"], api_key, credential["base_url"])
         if credential["protocol"] == "anthropic":
             payload = {"model": credential["api_model"], "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}
-            url = credential["base_url"] + "/messages"
+            url = base_url + "/messages"
             headers = {"Content-Type": "application/json", "x-api-key": api_key, "anthropic-version": "2023-06-01"}
         else:
-            payload = {"model": credential["api_model"], "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}
-            url = credential["base_url"] + "/chat/completions"
+            token_field = "max_completion_tokens" if credential["provider"] == "Xiaomi MiMo" else "max_tokens"
+            payload = {"model": credential["api_model"], "messages": [{"role": "user", "content": prompt}], token_field: max_tokens}
+            url = base_url + "/chat/completions"
             headers = {"Content-Type": "application/json", "Authorization": "Bearer " + api_key}
         request = Request(url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=headers)
         try:
@@ -617,7 +685,7 @@ class CapacityMeshApp(object):
                 result = json.loads(response.read().decode("utf-8"))
         except HTTPError as error:
             detail = error.read(2048).decode("utf-8", "replace")
-            raise ApiError(502, "PROVIDER_ERROR", "供应商返回 %s：%s" % (error.code, detail[:400]))
+            raise ApiError(502, "PROVIDER_ERROR", "供应商返回 %s：%s" % (error.code, detail[:400]), provider_status=error.code)
         finally:
             api_key = None
         usage = result.get("usage") or {}
@@ -627,31 +695,76 @@ class CapacityMeshApp(object):
             raise ApiError(502, "USAGE_MISSING", "供应商回应未包含 token 用量，已拒绝结算")
         return result, input_tokens, output_tokens
 
-    def run_hosted(self, request_id):
-        credential = node = None
+    def retry_hosted_assignment(self, credential, node, request_id, action):
+        connection = self.db.connect()
         try:
-            credential, node = self.claim_hosted(request_id)
-            if not credential:
-                connection = self.db.connect()
-                hosted = connection.execute(
-                    "SELECT 1 FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id JOIN inference_requests ON inference_requests.pool = nodes.pool WHERE inference_requests.id = ? LIMIT 1",
-                    (request_id,),
-                ).fetchone()
-                connection.close()
-                if hosted:
-                    self.fail_unassigned(request_id, "当前时段没有可用的托管容量，或节点已达每日上限")
-                return
-            connection = self.db.connect()
-            request = connection.execute("SELECT prompt, max_tokens FROM inference_requests WHERE id = ?", (request_id,)).fetchone()
+            connection.execute("BEGIN IMMEDIATE")
+            request = connection.execute("SELECT * FROM inference_requests WHERE id = ? AND status = 'running'", (request_id,)).fetchone()
+            hosted = connection.execute("SELECT id, timezone_offset, used_date, used_tokens FROM hosted_credentials WHERE id = ?", (credential["id"],)).fetchone()
+            if not request or not hosted:
+                connection.rollback()
+                return False
+            day, _ = local_clock(hosted["timezone_offset"])
+            used = hosted["used_tokens"] if hosted["used_date"] == day else 0
+            connection.execute(
+                "UPDATE hosted_credentials SET status = 'invalid', used_date = ?, used_tokens = ? WHERE id = ?",
+                (day, max(0, used - request["capacity_reserved_tokens"]), hosted["id"]),
+            )
+            connection.execute("UPDATE nodes SET status = 'invalid' WHERE id = ?", (node["id"],))
+            connection.execute(
+                "UPDATE inference_requests SET status = 'queued', node_id = NULL, capacity_reserved_tokens = 0 WHERE id = ?",
+                (request_id,),
+            )
+            connection.execute(
+                "INSERT INTO secret_events VALUES (?, ?, ?, ?, ?)",
+                ("sec_" + uuid.uuid4().hex, credential["user_id"], credential["id"], action, now()),
+            )
+            connection.commit()
+            return True
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
             connection.close()
-            result, input_tokens, output_tokens = self.call_provider(credential, request["prompt"], request["max_tokens"])
-            self.complete_node(node, {"request_id": request_id, "provider_receipt_id": str(result.get("id") or ("provider_" + uuid.uuid4().hex)), "input_tokens": input_tokens, "output_tokens": output_tokens, "response": result})
-        except Exception as error:
-            if node:
-                try:
-                    self.fail_node(node, {"request_id": request_id, "error": getattr(error, "message", str(error))})
-                except Exception:
-                    pass
+
+    def run_hosted(self, request_id):
+        while True:
+            credential = node = None
+            try:
+                credential, node = self.claim_hosted(request_id)
+                if not credential:
+                    connection = self.db.connect()
+                    hosted = connection.execute(
+                        "SELECT 1 FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id JOIN inference_requests ON inference_requests.pool = nodes.pool WHERE inference_requests.id = ? LIMIT 1",
+                        (request_id,),
+                    ).fetchone()
+                    connection.close()
+                    if hosted:
+                        self.fail_unassigned(request_id, "当前时段没有可用的托管容量，或节点已达每日上限")
+                    return
+                connection = self.db.connect()
+                request = connection.execute("SELECT prompt, max_tokens FROM inference_requests WHERE id = ?", (request_id,)).fetchone()
+                connection.close()
+                result, input_tokens, output_tokens = self.call_provider(credential, request["prompt"], request["max_tokens"])
+                self.complete_node(node, {"request_id": request_id, "provider_receipt_id": str(result.get("id") or ("provider_" + uuid.uuid4().hex)), "input_tokens": input_tokens, "output_tokens": output_tokens, "response": result})
+                return
+            except ApiError as error:
+                if node and error.code == "PROVIDER_ERROR" and error.provider_status in (401, 403):
+                    if self.retry_hosted_assignment(credential, node, request_id, "provider_auth_failed"):
+                        continue
+                if node:
+                    try:
+                        self.fail_node(node, {"request_id": request_id, "error": error.message})
+                    except Exception:
+                        pass
+                return
+            except Exception as error:
+                if node:
+                    try:
+                        self.fail_node(node, {"request_id": request_id, "error": str(error)})
+                    except Exception:
+                        pass
+                return
 
     def fail_unassigned(self, request_id, message):
         connection = self.db.connect()
@@ -928,6 +1041,8 @@ class Handler(BaseHTTPRequestHandler):
             return 201, app.create_access_key(app.session_user(self.headers), body), {}
         if self.command == "GET" and path == "/api/access-keys":
             return 200, app.list_access_keys(app.session_user(self.headers)), {}
+        if self.command == "GET" and path == "/api/pools":
+            return 200, app.available_pools(app.session_user(self.headers)), {}
         access_match = re.match(r"^/api/access-keys/(key_[a-f0-9]+)/revoke$", path)
         if self.command == "POST" and access_match:
             return 200, app.revoke_access_key(app.session_user(self.headers), access_match.group(1)), {}

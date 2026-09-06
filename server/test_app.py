@@ -9,7 +9,7 @@ from http.cookiejar import CookieJar
 from urllib.error import HTTPError
 from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 
-from app import CapacityMeshApp, Handler, ThreadingServer, now
+from app import ApiError, CapacityMeshApp, Handler, ThreadingServer, MIMO_TOKEN_PLAN_URL, now
 
 
 class ApiClient(object):
@@ -180,26 +180,47 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         self.assertNotIn("super-secret", stored)
         self.assertEqual(self.app.cipher.decrypt(stored, credential["id"]), "sk-super-secret-provider-key")
 
+        healthy_status, healthy = contributor.call("POST", "/api/credentials", {
+            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5-Pro", "plan": "prepaid",
+            "license": "personal-api", "scope": "network", "api_key": "tp-valid-token-plan-key",
+            "window_start": 0, "window_end": 0, "timezone_offset": 480, "daily_cap": 1000000,
+        })
+        self.assertEqual(healthy_status, 201)
+        connection = self.app.db.connect()
+        token_plan_url = connection.execute("SELECT base_url FROM hosted_credentials WHERE id = ?", (healthy["id"],)).fetchone()[0]
+        connection.execute("UPDATE hosted_credentials SET created_at = ? WHERE id = ?", (now() - 10, credential["id"]))
+        connection.commit()
+        connection.close()
+        self.assertEqual(token_plan_url, MIMO_TOKEN_PLAN_URL)
+
         key_status, access = consumer.call("POST", "/api/access-keys", {"name": "SDK"})
         self.assertEqual(key_status, 201)
         self.seed_pool(consumer_user["id"], credential["pool"], 10000)
-        self.app.call_provider = lambda stored_credential, prompt, max_tokens: ({
-            "id": "provider-hosted-1", "model": "mimo-v2.5-pro",
-            "choices": [{"index": 0, "message": {"role": "assistant", "content": "hosted pong"}, "finish_reason": "stop"}],
-            "usage": {"prompt_tokens": 20, "completion_tokens": 10, "total_tokens": 30},
-        }, 20, 10)
+        pools_status, pools = consumer.call("GET", "/api/pools")
+        matching_pool = next(item for item in pools["pools"] if item["id"] == credential["pool"])
+        self.assertEqual((pools_status, matching_pool["available_nodes"], matching_pool["balance"]), (200, 2, 10000))
+        def provider_call(stored_credential, prompt, max_tokens):
+            if stored_credential["id"] == credential["id"]:
+                raise ApiError(502, "PROVIDER_ERROR", "invalid key", provider_status=401)
+            return ({
+                "id": "provider-hosted-1", "model": "mimo-v2.5-pro",
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": "hosted pong"}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 20, "completion_tokens": 10, "total_tokens": 30},
+            }, 20, 10)
+        self.app.call_provider = provider_call
         api_status, result = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
             "model": credential["pool"], "messages": [{"role": "user", "content": "ping"}], "max_tokens": 32,
         }, {"Authorization": "Bearer " + access["api_key"]})
         self.assertEqual((api_status, result["choices"][0]["message"]["content"]), (200, "hosted pong"))
         connection = self.app.db.connect()
-        hosted_usage = connection.execute("SELECT used_tokens FROM hosted_credentials WHERE id = ?", (credential["id"],)).fetchone()[0]
+        hosted_rows = connection.execute("SELECT id, status, used_tokens FROM hosted_credentials ORDER BY created_at").fetchall()
         connection.close()
-        self.assertEqual(hosted_usage, 30)
+        self.assertEqual((hosted_rows[0]["status"], hosted_rows[0]["used_tokens"]), ("invalid", 0))
+        self.assertEqual((hosted_rows[1]["status"], hosted_rows[1]["used_tokens"]), ("active", 30))
         _, contributor_ledger = contributor.call("GET", "/api/ledger")
         self.assertEqual(contributor_ledger["balances"][0]["balance"], 33)
 
-        paused_status, paused = contributor.call("POST", "/api/credentials/" + credential["id"] + "/status", {"paused": True})
+        paused_status, paused = contributor.call("POST", "/api/credentials/" + healthy["id"] + "/status", {"paused": True})
         self.assertEqual((paused_status, paused["status"]), (200, "paused"))
         unavailable_status, unavailable = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
             "model": credential["pool"], "messages": [{"role": "user", "content": "paused"}]},

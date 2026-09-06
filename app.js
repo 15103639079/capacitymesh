@@ -48,6 +48,7 @@ let currentUser = (() => {
 })();
 let hostedCredentials = [];
 let accessKeys = [];
+let availablePools = new Map();
 
 function rememberUser(user) {
   currentUser = user || null;
@@ -443,9 +444,18 @@ function renderRouteResult(notify = true) {
   const quality = Number(qualityRange.value);
   const expiryFirst = document.querySelector('#expiry-first').checked;
   const preferredProvider = document.querySelector('#route-provider')?.value || 'auto';
-  const poolCandidates = routeModels.filter((model) => preferredProvider === 'auto' || model.provider === preferredProvider);
+  const providerCandidates = routeModels.filter((model) => preferredProvider === 'auto' || model.provider === preferredProvider);
+  const liveCandidates = productionMode && currentUser
+    ? providerCandidates.filter((model) => availablePools.get(poolKey(model.provider, model.name, model.plan || 'billing'))?.available_nodes > 0)
+    : providerCandidates;
+  const poolCandidates = liveCandidates.length ? liveCandidates : providerCandidates;
   const eligible = poolCandidates.filter((model) => model.quality >= Math.max(task.minQuality, quality - 1));
-  const score = (model) => model.price + Math.abs(model.quality - quality) * 0.45 + (expiryFirst ? model.expiry * 0.09 : 0);
+  const score = (model) => {
+    const pool = poolKey(model.provider, model.name, model.plan || 'billing');
+    const required = Math.ceil(estimatedTokens * (contributionWeights[model.name] || 1));
+    const hasBalance = poolLedgerTotals(pool).balance >= required;
+    return (hasBalance ? -1000 : 0) + model.price + Math.abs(model.quality - quality) * 0.45 + (expiryFirst ? model.expiry * 0.09 : 0);
+  };
   const ranked = eligible.sort((a, b) => score(a) - score(b));
   const choice = ranked[0] || poolCandidates[0] || routeModels[0];
   const cost = (estimatedTokens / 1000000 * choice.price).toFixed(4);
@@ -576,7 +586,7 @@ function persistLedger() {
 
 async function syncServerState() {
   if (!productionMode || !currentUser) return;
-  const [ledger, credentials, keys] = await Promise.all([apiRequest('/api/ledger'), apiRequest('/api/credentials'), apiRequest('/api/access-keys')]);
+  const [ledger, credentials, keys, pools] = await Promise.all([apiRequest('/api/ledger'), apiRequest('/api/credentials'), apiRequest('/api/access-keys'), apiRequest('/api/pools')]);
   ledgerEntries.splice(0, ledgerEntries.length, ...ledger.entries
     .filter((entry) => ['credit', 'pilot_credit', 'signup_grant', 'debit'].includes(entry.kind))
     .map((entry) => ({
@@ -593,6 +603,7 @@ async function syncServerState() {
   receiptEntries = ledgerEntries.filter((entry) => entry.type === 'credit' && entry.tokens > 0);
   hostedCredentials = credentials.credentials || [];
   accessKeys = keys.keys || [];
+  availablePools = new Map((pools.pools || []).map((pool) => [pool.id, pool]));
   const latestNode = hostedCredentials[0];
   if (latestNode) {
     contributionReady = true;
@@ -602,6 +613,7 @@ async function syncServerState() {
   }
   renderContributionState();
   renderAccessKeys();
+  if (routeWasCalculated) renderRouteResult(false);
 }
 
 function hydrateContributionForm() {
