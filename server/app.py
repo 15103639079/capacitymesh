@@ -26,6 +26,8 @@ PORT = int(os.environ.get("CAPACITYMESH_PORT", "8787"))
 SESSION_TTL = 30 * 24 * 60 * 60
 PBKDF2_ROUNDS = 120000
 MASTER_KEY_FILE = os.environ.get("CAPACITYMESH_MASTER_KEY_FILE", "")
+SIGNUP_GRANT_POOL = os.environ.get("CAPACITYMESH_SIGNUP_GRANT_POOL", "xiaomi-mimo/mimo-v2.5-pro/prepaid")
+SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "70000000"))
 MODEL_WEIGHT_PER_MILLE = {
     "Qwen3-Flash": 350,
     "Qwen3-Max": 1200,
@@ -227,6 +229,7 @@ class Database(object):
             CREATE INDEX IF NOT EXISTS request_queue ON inference_requests(status, pool, created_at);
             CREATE INDEX IF NOT EXISTS hosted_pool_status ON hosted_credentials(status, node_id);
             CREATE INDEX IF NOT EXISTS access_key_hash ON access_keys(token_hash, status);
+            CREATE UNIQUE INDEX IF NOT EXISTS one_signup_grant ON ledger_entries(user_id, pool) WHERE kind = 'signup_grant';
         """)
         columns = {row["name"] for row in connection.execute("PRAGMA table_info(inference_requests)").fetchall()}
         if "capacity_reserved_tokens" not in columns:
@@ -251,10 +254,36 @@ class ApiError(Exception):
 
 
 class CapacityMeshApp(object):
-    def __init__(self, db_path=DB_PATH, master_key=None, provider_configs=None):
+    def __init__(self, db_path=DB_PATH, master_key=None, provider_configs=None, signup_grant_pool=SIGNUP_GRANT_POOL, signup_grant_credits=SIGNUP_GRANT_CREDITS):
         self.db = Database(db_path)
         self.cipher = SecretCipher(master_key)
         self.provider_configs = provider_configs or PROVIDER_CONFIGS
+        self.signup_grant_pool = signup_grant_pool
+        self.signup_grant_credits = max(0, int(signup_grant_credits))
+        self.backfill_signup_grants()
+
+    def grant_signup_credit(self, connection, user_id):
+        if not self.signup_grant_pool or not self.signup_grant_credits:
+            return
+        connection.execute(
+            "INSERT OR IGNORE INTO ledger_entries VALUES (?, ?, ?, 'signup_grant', ?, NULL, NULL, ?)",
+            ("led_" + uuid.uuid4().hex, user_id, self.signup_grant_pool, self.signup_grant_credits, now()),
+        )
+
+    def backfill_signup_grants(self):
+        if not self.signup_grant_pool or not self.signup_grant_credits:
+            return
+        connection = self.db.connect()
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            for row in connection.execute("SELECT id FROM users").fetchall():
+                self.grant_signup_credit(connection, row["id"])
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
 
     def session_user(self, headers):
         raw = headers.get("Cookie", "")
@@ -312,6 +341,7 @@ class CapacityMeshApp(object):
         connection = self.db.connect()
         try:
             connection.execute("INSERT INTO users VALUES (?, ?, ?, ?)", (user_id, email, password_encode(password), now()))
+            self.grant_signup_credit(connection, user_id)
             connection.commit()
         except sqlite3.IntegrityError:
             raise ApiError(409, "EMAIL_EXISTS", "该邮箱已注册")

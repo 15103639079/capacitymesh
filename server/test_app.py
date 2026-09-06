@@ -35,7 +35,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.db_path = os.path.join(self.temp.name, "test.db")
-        self.app = CapacityMeshApp(self.db_path, master_key=b"t" * 32)
+        self.app = CapacityMeshApp(self.db_path, master_key=b"t" * 32, signup_grant_credits=0)
         self.server = ThreadingServer(("127.0.0.1", 0), Handler)
         self.server.app = self.app
         self.thread = threading.Thread(target=self.server.serve_forever)
@@ -128,7 +128,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         _, after_failure = requester.call("GET", "/api/ledger")
         self.assertEqual(after_failure["balances"][0]["balance"], 9895)
 
-        restarted = CapacityMeshApp(self.db_path)
+        restarted = CapacityMeshApp(self.db_path, signup_grant_credits=0)
         connection = restarted.db.connect()
         self.assertEqual(restarted.db.balance(connection, contributor_user["id"], node["pool"]), 105)
         connection.close()
@@ -145,6 +145,22 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         after_logout_status, after_logout = client.call("GET", "/api/auth/me")
         self.assertEqual(logout_status, 200)
         self.assertEqual((after_logout_status, after_logout["error"]["code"]), (401, "AUTH_REQUIRED"))
+
+    def test_signup_grant_is_backfilled_once_per_user(self):
+        grant_db = os.path.join(self.temp.name, "grant.db")
+        pool = "xiaomi-mimo/mimo-v2.5-pro/prepaid"
+        grant_app = CapacityMeshApp(grant_db, master_key=b"g" * 32, signup_grant_pool=pool, signup_grant_credits=70000000)
+        registered = grant_app.register({"email": "gift@example.com", "password": "correct-horse-123"})
+        user = registered["user"]
+        first = grant_app.ledger(user)
+        self.assertEqual(first["balances"], [{"pool": pool, "balance": 70000000}])
+        self.assertEqual(first["entries"][0]["kind"], "signup_grant")
+
+        CapacityMeshApp(grant_db, master_key=b"g" * 32, signup_grant_pool=pool, signup_grant_credits=70000000)
+        connection = grant_app.db.connect()
+        count = connection.execute("SELECT COUNT(*) FROM ledger_entries WHERE user_id = ? AND kind = 'signup_grant'", (user["id"],)).fetchone()[0]
+        connection.close()
+        self.assertEqual(count, 1)
 
     def test_hosted_encrypted_key_and_consumer_api(self):
         contributor, contributor_user = self.register("hosted@example.com")

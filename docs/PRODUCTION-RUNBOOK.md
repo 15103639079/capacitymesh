@@ -44,3 +44,4 @@ sqlite3 /var/lib/capacitymesh/capacitymesh.db ".backup '/var/lib/capacitymesh/ba
 - 预占、释放、扣款和贡献贷记在同一数据库事务内完成。
 - 托管节点在请求执行前预占当日 token 上限，成功后按真实用量调整，失败则释放。
 - 消费者 API Key 只保存 SHA-256 摘要，明文仅在创建时显示一次。
+- 注册赠送由 `CAPACITYMESH_SIGNUP_GRANT_POOL` 和 `CAPACITYMESH_SIGNUP_GRANT_CREDITS` 配置；`one_signup_grant` 唯一索引保证每个账户在该池只入账一次。
