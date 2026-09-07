@@ -77,6 +77,15 @@ def slug(value):
     return re.sub(r"[^a-z0-9._-]+", "-", value.strip().lower()).strip("-")
 
 
+def estimate_input_tokens(prompt, request_payload=None):
+    if request_payload:
+        source = json.dumps(request_payload, ensure_ascii=False, separators=(",", ":"))
+    else:
+        source = prompt
+    # UTF-8 字节数是无需绑定特定模型 tokenizer 的保守上界；结算后会释放多余预占。
+    return len(source.encode("utf-8"))
+
+
 def password_encode(password):
     salt = secrets.token_hex(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("ascii"), PBKDF2_ROUNDS)
@@ -588,7 +597,7 @@ class CapacityMeshApp(object):
             raise ApiError(400, "INVALID_MAX_TOKENS", "max_tokens 必须在 1–%d 之间" % MAX_COMPLETION_TOKENS)
         model = pool.split("/")[1] if len(pool.split("/")) == 3 else ""
         weight = MODEL_WEIGHT_PER_MILLE.get(next((name for name in MODEL_WEIGHT_PER_MILLE if slug(name) == model), ""), 1000)
-        estimated_tokens = max_tokens + (len(prompt.encode("utf-8")) + 3) // 4 + 4096
+        estimated_tokens = max_tokens + estimate_input_tokens(prompt, request_payload) + 4096
         reserved = (estimated_tokens * weight + 999) // 1000
         request_id = "req_" + uuid.uuid4().hex
         connection = self.db.connect()
@@ -649,7 +658,8 @@ class CapacityMeshApp(object):
                 (request["pool"],),
             ).fetchall()
             selected = None
-            estimated = request["max_tokens"] + (len(request["prompt"].encode("utf-8")) + 3) // 4
+            request_payload = json.loads(request["request_json"]) if request["request_json"] else None
+            estimated = request["max_tokens"] + estimate_input_tokens(request["prompt"], request_payload)
             for row in rows:
                 day, minute = local_clock(row["timezone_offset"])
                 used = row["used_tokens"] if row["used_date"] == day else 0
