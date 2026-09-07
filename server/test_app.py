@@ -195,15 +195,17 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
 
         key_status, access = consumer.call("POST", "/api/access-keys", {"name": "SDK"})
         self.assertEqual(key_status, 201)
-        self.seed_pool(consumer_user["id"], credential["pool"], 10000)
+        self.seed_pool(consumer_user["id"], credential["pool"], 50000)
         pools_status, pools = consumer.call("GET", "/api/pools")
         matching_pool = next(item for item in pools["pools"] if item["id"] == credential["pool"])
-        self.assertEqual((pools_status, matching_pool["available_nodes"], matching_pool["balance"]), (200, 2, 10000))
+        self.assertEqual((pools_status, matching_pool["available_nodes"], matching_pool["balance"]), (200, 2, 50000))
         provider_calls = {"count": 0}
-        def provider_call(stored_credential, prompt, max_tokens):
+        forwarded_payloads = []
+        def provider_call(stored_credential, prompt, max_tokens, request_payload=None):
             if stored_credential["id"] == credential["id"]:
                 raise ApiError(502, "PROVIDER_ERROR", "invalid key", provider_status=401)
             provider_calls["count"] += 1
+            forwarded_payloads.append((prompt, max_tokens, request_payload))
             return ({
                 "id": "provider-hosted-%d" % provider_calls["count"], "model": "mimo-v2.5-pro",
                 "choices": [{"index": 0, "message": {"role": "assistant", "content": "hosted pong"}, "finish_reason": "stop"}],
@@ -235,6 +237,20 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         self.assertIn('"content":"hosted pong"', stream_body)
         self.assertTrue(stream_body.endswith("data: [DONE]\n\n"))
 
+        large_status, large_result = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
+            "model": credential["pool"],
+            "messages": [
+                {"role": "system", "content": "You are a coding agent."},
+                {"role": "user", "content": [{"type": "input_text", "text": "hello from Bun"}]},
+            ],
+            "tools": [{"type": "function", "function": {"name": "read_file", "parameters": {"type": "object"}}}],
+            "max_tokens": 32000,
+        }, {"Authorization": "Bearer " + access["api_key"]})
+        self.assertEqual((large_status, large_result["choices"][0]["message"]["content"]), (200, "hosted pong"))
+        self.assertEqual(forwarded_payloads[-1][0:2], ("hello from Bun", 8192))
+        self.assertEqual(forwarded_payloads[-1][2]["messages"][0]["role"], "system")
+        self.assertEqual(forwarded_payloads[-1][2]["tools"][0]["function"]["name"], "read_file")
+
         paused_status, paused = contributor.call("POST", "/api/credentials/" + healthy["id"] + "/status", {"paused": True})
         self.assertEqual((paused_status, paused["status"]), (200, "paused"))
         unavailable_status, unavailable = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
@@ -242,7 +258,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             {"Authorization": "Bearer " + access["api_key"]})
         self.assertEqual((unavailable_status, unavailable["error"]["code"]), (502, "INFERENCE_FAILED"))
         _, consumer_ledger = consumer.call("GET", "/api/ledger")
-        self.assertEqual(consumer_ledger["balances"][0]["balance"], 9934)
+        self.assertEqual(consumer_ledger["balances"][0]["balance"], 49901)
         revoke_status, _ = consumer.call("POST", "/api/access-keys/" + access["id"] + "/revoke")
         rejected_status, rejected = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
             "model": credential["pool"], "messages": [{"role": "user", "content": "ping"}]},

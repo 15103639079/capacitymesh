@@ -28,6 +28,7 @@ PBKDF2_ROUNDS = 120000
 MASTER_KEY_FILE = os.environ.get("CAPACITYMESH_MASTER_KEY_FILE", "")
 SIGNUP_GRANT_POOL = os.environ.get("CAPACITYMESH_SIGNUP_GRANT_POOL", "xiaomi-mimo/mimo-v2.5-pro/prepaid")
 SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "70000000"))
+MAX_COMPLETION_TOKENS = 8192
 MODEL_WEIGHT_PER_MILLE = {
     "Qwen3-Flash": 350,
     "Qwen3-Max": 1200,
@@ -204,6 +205,7 @@ class Database(object):
                 created_at INTEGER NOT NULL,
                 completed_at INTEGER,
                 capacity_reserved_tokens INTEGER NOT NULL DEFAULT 0,
+                request_json TEXT,
                 UNIQUE(requester_id, idempotency_key)
             );
             CREATE TABLE IF NOT EXISTS receipts (
@@ -236,6 +238,8 @@ class Database(object):
         columns = {row["name"] for row in connection.execute("PRAGMA table_info(inference_requests)").fetchall()}
         if "capacity_reserved_tokens" not in columns:
             connection.execute("ALTER TABLE inference_requests ADD COLUMN capacity_reserved_tokens INTEGER NOT NULL DEFAULT 0")
+        if "request_json" not in columns:
+            connection.execute("ALTER TABLE inference_requests ADD COLUMN request_json TEXT")
         connection.commit()
         connection.close()
 
@@ -575,8 +579,13 @@ class CapacityMeshApp(object):
         pool = str(body.get("pool", "")).strip()
         prompt = str(body.get("prompt", ""))
         max_tokens = int(body.get("max_tokens", 512))
-        if not pool or not prompt or max_tokens < 1 or max_tokens > 8192:
-            raise ApiError(400, "INVALID_REQUEST", "请检查容量池、提示词和 max_tokens")
+        request_payload = body.get("request_payload")
+        if not pool:
+            raise ApiError(400, "MISSING_POOL", "请选择容量池")
+        if not prompt:
+            raise ApiError(400, "MISSING_PROMPT", "请求消息中没有可发送的文本")
+        if max_tokens < 1 or max_tokens > MAX_COMPLETION_TOKENS:
+            raise ApiError(400, "INVALID_MAX_TOKENS", "max_tokens 必须在 1–%d 之间" % MAX_COMPLETION_TOKENS)
         model = pool.split("/")[1] if len(pool.split("/")) == 3 else ""
         weight = MODEL_WEIGHT_PER_MILLE.get(next((name for name in MODEL_WEIGHT_PER_MILLE if slug(name) == model), ""), 1000)
         estimated_tokens = max_tokens + (len(prompt.encode("utf-8")) + 3) // 4 + 4096
@@ -595,8 +604,8 @@ class CapacityMeshApp(object):
             if self.db.balance(connection, user["id"], pool) < reserved:
                 raise ApiError(402, "INSUFFICIENT_ACU", "该容量池 ACU 余额不足")
             connection.execute(
-                "INSERT INTO inference_requests (id, requester_id, pool, prompt, max_tokens, reserved_credits, status, idempotency_key, created_at) VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?)",
-                (request_id, user["id"], pool, prompt, max_tokens, reserved, idempotency_key, now()),
+                "INSERT INTO inference_requests (id, requester_id, pool, prompt, max_tokens, reserved_credits, status, idempotency_key, created_at, request_json) VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)",
+                (request_id, user["id"], pool, prompt, max_tokens, reserved, idempotency_key, now(), json.dumps(request_payload, ensure_ascii=False) if request_payload else None),
             )
             connection.execute(
                 "INSERT INTO ledger_entries VALUES (?, ?, ?, 'hold', ?, ?, NULL, ?)",
@@ -667,7 +676,7 @@ class CapacityMeshApp(object):
         finally:
             connection.close()
 
-    def call_provider(self, credential, prompt, max_tokens):
+    def call_provider(self, credential, prompt, max_tokens, request_payload=None):
         api_key = self.cipher.decrypt(credential["key_ciphertext"], credential["id"])
         base_url = self.provider_base_url(credential["provider"], api_key, credential["base_url"])
         if credential["protocol"] == "anthropic":
@@ -676,7 +685,15 @@ class CapacityMeshApp(object):
             headers = {"Content-Type": "application/json", "x-api-key": api_key, "anthropic-version": "2023-06-01"}
         else:
             token_field = "max_completion_tokens" if credential["provider"] == "Xiaomi MiMo" else "max_tokens"
-            payload = {"model": credential["api_model"], "messages": [{"role": "user", "content": prompt}], token_field: max_tokens}
+            allowed = {
+                "messages", "tools", "tool_choice", "temperature", "top_p", "stop",
+                "frequency_penalty", "presence_penalty", "response_format", "parallel_tool_calls",
+            }
+            payload = {key: value for key, value in (request_payload or {}).items() if key in allowed}
+            payload["model"] = credential["api_model"]
+            payload["messages"] = payload.get("messages") or [{"role": "user", "content": prompt}]
+            payload[token_field] = max_tokens
+            payload["stream"] = False
             url = base_url + "/chat/completions"
             headers = {"Content-Type": "application/json", "Authorization": "Bearer " + api_key}
         request = Request(url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=headers)
@@ -743,9 +760,10 @@ class CapacityMeshApp(object):
                         self.fail_unassigned(request_id, "当前时段没有可用的托管容量，或节点已达每日上限")
                     return
                 connection = self.db.connect()
-                request = connection.execute("SELECT prompt, max_tokens FROM inference_requests WHERE id = ?", (request_id,)).fetchone()
+                request = connection.execute("SELECT prompt, max_tokens, request_json FROM inference_requests WHERE id = ?", (request_id,)).fetchone()
                 connection.close()
-                result, input_tokens, output_tokens = self.call_provider(credential, request["prompt"], request["max_tokens"])
+                request_payload = json.loads(request["request_json"]) if request["request_json"] else None
+                result, input_tokens, output_tokens = self.call_provider(credential, request["prompt"], request["max_tokens"], request_payload)
                 self.complete_node(node, {"request_id": request_id, "provider_receipt_id": str(result.get("id") or ("provider_" + uuid.uuid4().hex)), "input_tokens": input_tokens, "output_tokens": output_tokens, "response": result})
                 return
             except ApiError as error:
@@ -791,16 +809,27 @@ class CapacityMeshApp(object):
     def openai_chat(self, user, body, idempotency_key):
         messages = body.get("messages") or []
         model = str(body.get("model", "")).strip()
-        max_tokens = int(body.get("max_tokens", body.get("max_completion_tokens", 512)))
+        try:
+            requested_max_tokens = int(body.get("max_tokens", body.get("max_completion_tokens", 512)))
+        except (TypeError, ValueError):
+            raise ApiError(400, "INVALID_MAX_TOKENS", "max_tokens 必须是整数")
+        if requested_max_tokens < 1:
+            raise ApiError(400, "INVALID_MAX_TOKENS", "max_tokens 必须大于 0")
+        max_tokens = min(requested_max_tokens, MAX_COMPLETION_TOKENS)
         def content_text(content):
             if isinstance(content, str):
                 return content
             if isinstance(content, list):
-                return "\n".join(str(part.get("text", "")) for part in content if isinstance(part, dict) and part.get("type") in ("text", "input_text"))
+                return "\n".join(
+                    str(part.get("text") or part.get("content") or "")
+                    for part in content if isinstance(part, dict) and isinstance(part.get("text") or part.get("content"), str)
+                )
             return str(content or "")
         prompt = next((content_text(item.get("content")) for item in reversed(messages) if isinstance(item, dict) and item.get("role") == "user"), "")
         pool = self.resolve_pool(model)
-        created = self.create_inference(user, {"pool": pool, "prompt": prompt, "max_tokens": max_tokens}, idempotency_key)
+        created = self.create_inference(user, {
+            "pool": pool, "prompt": prompt, "max_tokens": max_tokens, "request_payload": body,
+        }, idempotency_key)
         self.start_hosted(created["id"])
         deadline = time.time() + 185
         while time.time() < deadline:
@@ -1015,15 +1044,17 @@ class Handler(BaseHTTPRequestHandler):
     def send_openai_stream(self, result):
         choice = (result.get("choices") or [{}])[0]
         message = choice.get("message") or {}
-        content = message.get("content") or ""
         chunk_id = result.get("id") or ("chatcmpl_" + uuid.uuid4().hex)
         model = result.get("model") or "capacitymesh"
         created = int(result.get("created") or now())
-        chunks = [
-            {"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": {"role": "assistant"}, "finish_reason": None}]},
-            {"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": {"content": content}, "finish_reason": None}]},
-            {"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": {}, "finish_reason": choice.get("finish_reason") or "stop"}], "usage": result.get("usage") or {}},
-        ]
+        chunks = [{"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": {"role": "assistant"}, "finish_reason": None}]}]
+        delta = {}
+        for key in ("content", "reasoning_content", "tool_calls", "function_call"):
+            if message.get(key) is not None:
+                delta[key] = message[key]
+        if delta:
+            chunks.append({"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": delta, "finish_reason": None}]})
+        chunks.append({"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": {}, "finish_reason": choice.get("finish_reason") or "stop"}], "usage": result.get("usage") or {}})
         data = "".join("data: %s\n\n" % json.dumps(chunk, ensure_ascii=False, separators=(",", ":")) for chunk in chunks)
         data += "data: [DONE]\n\n"
         encoded = data.encode("utf-8")
