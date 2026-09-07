@@ -789,12 +789,16 @@ class CapacityMeshApp(object):
         thread.start()
 
     def openai_chat(self, user, body, idempotency_key):
-        if body.get("stream"):
-            raise ApiError(400, "STREAM_NOT_SUPPORTED", "当前版本请使用 stream=false")
         messages = body.get("messages") or []
         model = str(body.get("model", "")).strip()
         max_tokens = int(body.get("max_tokens", body.get("max_completion_tokens", 512)))
-        prompt = next((str(item.get("content", "")) for item in reversed(messages) if item.get("role") == "user"), "")
+        def content_text(content):
+            if isinstance(content, str):
+                return content
+            if isinstance(content, list):
+                return "\n".join(str(part.get("text", "")) for part in content if isinstance(part, dict) and part.get("type") in ("text", "input_text"))
+            return str(content or "")
+        prompt = next((content_text(item.get("content")) for item in reversed(messages) if isinstance(item, dict) and item.get("role") == "user"), "")
         pool = self.resolve_pool(model)
         created = self.create_inference(user, {"pool": pool, "prompt": prompt, "max_tokens": max_tokens}, idempotency_key)
         self.start_hosted(created["id"])
@@ -1003,7 +1007,48 @@ class Handler(BaseHTTPRequestHandler):
         for key, value in (extra_headers or {}).items():
             self.send_header(key, value)
         self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.wfile.write(data)
+        except BrokenPipeError:
+            pass
+
+    def send_openai_stream(self, result):
+        choice = (result.get("choices") or [{}])[0]
+        message = choice.get("message") or {}
+        content = message.get("content") or ""
+        chunk_id = result.get("id") or ("chatcmpl_" + uuid.uuid4().hex)
+        model = result.get("model") or "capacitymesh"
+        created = int(result.get("created") or now())
+        chunks = [
+            {"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": {"role": "assistant"}, "finish_reason": None}]},
+            {"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": {"content": content}, "finish_reason": None}]},
+            {"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": {}, "finish_reason": choice.get("finish_reason") or "stop"}], "usage": result.get("usage") or {}},
+        ]
+        data = "".join("data: %s\n\n" % json.dumps(chunk, ensure_ascii=False, separators=(",", ":")) for chunk in chunks)
+        data += "data: [DONE]\n\n"
+        encoded = data.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache, no-store")
+        self.send_header("Connection", "close")
+        self.send_header("X-Accel-Buffering", "no")
+        self.send_header("Content-Length", str(len(encoded)))
+        self.end_headers()
+        try:
+            self.wfile.write(encoded)
+        except BrokenPipeError:
+            pass
+
+    def handle_openai_chat(self, request_id):
+        body = self.json_body()
+        app = self.server.app
+        key = self.headers.get("Idempotency-Key", "").strip() or ("sdk_" + uuid.uuid4().hex)
+        result = app.openai_chat(app.access_key_user(self.headers), body, key)
+        if body.get("stream"):
+            self.send_openai_stream(result)
+            return
+        result["request_id"] = request_id
+        self.send_json(200, result)
 
     def dispatch(self):
         path = urlparse(self.path).path
@@ -1061,9 +1106,6 @@ class Handler(BaseHTTPRequestHandler):
             result = app.create_inference(app.session_user(self.headers), body, key)
             app.start_hosted(result["id"])
             return 202, result, {}
-        if self.command == "POST" and path == "/v1/chat/completions":
-            key = self.headers.get("Idempotency-Key", "").strip() or ("sdk_" + uuid.uuid4().hex)
-            return 200, app.openai_chat(app.access_key_user(self.headers), body, key), {}
         if self.command == "GET" and path == "/v1/models":
             app.access_key_user(self.headers)
             return 200, app.openai_models(), {}
@@ -1081,10 +1123,14 @@ class Handler(BaseHTTPRequestHandler):
     def handle_request(self):
         request_id = "http_" + uuid.uuid4().hex[:16]
         try:
+            if self.command == "POST" and urlparse(self.path).path == "/v1/chat/completions":
+                self.handle_openai_chat(request_id)
+                return
             status, payload, headers = self.dispatch()
             payload["request_id"] = request_id
             self.send_json(status, payload, headers)
         except ApiError as error:
+            sys.stderr.write("%s api_error %s status=%s\n" % (request_id, error.code, error.status))
             self.send_json(error.status, {"error": {"code": error.code, "message": error.message, "request_id": request_id}})
         except Exception as error:
             sys.stderr.write("%s unhandled %r\n" % (request_id, error))

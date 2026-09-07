@@ -199,11 +199,13 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         pools_status, pools = consumer.call("GET", "/api/pools")
         matching_pool = next(item for item in pools["pools"] if item["id"] == credential["pool"])
         self.assertEqual((pools_status, matching_pool["available_nodes"], matching_pool["balance"]), (200, 2, 10000))
+        provider_calls = {"count": 0}
         def provider_call(stored_credential, prompt, max_tokens):
             if stored_credential["id"] == credential["id"]:
                 raise ApiError(502, "PROVIDER_ERROR", "invalid key", provider_status=401)
+            provider_calls["count"] += 1
             return ({
-                "id": "provider-hosted-1", "model": "mimo-v2.5-pro",
+                "id": "provider-hosted-%d" % provider_calls["count"], "model": "mimo-v2.5-pro",
                 "choices": [{"index": 0, "message": {"role": "assistant", "content": "hosted pong"}, "finish_reason": "stop"}],
                 "usage": {"prompt_tokens": 20, "completion_tokens": 10, "total_tokens": 30},
             }, 20, 10)
@@ -220,6 +222,19 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         _, contributor_ledger = contributor.call("GET", "/api/ledger")
         self.assertEqual(contributor_ledger["balances"][0]["balance"], 33)
 
+        stream_request = Request(self.base_url + "/v1/chat/completions", data=json.dumps({
+            "model": credential["pool"], "messages": [{"role": "user", "content": [{"type": "text", "text": "stream ping"}]}],
+            "max_tokens": 32, "stream": True,
+        }).encode("utf-8"), method="POST")
+        stream_request.add_header("Content-Type", "application/json")
+        stream_request.add_header("Authorization", "Bearer " + access["api_key"])
+        with urlopen(stream_request, timeout=5) as stream_response:
+            stream_body = stream_response.read().decode("utf-8")
+            self.assertEqual(stream_response.headers.get_content_type(), "text/event-stream")
+        self.assertIn('"object":"chat.completion.chunk"', stream_body)
+        self.assertIn('"content":"hosted pong"', stream_body)
+        self.assertTrue(stream_body.endswith("data: [DONE]\n\n"))
+
         paused_status, paused = contributor.call("POST", "/api/credentials/" + healthy["id"] + "/status", {"paused": True})
         self.assertEqual((paused_status, paused["status"]), (200, "paused"))
         unavailable_status, unavailable = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
@@ -227,7 +242,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             {"Authorization": "Bearer " + access["api_key"]})
         self.assertEqual((unavailable_status, unavailable["error"]["code"]), (502, "INFERENCE_FAILED"))
         _, consumer_ledger = consumer.call("GET", "/api/ledger")
-        self.assertEqual(consumer_ledger["balances"][0]["balance"], 9967)
+        self.assertEqual(consumer_ledger["balances"][0]["balance"], 9934)
         revoke_status, _ = consumer.call("POST", "/api/access-keys/" + access["id"] + "/revoke")
         rejected_status, rejected = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
             "model": credential["pool"], "messages": [{"role": "user", "content": "ping"}]},

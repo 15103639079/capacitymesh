@@ -25,7 +25,7 @@ curl https://8-210-123-2.sslip.io/v1/chat/completions \
     "model": "xiaomi-mimo/mimo-v2.5-pro/prepaid",
     "messages": [{"role": "user", "content": "你好"}],
     "max_tokens": 512,
-    "stream": false
+    "stream": true
   }'
 ```
 
@@ -33,7 +33,7 @@ curl https://8-210-123-2.sslip.io/v1/chat/completions \
 
 ## 当前限制
 
-- 兼容 OpenAI Chat Completions 的基本非流式请求；必须设置 `stream: false`。
+- 兼容 OpenAI Chat Completions 的非流式与 `stream: true` SSE 流式请求。当前流式响应会在上游请求完成后输出标准 `chat.completion.chunk`，并以 `[DONE]` 结束。
 - 没有对应池余额时返回 `402 INSUFFICIENT_ACU`。
 - 当前时段无可用贡献节点时返回 `502 INFERENCE_FAILED`。
 - 调用密钥可在网页中随时撤销。
