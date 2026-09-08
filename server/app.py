@@ -1058,12 +1058,9 @@ class Handler(BaseHTTPRequestHandler):
         model = result.get("model") or "capacitymesh"
         created = int(result.get("created") or now())
         chunks = [{"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": {"role": "assistant"}, "finish_reason": None}]}]
-        delta = {}
-        for key in ("content", "reasoning_content", "tool_calls", "function_call"):
+        for key in ("reasoning_content", "content", "tool_calls", "function_call"):
             if message.get(key) is not None:
-                delta[key] = message[key]
-        if delta:
-            chunks.append({"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": delta, "finish_reason": None}]})
+                chunks.append({"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": {key: message[key]}, "finish_reason": None}]})
         chunks.append({"id": chunk_id, "object": "chat.completion.chunk", "created": created, "model": model, "choices": [{"index": 0, "delta": {}, "finish_reason": choice.get("finish_reason") or "stop"}], "usage": result.get("usage") or {}})
         data = "".join("data: %s\n\n" % json.dumps(chunk, ensure_ascii=False, separators=(",", ":")) for chunk in chunks)
         data += "data: [DONE]\n\n"

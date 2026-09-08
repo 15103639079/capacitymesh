@@ -209,7 +209,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             input_tokens = 20000 if prompt == "hello from Bun" else 20
             return ({
                 "id": "provider-hosted-%d" % provider_calls["count"], "model": "mimo-v2.5-pro",
-                "choices": [{"index": 0, "message": {"role": "assistant", "content": "hosted pong"}, "finish_reason": "stop"}],
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": "hosted pong", "reasoning_content": "thinking"}, "finish_reason": "stop"}],
                 "usage": {"prompt_tokens": input_tokens, "completion_tokens": 10, "total_tokens": input_tokens + 10},
             }, input_tokens, 10)
         self.app.call_provider = provider_call
@@ -236,6 +236,10 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             self.assertEqual(stream_response.headers.get_content_type(), "text/event-stream")
         self.assertIn('"object":"chat.completion.chunk"', stream_body)
         self.assertIn('"content":"hosted pong"', stream_body)
+        stream_chunks = [json.loads(line[6:]) for line in stream_body.splitlines() if line.startswith("data: {")]
+        deltas = [chunk["choices"][0]["delta"] for chunk in stream_chunks]
+        self.assertTrue(any(delta.get("reasoning_content") == "thinking" for delta in deltas))
+        self.assertFalse(any("reasoning_content" in delta and "content" in delta for delta in deltas))
         self.assertTrue(stream_body.endswith("data: [DONE]\n\n"))
 
         large_status, large_result = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
