@@ -199,6 +199,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         pools_status, pools = consumer.call("GET", "/api/pools")
         matching_pool = next(item for item in pools["pools"] if item["id"] == credential["pool"])
         self.assertEqual((pools_status, matching_pool["available_nodes"], matching_pool["balance"]), (200, 2, 200000))
+        self.assertEqual((matching_pool["total_nodes"], matching_pool["daily_capacity"], matching_pool["used_tokens"], matching_pool["available_tokens"]), (2, 2000000, 0, 2000000))
         provider_calls = {"count": 0}
         forwarded_payloads = []
         def provider_call(stored_credential, prompt, max_tokens, request_payload=None):

@@ -1,5 +1,4 @@
 const modalBackdrop = document.querySelector('#modal-backdrop');
-const modalForm = document.querySelector('#modal-form');
 const modalTitle = document.querySelector('#modal-title');
 const modalKicker = document.querySelector('#modal-kicker');
 const modalCopy = document.querySelector('#modal-copy');
@@ -8,7 +7,6 @@ const modalSuccessTitle = modalSuccess.querySelector('h3');
 const modalSuccessCopy = modalSuccess.querySelector('p');
 const modalSuccessButton = modalSuccess.querySelector('button');
 const toast = document.querySelector('#toast');
-const modalSubmit = document.querySelector('#modal-submit');
 const routerButton = document.querySelector('#run-router');
 const qualityRange = document.querySelector('#quality-range');
 const qualityOutput = document.querySelector('#quality-output');
@@ -41,6 +39,26 @@ const pauseCredentialButton = document.querySelector('#pause-credential');
 const accessKeyOutput = document.querySelector('#api-key-output');
 const accessKeyValue = document.querySelector('#access-key-value');
 const accessKeyList = document.querySelector('#access-key-list');
+const overviewCapacityValue = document.querySelector('#overview-capacity-value');
+const overviewCapacityMeta = document.querySelector('#overview-capacity-meta');
+const overviewNodeCount = document.querySelector('#overview-node-count');
+const overviewUsedTokens = document.querySelector('#overview-used-tokens');
+const overviewTotalCapacity = document.querySelector('#overview-total-capacity');
+const overviewLastSynced = document.querySelector('#overview-last-synced');
+const overviewUtilization = document.querySelector('#overview-utilization');
+const overviewUtilizationCopy = document.querySelector('#overview-utilization-copy');
+const overviewUsedLegend = document.querySelector('#overview-used-legend');
+const overviewAvailableLegend = document.querySelector('#overview-available-legend');
+const overviewModelGrid = document.querySelector('#overview-model-grid');
+const reserveRemainingValue = document.querySelector('#reserve-remaining-value');
+const reserveMeterFill = document.querySelector('#reserve-meter-fill');
+const timeShiftLiveList = document.querySelector('#time-shift-live-list');
+const workspaceLabel = document.querySelector('#workspace-label');
+const breadcrumbAccount = document.querySelector('#breadcrumb-account');
+const userAccountLabel = document.querySelector('#user-account-label');
+const userAccountRole = document.querySelector('#user-account-role');
+const userAvatar = document.querySelector('#user-avatar');
+const overviewDate = document.querySelector('#overview-date');
 const productionMode = window.location.protocol === 'https:';
 const rememberedUserKey = 'capacitymesh:last-user';
 let currentUser = (() => {
@@ -262,6 +280,36 @@ Object.assign(i18n.fr, {authRegistered:'Compte créé avec 70 000 000 MiMo ACU',
 Object.assign(i18n.es, {authRegistered:'Cuenta creada con 70.000.000 MiMo ACU',signupGiftType:'Regalo de registro'});
 Object.assign(i18n.pt, {authRegistered:'Conta criada com 70.000.000 MiMo ACU',signupGiftType:'Crédito de cadastro'});
 Object.assign(i18n.it, {authRegistered:'Account creato con 70.000.000 MiMo ACU',signupGiftType:'Credito di registrazione'});
+Object.assign(i18n['zh-CN'], {livePools:'真实容量池',liveNodes:'当前可用节点',syncedNow:'刚刚同步',noLivePools:'当前没有可调度的真实容量池',dailyCapacity:'今日配置上限',scheduleAllDay:'全天可调度',scheduleWindow:'共享窗口',availableNow:'当前可用',notAvailableNow:'当前不可用',realQuoteBasis:'报价只依据实时节点、容量和账户 ACU',noRouteAvailable:'没有符合条件的实时容量池'});
+Object.assign(i18n.en, {livePools:'live capacity pools',liveNodes:'available nodes now',syncedNow:'synced just now',noLivePools:'No live capacity pool is currently schedulable',dailyCapacity:'configured daily limit',scheduleAllDay:'Available all day',scheduleWindow:'Sharing window',availableNow:'Available now',notAvailableNow:'Unavailable now',realQuoteBasis:'Quote uses only live nodes, capacity, and account ACU',noRouteAvailable:'No eligible live capacity pool'});
+Object.assign(i18n['zh-TW'], {livePools:'真實容量池',liveNodes:'目前可用節點',syncedNow:'剛剛同步',noLivePools:'目前沒有可調度的真實容量池',dailyCapacity:'今日設定上限',scheduleAllDay:'全天可調度',scheduleWindow:'共享時段',availableNow:'目前可用',notAvailableNow:'目前不可用',realQuoteBasis:'報價只依據即時節點、容量和帳戶 ACU',noRouteAvailable:'沒有符合條件的即時容量池'});
+Object.assign(i18n.ja, {livePools:'実容量プール',liveNodes:'現在利用可能なノード',syncedNow:'たった今同期',noLivePools:'現在利用可能な実容量プールはありません',dailyCapacity:'本日の設定上限',scheduleAllDay:'終日利用可能',scheduleWindow:'共有時間帯',availableNow:'現在利用可能',notAvailableNow:'現在利用不可',realQuoteBasis:'見積りは実ノード・容量・ACUのみを使用',noRouteAvailable:'条件を満たす実容量プールがありません'});
+Object.assign(i18n.ko, {livePools:'실제 용량 풀',liveNodes:'현재 사용 가능 노드',syncedNow:'방금 동기화됨',noLivePools:'현재 예약 가능한 실제 용량 풀이 없습니다',dailyCapacity:'오늘 설정 한도',scheduleAllDay:'하루 종일 사용 가능',scheduleWindow:'공유 시간대',availableNow:'현재 사용 가능',notAvailableNow:'현재 사용 불가',realQuoteBasis:'견적은 실제 노드, 용량 및 계정 ACU만 사용',noRouteAvailable:'조건에 맞는 실제 용량 풀이 없습니다'});
+Object.assign(i18n.de, {livePools:'Live-Kapazitätspools',liveNodes:'jetzt verfügbare Knoten',syncedNow:'gerade synchronisiert',noLivePools:'Derzeit ist kein echter Kapazitätspool verfügbar',dailyCapacity:'konfiguriertes Tageslimit',scheduleAllDay:'Ganztägig verfügbar',scheduleWindow:'Freigabefenster',availableNow:'Jetzt verfügbar',notAvailableNow:'Jetzt nicht verfügbar',realQuoteBasis:'Angebot basiert nur auf Live-Knoten, Kapazität und Konto-ACU',noRouteAvailable:'Kein geeigneter Live-Kapazitätspool'});
+Object.assign(i18n.fr, {livePools:'pools de capacité réels',liveNodes:'nœuds disponibles maintenant',syncedNow:'synchronisé à l’instant',noLivePools:'Aucun pool réel n’est actuellement disponible',dailyCapacity:'limite quotidienne configurée',scheduleAllDay:'Disponible toute la journée',scheduleWindow:'Plage de partage',availableNow:'Disponible maintenant',notAvailableNow:'Indisponible maintenant',realQuoteBasis:'Le devis utilise uniquement les nœuds, la capacité et les ACU réels',noRouteAvailable:'Aucun pool réel admissible'});
+Object.assign(i18n.es, {livePools:'fondos de capacidad reales',liveNodes:'nodos disponibles ahora',syncedNow:'sincronizado ahora',noLivePools:'No hay fondos reales disponibles para programar',dailyCapacity:'límite diario configurado',scheduleAllDay:'Disponible todo el día',scheduleWindow:'Horario compartido',availableNow:'Disponible ahora',notAvailableNow:'No disponible ahora',realQuoteBasis:'La cotización usa solo nodos, capacidad y ACU reales',noRouteAvailable:'No hay un fondo real apto'});
+Object.assign(i18n.pt, {livePools:'pools de capacidade reais',liveNodes:'nós disponíveis agora',syncedNow:'sincronizado agora',noLivePools:'Nenhum pool real está disponível para agendamento',dailyCapacity:'limite diário configurado',scheduleAllDay:'Disponível o dia todo',scheduleWindow:'Janela de compartilhamento',availableNow:'Disponível agora',notAvailableNow:'Indisponível agora',realQuoteBasis:'A cotação usa apenas nós, capacidade e ACU reais',noRouteAvailable:'Nenhum pool real elegível'});
+Object.assign(i18n.it, {livePools:'pool di capacità reali',liveNodes:'nodi ora disponibili',syncedNow:'sincronizzato ora',noLivePools:'Nessun pool reale è attualmente disponibile',dailyCapacity:'limite giornaliero configurato',scheduleAllDay:'Disponibile tutto il giorno',scheduleWindow:'Finestra di condivisione',availableNow:'Disponibile ora',notAvailableNow:'Non disponibile ora',realQuoteBasis:'Il preventivo usa solo nodi, capacità e ACU reali',noRouteAvailable:'Nessun pool reale idoneo'});
+Object.assign(i18n['zh-CN'], {utilization:'今日容量使用率',routingCopy:'根据实时可用节点、模型能力和当前池 ACU 选择可执行路由。',capacityBackedCopy:'显示当前活跃节点真实上限、已用量和此刻可调度容量。'});
+Object.assign(i18n.en, {utilization:'Today’s capacity usage',routingCopy:'Choose an executable route from live nodes, model capability, and current pool ACU.',capacityBackedCopy:'Shows real limits, usage, and currently schedulable capacity from active nodes.'});
+Object.assign(i18n['zh-TW'], {utilization:'今日容量使用率',routingCopy:'依據即時節點、模型能力和目前池 ACU 選擇可執行路由。',capacityBackedCopy:'顯示目前活躍節點的真實上限、用量和可調度容量。'});
+Object.assign(i18n.ja, {utilization:'本日の容量使用率',routingCopy:'実ノード、モデル性能、現在のACUから実行可能な経路を選択します。',capacityBackedCopy:'稼働ノードの実上限、使用量、現在利用可能な容量を表示します。'});
+Object.assign(i18n.ko, {utilization:'오늘 용량 사용률',routingCopy:'실시간 노드, 모델 기능 및 현재 ACU로 실행 가능한 경로를 선택합니다.',capacityBackedCopy:'활성 노드의 실제 한도, 사용량 및 현재 예약 가능한 용량을 표시합니다.'});
+Object.assign(i18n.de, {utilization:'Heutige Kapazitätsnutzung',routingCopy:'Aus Live-Knoten, Modellfähigkeit und aktuellem Pool-ACU eine ausführbare Route wählen.',capacityBackedCopy:'Zeigt reale Limits, Nutzung und aktuell planbare Kapazität aktiver Knoten.'});
+Object.assign(i18n.fr, {utilization:'Utilisation de capacité aujourd’hui',routingCopy:'Choisit une route exécutable selon les nœuds réels, la capacité du modèle et les ACU du pool.',capacityBackedCopy:'Affiche les limites, l’usage et la capacité réellement disponible des nœuds actifs.'});
+Object.assign(i18n.es, {utilization:'Uso de capacidad hoy',routingCopy:'Elige una ruta ejecutable según nodos reales, capacidad del modelo y ACU actual del fondo.',capacityBackedCopy:'Muestra límites, uso y capacidad programable reales de los nodos activos.'});
+Object.assign(i18n.pt, {utilization:'Uso de capacidade hoje',routingCopy:'Escolhe uma rota executável usando nós reais, capacidade do modelo e ACU atual do pool.',capacityBackedCopy:'Mostra limites, uso e capacidade realmente disponível dos nós ativos.'});
+Object.assign(i18n.it, {utilization:'Utilizzo capacità di oggi',routingCopy:'Sceglie un percorso eseguibile usando nodi reali, capacità del modello e ACU del pool.',capacityBackedCopy:'Mostra limiti, uso e capacità realmente disponibile dei nodi attivi.'});
+Object.assign(i18n['zh-CN'], {safetyCopy:'每次调用都经过额度校验与审计，只能严格使用匹配的模型容量池。',membersUnavailable:'成员邀请和权限隔离尚未上线；当前每个注册账户仅能管理自己的密钥、ACU 和节点。',settingsActualCopy:'已生效：容量池严格隔离、真实用量结算、节点时段与每日上限、贡献者随时暂停。成员预算和通知策略尚未上线。'});
+Object.assign(i18n.en, {safetyCopy:'Every call is balance-checked and audited, and can use only the exact matching model pool.',membersUnavailable:'Member invitations and role isolation are not live yet. Each account currently manages only its own keys, ACU, and nodes.',settingsActualCopy:'Live rules: strict pool isolation, actual-usage settlement, node schedules and daily limits, and contributor pause. Member budgets and notifications are not live yet.'});
+Object.assign(i18n['zh-TW'], {safetyCopy:'每次呼叫都會檢查額度並稽核，只能使用完全匹配的模型容量池。',membersUnavailable:'成員邀請和權限隔離尚未上線；目前每個帳戶只能管理自己的金鑰、ACU 和節點。',settingsActualCopy:'已生效：容量池嚴格隔離、真實用量結算、節點時段與每日上限、貢獻者暫停。成員預算與通知尚未上線。'});
+Object.assign(i18n.ja, {safetyCopy:'各呼び出しは残高確認と監査を受け、完全に一致するモデルプールだけを使用します。',membersUnavailable:'メンバー招待と権限分離は未提供です。現在は各アカウントが自身のキー、ACU、ノードだけを管理します。',settingsActualCopy:'有効なルール：厳密なプール分離、実使用量決済、ノード時間帯と日次上限、提供者の一時停止。メンバー予算と通知は未提供です。'});
+Object.assign(i18n.ko, {safetyCopy:'모든 호출은 잔액 확인과 감사를 거치며 정확히 일치하는 모델 풀만 사용합니다.',membersUnavailable:'멤버 초대와 권한 격리는 아직 제공되지 않습니다. 현재 각 계정은 자신의 키, ACU 및 노드만 관리합니다.',settingsActualCopy:'적용 중: 엄격한 풀 격리, 실제 사용량 정산, 노드 시간대와 일일 한도, 기여자 일시 중지. 멤버 예산과 알림은 아직 제공되지 않습니다.'});
+Object.assign(i18n.de, {safetyCopy:'Jeder Aufruf wird auf Guthaben geprüft und protokolliert und nutzt nur den exakt passenden Modellpool.',membersUnavailable:'Einladungen und Rollenisolierung sind noch nicht verfügbar. Jedes Konto verwaltet derzeit nur eigene Schlüssel, ACU und Knoten.',settingsActualCopy:'Aktiv: strikte Pooltrennung, Abrechnung realer Nutzung, Knotenzeitfenster und Tageslimits sowie Pause durch Anbieter. Mitgliederbudgets und Benachrichtigungen fehlen noch.'});
+Object.assign(i18n.fr, {safetyCopy:'Chaque appel est contrôlé et audité et utilise uniquement le pool de modèle exactement correspondant.',membersUnavailable:'Les invitations et l’isolation des rôles ne sont pas encore disponibles. Chaque compte gère uniquement ses clés, ACU et nœuds.',settingsActualCopy:'Actif : isolation stricte des pools, règlement de l’usage réel, horaires et limites quotidiennes, pause du contributeur. Budgets membres et notifications restent à venir.'});
+Object.assign(i18n.es, {safetyCopy:'Cada llamada valida el saldo y queda auditada, usando solo el fondo de modelo exactamente correspondiente.',membersUnavailable:'Las invitaciones y el aislamiento de permisos aún no están disponibles. Cada cuenta solo gestiona sus propias claves, ACU y nodos.',settingsActualCopy:'Activo: aislamiento estricto de fondos, liquidación por uso real, horarios y límites diarios, y pausa del contribuidor. Presupuestos y avisos aún no están disponibles.'});
+Object.assign(i18n.pt, {safetyCopy:'Cada chamada verifica saldo e é auditada, usando apenas o pool de modelo exatamente correspondente.',membersUnavailable:'Convites e isolamento de permissões ainda não estão disponíveis. Cada conta gerencia apenas suas próprias chaves, ACU e nós.',settingsActualCopy:'Ativo: isolamento estrito de pools, liquidação por uso real, horários e limites diários, e pausa do contribuidor. Orçamentos e notificações ainda não estão disponíveis.'});
+Object.assign(i18n.it, {safetyCopy:'Ogni chiamata verifica il saldo ed è tracciata, usando solo il pool del modello esattamente corrispondente.',membersUnavailable:'Inviti e isolamento dei ruoli non sono ancora disponibili. Ogni account gestisce solo le proprie chiavi, ACU e nodi.',settingsActualCopy:'Attivo: isolamento rigoroso dei pool, saldo sull’uso reale, orari e limiti giornalieri, pausa del contributore. Budget membri e notifiche non sono ancora disponibili.'});
 
 let currentLocale = 'zh-CN';
 const translate = (key) => i18n[currentLocale]?.[key] ?? i18n.en[key] ?? i18n['zh-CN'][key] ?? key;
@@ -285,6 +333,7 @@ function applyLanguage(locale) {
   if (typeof syncContributionPlan === 'function' && contributionPlan) syncContributionPlan();
   if (typeof renderAuthState === 'function') renderAuthState();
   if (typeof renderAccessKeys === 'function') renderAccessKeys();
+  if (typeof renderLiveCapacity === 'function') renderLiveCapacity();
   syncThemeControls();
 }
 
@@ -338,14 +387,14 @@ colorSchemeQuery?.addEventListener?.('change', () => {
 });
 
 const routeModels = [
-  { name: 'Qwen3-Flash', provider: 'Alibaba Cloud', plan: 'prepaid', icon: 'Q', kind: 'model-gemini', price: 0.20, quality: 1, expiry: 4, balance: 36.8 },
-  { name: 'MiMo-V2.5', provider: 'Xiaomi MiMo', plan: 'prepaid', icon: 'M', kind: 'model-gpt', price: 0.28, quality: 2, expiry: 3, balance: 27.4 },
-  { name: 'Gemini 1.5 Flash', provider: 'Google', icon: '✦', kind: 'model-gemini', price: 0.35, quality: 1, expiry: 5, balance: 41.0 },
-  { name: 'GPT-4o mini', provider: 'OpenAI', icon: 'O', kind: 'model-gpt', price: 0.60, quality: 2, expiry: 12, balance: 18.6 },
-  { name: 'Qwen3-Max', provider: 'Alibaba Cloud', plan: 'prepaid', icon: 'Q', kind: 'model-claude', price: 1.25, quality: 3, expiry: 4, balance: 22.5 },
-  { name: 'MiMo-V2.5-Pro', provider: 'Xiaomi MiMo', plan: 'prepaid', icon: 'M', kind: 'model-claude', price: 1.10, quality: 3, expiry: 3, balance: 16.2 },
-  { name: 'Claude 3.5 Sonnet', provider: 'Anthropic', icon: 'A', kind: 'model-claude', price: 2.10, quality: 3, expiry: 21, balance: 82.4 },
-  { name: 'GPT-4o', provider: 'OpenAI', icon: 'O', kind: 'model-gpt', price: 3.60, quality: 3, expiry: 12, balance: 61.2 }
+  { name: 'Qwen3-Flash', provider: 'Alibaba Cloud', icon: 'Q', kind: 'model-gemini', quality: 1 },
+  { name: 'MiMo-V2.5', provider: 'Xiaomi MiMo', icon: 'M', kind: 'model-gpt', quality: 2 },
+  { name: 'Gemini 1.5 Flash', provider: 'Google', icon: '✦', kind: 'model-gemini', quality: 1 },
+  { name: 'GPT-4o mini', provider: 'OpenAI', icon: 'O', kind: 'model-gpt', quality: 2 },
+  { name: 'Qwen3-Max', provider: 'Alibaba Cloud', icon: 'Q', kind: 'model-claude', quality: 3 },
+  { name: 'MiMo-V2.5-Pro', provider: 'Xiaomi MiMo', icon: 'M', kind: 'model-claude', quality: 3 },
+  { name: 'Claude 3.5 Sonnet', provider: 'Anthropic', icon: 'A', kind: 'model-claude', quality: 3 },
+  { name: 'GPT-4o', provider: 'OpenAI', icon: 'O', kind: 'model-gpt', quality: 3 }
 ];
 
 const taskProfiles = {
@@ -366,33 +415,20 @@ settingInputs.forEach((input) => {
 
 languageSelect?.addEventListener('change', () => applyLanguage(languageSelect.value));
 
-const modalPresets = {
-  'add-credit': { kickerKey: 'addCredit', titleKey: 'modalAddTitle', copyKey: 'modalAddCopy', submitKey: 'modalAddSubmit' },
-  'create-pool': { kickerKey: 'createPool', titleKey: 'modalCreateTitle', copyKey: 'modalCreateCopy', submitKey: 'modalCreateSubmit' },
-  invite: { kickerKey: 'inviteMember', titleKey: 'modalInviteTitle', copyKey: 'modalInviteCopy', submitKey: 'modalInviteSubmit' },
-  connect: { kickerKey: 'navProviders', titleKey: 'modalConnectTitle', copyKey: 'modalConnectCopy', submitKey: 'modalConnectSubmit' },
-  'how-it-works': { kickerKey: 'howItWorks', titleKey: 'modalHowTitle', copyKey: 'modalHowCopy', submitKey: 'startUsing' }
-};
 let activeModalType = null;
 
-function syncModalCopy(type) {
-  const preset = modalPresets[type] || modalPresets['add-credit'];
-  const isInfo = type === 'how-it-works';
-  modalKicker.textContent = translate(preset.kickerKey);
-  modalTitle.textContent = translate(preset.titleKey);
-  modalCopy.textContent = translate(preset.copyKey);
-  modalSubmit.innerHTML = `<span>${translate(preset.submitKey)}</span> <i data-lucide="arrow-up-right"></i>`;
-  modalSuccessTitle.textContent = translate(isInfo ? 'flowTitle' : 'addedSuccess');
-  modalSuccessCopy.textContent = translate(isInfo ? 'flowCopy' : 'addedSuccessCopy');
-  modalSuccessButton.textContent = translate(isInfo ? 'startUsing' : 'backOverview');
+function syncModalCopy() {
+  modalKicker.textContent = translate('howItWorks');
+  modalTitle.textContent = translate('modalHowTitle');
+  modalCopy.textContent = translate('modalHowCopy');
+  modalSuccessTitle.textContent = translate('flowTitle');
+  modalSuccessCopy.textContent = translate('flowCopy');
+  modalSuccessButton.textContent = translate('startUsing');
 }
 
 function openModal(type) {
   activeModalType = type;
   syncModalCopy(type);
-  const isInfo = type === 'how-it-works';
-  modalForm.hidden = isInfo;
-  modalSuccess.hidden = !isInfo;
   modalBackdrop.hidden = false;
   document.body.style.overflow = 'hidden';
   window.lucide?.createIcons();
@@ -423,13 +459,6 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && modalBackdrop && !modalBackdrop.hidden) closeModal();
 });
 
-modalForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  modalForm.hidden = true;
-  modalSuccess.hidden = false;
-  showToast(translate('creditUpdated'));
-});
-
 qualityRange?.addEventListener('input', () => {
   qualityOutput.textContent = [translate('qualitySave'), translate('qualityBalanced'), translate('qualityHigh')][Number(qualityRange.value) - 1];
 });
@@ -440,34 +469,38 @@ let pendingRouteSpend = null;
 function renderRouteResult(notify = true) {
   const task = taskProfiles[document.querySelector('#task-type').value];
   const promptBytes = new TextEncoder().encode(routePrompt?.value.trim() || '').length;
-  const estimatedTokens = task.maxTokens + Math.ceil(promptBytes / 4) + 4096;
+  const estimatedTokens = task.maxTokens + promptBytes + 4096;
   const quality = Number(qualityRange.value);
-  const expiryFirst = document.querySelector('#expiry-first').checked;
   const preferredProvider = document.querySelector('#route-provider')?.value || 'auto';
-  const providerCandidates = routeModels.filter((model) => preferredProvider === 'auto' || model.provider === preferredProvider);
-  const liveCandidates = productionMode && currentUser
-    ? providerCandidates.filter((model) => availablePools.get(poolKey(model.provider, model.name, model.plan || 'billing'))?.available_nodes > 0)
-    : providerCandidates;
-  const poolCandidates = liveCandidates.length ? liveCandidates : providerCandidates;
-  const eligible = poolCandidates.filter((model) => model.quality >= Math.max(task.minQuality, quality - 1));
-  const score = (model) => {
-    const pool = poolKey(model.provider, model.name, model.plan || 'billing');
-    const required = Math.ceil(estimatedTokens * (contributionWeights[model.name] || 1));
-    const hasBalance = poolLedgerTotals(pool).balance >= required;
-    return (hasBalance ? -1000 : 0) + model.price + Math.abs(model.quality - quality) * 0.45 + (expiryFirst ? model.expiry * 0.09 : 0);
-  };
-  const ranked = eligible.sort((a, b) => score(a) - score(b));
-  const choice = ranked[0] || poolCandidates[0] || routeModels[0];
-  const cost = (estimatedTokens / 1000000 * choice.price).toFixed(4);
-  const baseline = (estimatedTokens / 1000000 * 3.6).toFixed(4);
-  const saving = Math.max(0, Number(baseline) - Number(cost)).toFixed(2);
+  const candidates = Array.from(availablePools.values())
+    .filter((pool) => pool.available_nodes > 0 && (preferredProvider === 'auto' || pool.provider === preferredProvider))
+    .map((pool) => ({ pool, ...(routeModels.find((model) => model.name === pool.model && model.provider === pool.provider) || { name: pool.model, provider: pool.provider, icon: pool.model.slice(0, 1).toUpperCase(), kind: 'model-gpt', quality: 2 }) }))
+    .filter((choice) => choice.quality >= Math.max(task.minQuality, quality - 1));
+  const ranked = candidates.sort((a, b) => {
+    const aRequired = Math.ceil(estimatedTokens * (contributionWeights[a.name] || 1));
+    const bRequired = Math.ceil(estimatedTokens * (contributionWeights[b.name] || 1));
+    const aReady = a.pool.balance >= aRequired ? 0 : 1;
+    const bReady = b.pool.balance >= bRequired ? 0 : 1;
+    return aReady - bReady || Math.abs(a.quality - quality) - Math.abs(b.quality - quality) || b.pool.available_tokens - a.pool.available_tokens;
+  });
+  const choice = ranked[0];
+  if (!choice) {
+    pendingRouteSpend = null;
+    routeResult.classList.add('has-result');
+    routeResult.innerHTML = `<div class="result-placeholder"><div class="result-orbit"><i data-lucide="circle-off"></i></div><h3>${translate('noRouteAvailable')}</h3><p>${translate('noLivePools')}</p></div>`;
+    window.lucide?.createIcons();
+    routeWasCalculated = true;
+    if (notify) showToast(translate('noRouteAvailable'));
+    return;
+  }
   const acuRequired = Math.ceil(estimatedTokens * (contributionWeights[choice.name] || 1));
-  const matchedPool = poolKey(choice.provider, choice.name, choice.plan || 'billing');
-  const availablePoolCredits = poolLedgerTotals(matchedPool).balance;
+  const matchedPool = choice.pool.id;
+  const availablePoolCredits = Number(choice.pool.balance || 0);
+  const executable = availablePoolCredits >= acuRequired;
   pendingRouteSpend = { pool: matchedPool, provider: choice.provider, model: choice.name, tokens: estimatedTokens, maxTokens: task.maxTokens, credits: acuRequired };
   routeResult.classList.add('has-result');
   const qualityLabel = [translate('qualitySave'), translate('qualityBalanced'), translate('qualityHigh')][quality - 1];
-  routeResult.innerHTML = `<div class="route-output"><div class="route-output-head"><div><p class="section-kicker">${translate('recommendedRoute')}</p><h3>${translate(task.labelKey)}</h3></div><span class="route-score">${translate('match')} ${Math.min(98, 82 + quality * 5)}%</span></div><div class="route-model"><div class="model-icon ${choice.kind}">${choice.icon}</div><div class="route-model-copy"><strong>${choice.name}</strong><span>${choice.provider} · ${translate('remainingQuota')} ${choice.balance.toFixed(1)}M</span><small>${translate('matchedPool')} · ${matchedPool}</small></div><div class="route-cost"><strong>$${cost}</strong><span>${translate('estimatedCost')}</span></div></div><div class="route-reasons"><span><i data-lucide="check"></i>${translate('meetsQuality')} · ${qualityLabel}</span><span><i data-lucide="clock-3"></i>${expiryFirst ? `${translate('useExpiry')} · ${choice.expiry}d` : translate('lowestCost')}</span><span><i data-lucide="gauge"></i>${translate('estimatedUse')} ${estimatedTokens.toLocaleString(currentLocale)} token</span></div><div class="route-saving">${translate('estimatedSave')} <strong>$${saving}</strong> · ${translate('routeReady')}</div><div class="route-payment"><span>${translate('creditsRequired')} <strong>${acuRequired.toLocaleString(currentLocale)} ACU</strong><small>${translate('poolCreditBalance')} · ${availablePoolCredits.toLocaleString(currentLocale)} ACU</small></span><button class="button button-accent" data-pay-route><i data-lucide="play"></i>${translate('payWithCredits')}</button></div></div>`;
+  routeResult.innerHTML = `<div class="route-output"><div class="route-output-head"><div><p class="section-kicker">${translate('recommendedRoute')}</p><h3>${translate(task.labelKey)}</h3></div><span class="route-score">${choice.pool.available_nodes} ${translate('liveNodes')}</span></div><div class="route-model"><div class="model-icon ${choice.kind}">${choice.icon}</div><div class="route-model-copy"><strong>${choice.name}</strong><span>${choice.provider} · ${translate('remainingQuota')} ${formatTokens(choice.pool.available_tokens)} token</span><small>${translate('matchedPool')} · ${matchedPool}</small></div><div class="route-cost"><strong>${acuRequired.toLocaleString(currentLocale)}</strong><span>ACU</span></div></div><div class="route-reasons"><span><i data-lucide="check"></i>${translate('meetsQuality')} · ${qualityLabel}</span><span><i data-lucide="gauge"></i>${translate('estimatedUse')} ${estimatedTokens.toLocaleString(currentLocale)} token</span></div><div class="route-saving">${translate('realQuoteBasis')}</div><div class="route-payment"><span>${translate('creditsRequired')} <strong>${acuRequired.toLocaleString(currentLocale)} ACU</strong><small>${translate('poolCreditBalance')} · ${availablePoolCredits.toLocaleString(currentLocale)} ACU</small></span><button class="button button-accent" data-pay-route ${executable ? '' : 'disabled'}><i data-lucide="play"></i>${translate('payWithCredits')}</button></div></div>`;
   window.lucide?.createIcons();
   routeWasCalculated = true;
   if (notify) showToast(translate('routeGenerated'));
@@ -570,18 +603,69 @@ function ledgerTotals() {
   return { earned, spent, balance: earned - spent };
 }
 
-function poolLedgerTotals(pool) {
-  const entries = ledgerEntries.filter((entry) => entry.pool === pool);
-  const earned = entries.filter((entry) => entry.type === 'credit').reduce((sum, entry) => sum + entry.credits, 0);
-  const spent = entries.filter((entry) => entry.type === 'debit').reduce((sum, entry) => sum + entry.credits, 0);
-  return { earned, spent, balance: earned - spent };
-}
-
 function persistLedger() {
   ledgerState.node.ready = contributionReady;
   ledgerState.entries = ledgerEntries;
   if (productionMode) return;
   storage?.setItem(ledgerStorageKey, JSON.stringify(ledgerState));
+}
+
+function formatTokens(value) {
+  return new Intl.NumberFormat(currentLocale, { notation: 'compact', maximumFractionDigits: 1 }).format(Math.max(0, Number(value) || 0));
+}
+
+function renderLiveCapacity() {
+  const pools = Array.from(availablePools.values());
+  const available = pools.reduce((sum, pool) => sum + Number(pool.available_tokens || 0), 0);
+  const used = pools.reduce((sum, pool) => sum + Number(pool.used_tokens || 0), 0);
+  const daily = pools.reduce((sum, pool) => sum + Number(pool.daily_capacity || 0), 0);
+  const nodes = pools.reduce((sum, pool) => sum + Number(pool.available_nodes || 0), 0);
+  const utilization = daily > 0 ? Math.min(100, Math.round(used / daily * 100)) : 0;
+  if (overviewCapacityValue) {
+    overviewCapacityValue.replaceChildren(document.createTextNode(pools.length ? formatTokens(available) : '—'));
+    const unit = document.createElement('span'); unit.textContent = 'token'; overviewCapacityValue.append(unit);
+  }
+  if (overviewCapacityMeta) overviewCapacityMeta.textContent = pools.length ? `${pools.length} ${translate('livePools')} · ${nodes} ${translate('liveNodes')}` : translate('noLivePools');
+  if (overviewNodeCount) overviewNodeCount.textContent = String(nodes);
+  if (overviewUsedTokens) overviewUsedTokens.textContent = pools.length ? formatTokens(used) : '—';
+  if (overviewTotalCapacity) overviewTotalCapacity.textContent = pools.length ? formatTokens(daily) : '—';
+  if (overviewLastSynced) overviewLastSynced.textContent = pools.length ? translate('syncedNow') : '—';
+  if (overviewUtilization) {
+    overviewUtilization.style.setProperty('--value', utilization);
+    const value = overviewUtilization.querySelector('strong'); if (value) value.textContent = String(utilization);
+  }
+  if (overviewUtilizationCopy) overviewUtilizationCopy.textContent = pools.length ? `${translate('dailyCapacity')} ${formatTokens(daily)} token` : translate('noLivePools');
+  if (overviewUsedLegend) overviewUsedLegend.textContent = pools.length ? formatTokens(used) : '—';
+  if (overviewAvailableLegend) overviewAvailableLegend.textContent = pools.length ? formatTokens(available) : '—';
+  if (reserveRemainingValue) reserveRemainingValue.textContent = pools.length ? `${formatTokens(available)} token` : '—';
+  if (reserveMeterFill) reserveMeterFill.style.width = daily > 0 ? `${Math.min(100, available / daily * 100)}%` : '0';
+  if (overviewModelGrid) {
+    overviewModelGrid.replaceChildren();
+    if (!pools.length) {
+      const empty = document.createElement('div'); empty.className = 'live-empty'; empty.textContent = translate('noLivePools'); overviewModelGrid.append(empty);
+    }
+    pools.forEach((pool) => {
+      const meta = routeModels.find((model) => model.name === pool.model && model.provider === pool.provider) || { icon: pool.model.slice(0, 1).toUpperCase(), kind: 'model-gpt' };
+      const percent = pool.daily_capacity > 0 ? Math.min(100, Math.round(pool.used_tokens / pool.daily_capacity * 100)) : 0;
+      const card = document.createElement('article'); card.className = `model-card ${meta.kind}`;
+      card.innerHTML = `<div class="model-card-head"><div class="model-icon">${meta.icon}</div><div><strong>${pool.model}</strong><span>${pool.provider} · ${pool.plan}</span></div></div><div class="model-amount"><strong>${formatTokens(pool.available_tokens)}</strong><span>${translate('availableTokens')}</span></div><div class="progress-track"><span style="width:${percent}%"></span></div><div class="model-meta"><span>${translate('used')} ${percent}%</span><span>${pool.available_nodes}/${pool.total_nodes} ${translate('liveNodes')}</span></div>`;
+      overviewModelGrid.append(card);
+    });
+  }
+  if (timeShiftLiveList) {
+    timeShiftLiveList.replaceChildren();
+    if (!hostedCredentials.length) {
+      const empty = document.createElement('div'); empty.className = 'live-empty'; empty.textContent = translate('noLivePools'); timeShiftLiveList.append(empty);
+    }
+    hostedCredentials.forEach((credential) => {
+      const row = document.createElement('div'); row.className = 'live-schedule-row';
+      const start = `${String(Math.floor(credential.window_start / 60)).padStart(2, '0')}:${String(credential.window_start % 60).padStart(2, '0')}`;
+      const end = `${String(Math.floor(credential.window_end / 60)).padStart(2, '0')}:${String(credential.window_end % 60).padStart(2, '0')}`;
+      const schedule = credential.window_start === credential.window_end ? translate('scheduleAllDay') : `${translate('scheduleWindow')} ${start}–${end}`;
+      row.innerHTML = `<div><strong>${credential.model} · ${credential.provider}</strong><small>${schedule} · UTC${credential.timezone_offset >= 0 ? '+' : ''}${credential.timezone_offset / 60}</small></div><span>${formatTokens(credential.used_tokens)}/${formatTokens(credential.daily_cap)} token</span>`;
+      timeShiftLiveList.append(row);
+    });
+  }
 }
 
 async function syncServerState() {
@@ -612,6 +696,7 @@ async function syncServerState() {
     connectorCommand.textContent = `${translate('credentialHosted')} · ${latestNode.pool} · ${latestNode.used_tokens.toLocaleString(currentLocale)}/${latestNode.daily_cap.toLocaleString(currentLocale)} token`;
   }
   renderContributionState();
+  renderLiveCapacity();
   renderAccessKeys();
   if (routeWasCalculated) renderRouteResult(false);
 }
@@ -720,13 +805,16 @@ function renderLedgerState() {
     ledgerTable.appendChild(row);
   });
   const activityList = document.querySelector('#overview-activity-list');
-  activityList?.querySelectorAll('.user-ledger').forEach((row) => row.remove());
-  ledgerEntries.slice(0, 2).reverse().forEach((entry) => {
+  if (activityList) activityList.replaceChildren();
+  if (activityList && !ledgerEntries.length) {
+    const empty = document.createElement('div'); empty.className = 'live-empty'; empty.textContent = translate('noReceipts'); activityList.append(empty);
+  }
+  ledgerEntries.slice(0, 3).forEach((entry) => {
     const row = document.createElement('div');
     row.className = 'activity-row user-ledger';
     const kindLabel = entry.kind === 'signup_grant' ? 'signupGiftType' : entry.type === 'credit' ? 'earnedType' : 'spentType';
     row.innerHTML = `<div class="activity-icon ${entry.type === 'credit' ? 'icon-green' : 'icon-blue'}"><i data-lucide="${entry.type === 'credit' ? 'gift' : 'bot'}"></i></div><div class="activity-info"><strong>${translate(kindLabel)}</strong><span>${entry.model} · ACU</span></div><div class="activity-amount ${entry.type === 'credit' ? 'amount-positive' : 'amount-negative'}">${entry.type === 'credit' ? '+' : '−'}${entry.credits.toLocaleString(currentLocale)}</div><time>${formatLedgerTime(entry.createdAt)}</time>`;
-    activityList.prepend(row);
+    activityList?.append(row);
   });
   window.lucide?.createIcons();
 }
@@ -899,6 +987,13 @@ function renderAuthState() {
   const tabs = authBackdrop?.querySelector('.auth-tabs');
   if (tabs) tabs.hidden = loggedIn;
   if (loggedIn) authSessionEmail.textContent = currentUser.email;
+  const accountLabel = loggedIn ? currentUser.email : 'CapacityMesh';
+  if (workspaceLabel) workspaceLabel.textContent = accountLabel;
+  if (breadcrumbAccount) breadcrumbAccount.textContent = accountLabel;
+  if (userAccountLabel) userAccountLabel.textContent = loggedIn ? currentUser.email : translate('authLogin');
+  if (userAccountRole) userAccountRole.textContent = loggedIn ? translate('administrator') : 'CapacityMesh';
+  if (userAvatar) userAvatar.textContent = loggedIn ? currentUser.email.slice(0, 2).toUpperCase() : '—';
+  if (overviewDate) overviewDate.textContent = new Intl.DateTimeFormat(currentLocale, { dateStyle: 'medium' }).format(new Date());
   document.querySelectorAll('[data-auth-open] [data-i18n="authLogin"],.auth-topbar-button [data-i18n="authLogin"]').forEach((node) => { node.textContent = loggedIn ? translate('authLogout') : translate('authLogin'); });
 }
 function setAuthMode(mode) {
@@ -919,8 +1014,9 @@ document.addEventListener('click', async (event) => {
     receiptEntries = [];
     hostedCredentials = [];
     accessKeys = [];
+    availablePools.clear();
     contributionReady = false;
-    renderAuthState(); renderContributionState(); closeAuth(); showToast(translate('authLoggedOut'));
+    renderAuthState(); renderContributionState(); renderLiveCapacity(); closeAuth(); showToast(translate('authLoggedOut'));
   }
 });
 authForm?.addEventListener('submit', async (event) => {

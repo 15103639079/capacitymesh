@@ -564,12 +564,18 @@ class CapacityMeshApp(object):
             pool = row["pool"]
             item = grouped.setdefault(pool, {
                 "id": pool, "provider": row["provider"], "model": row["model"],
-                "plan": row["plan"], "available_nodes": 0,
+                "plan": row["plan"], "available_nodes": 0, "total_nodes": 0,
+                "daily_capacity": 0, "used_tokens": 0, "available_tokens": 0,
             })
             day, minute = local_clock(row["timezone_offset"])
             used = row["used_tokens"] if row["used_date"] == day else 0
-            if schedule_allows(row["window_start"], row["window_end"], minute) and used < row["daily_cap"]:
+            remaining = max(0, row["daily_cap"] - used)
+            item["total_nodes"] += 1
+            item["daily_capacity"] += row["daily_cap"]
+            item["used_tokens"] += used
+            if schedule_allows(row["window_start"], row["window_end"], minute) and remaining > 0:
                 item["available_nodes"] += 1
+                item["available_tokens"] += remaining
         for item in grouped.values():
             item["balance"] = self.db.balance(connection, user["id"], item["id"])
         connection.close()
