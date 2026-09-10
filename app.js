@@ -52,6 +52,12 @@ const overviewAvailableLegend = document.querySelector('#overview-available-lege
 const overviewModelGrid = document.querySelector('#overview-model-grid');
 const reserveRemainingValue = document.querySelector('#reserve-remaining-value');
 const reserveMeterFill = document.querySelector('#reserve-meter-fill');
+const reserveHealthTime = document.querySelector('#reserve-health-time');
+const reserveOutstanding = document.querySelector('#reserve-outstanding');
+const reserveRedeemable = document.querySelector('#reserve-redeemable');
+const reserveVerified = document.querySelector('#reserve-verified');
+const reservePromotional = document.querySelector('#reserve-promotional');
+const reservePoolTable = document.querySelector('#reserve-pool-table');
 const timeShiftLiveList = document.querySelector('#time-shift-live-list');
 const workspaceLabel = document.querySelector('#workspace-label');
 const breadcrumbAccount = document.querySelector('#breadcrumb-account');
@@ -67,6 +73,7 @@ let currentUser = (() => {
 let hostedCredentials = [];
 let accessKeys = [];
 let availablePools = new Map();
+let reserveHealth = null;
 
 function rememberUser(user) {
   currentUser = user || null;
@@ -239,8 +246,8 @@ Object.assign(i18n.fr, {appearance:'Apparence',appearanceCopy:'Mode clair confor
 Object.assign(i18n.es, {appearance:'Apariencia',appearanceCopy:'Elige claro cómodo, oscuro o según el dispositivo',themeSystem:'Auto',themeLight:'Claro',themeDark:'Oscuro',themeChanged:'Apariencia actualizada'});
 Object.assign(i18n.pt, {appearance:'Aparência',appearanceCopy:'Escolha claro confortável, escuro ou conforme o dispositivo',themeSystem:'Automático',themeLight:'Claro',themeDark:'Escuro',themeChanged:'Aparência atualizada'});
 Object.assign(i18n.it, {appearance:'Aspetto',appearanceCopy:'Scegli chiaro riposante, scuro o segui il dispositivo',themeSystem:'Auto',themeLight:'Chiaro',themeDark:'Scuro',themeChanged:'Aspetto aggiornato'});
-Object.assign(i18n['zh-CN'], {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'登录',authRegister:'注册',authLoginTitle:'登录 CapacityMesh',authRegisterTitle:'注册 CapacityMesh',authCopy:'使用邮箱保存你的工作区、ACU 账本和节点设置。',authEmail:'邮箱',authPassword:'密码',authConfirm:'确认密码',authSessionCopy:'HTTPS 服务端会话已生效',authLogout:'退出登录',authRequired:'请输入邮箱和密码',authPasswordShort:'密码至少需要 10 位',authMismatch:'两次密码不一致',authExists:'该邮箱已注册，请直接登录',authInvalid:'邮箱或密码不正确',authRegistered:'注册成功，已赠送 70,000,000 MiMo ACU',authLoggedOut:'已退出登录',signupGiftType:'注册赠送',sessionCheckFailed:'网络暂时异常，已保留登录状态，稍后会自动重试'});
-Object.assign(i18n.en, {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'Log in',authRegister:'Sign up',authLoginTitle:'Log in to CapacityMesh',authRegisterTitle:'Create your CapacityMesh account',authCopy:'Use your email to save your workspace, ACU ledger, and node settings.',authEmail:'Email',authPassword:'Password',authConfirm:'Confirm password',authSessionCopy:'Secure server session is active',authLogout:'Log out',authRequired:'Enter your email and password',authPasswordShort:'Password must be at least 10 characters',authMismatch:'Passwords do not match',authExists:'This email is already registered. Log in instead.',authInvalid:'Email or password is incorrect',authRegistered:'Account created with 70,000,000 MiMo ACU',authLoggedOut:'Logged out',signupGiftType:'Signup gift',sessionCheckFailed:'The network is temporarily unavailable. Your signed-in state was kept and will be checked again.'});
+Object.assign(i18n['zh-CN'], {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'登录',authRegister:'注册',authLoginTitle:'登录 CapacityMesh',authRegisterTitle:'注册 CapacityMesh',authCopy:'使用邮箱保存你的工作区、ACU 账本和节点设置。',authEmail:'邮箱',authPassword:'密码',authConfirm:'确认密码',authSessionCopy:'HTTPS 服务端会话已生效',authLogout:'退出登录',authRequired:'请输入邮箱和密码',authPasswordShort:'密码至少需要 10 位',authMismatch:'两次密码不一致',authExists:'该邮箱已注册，请直接登录',authInvalid:'邮箱或密码不正确',authRegistered:'注册成功',authLoggedOut:'已退出登录',signupGiftType:'历史试用赠送',sessionCheckFailed:'网络暂时异常，已保留登录状态，稍后会自动重试'});
+Object.assign(i18n.en, {authKicker:'CAPACITYMESH ACCOUNT',authLogin:'Log in',authRegister:'Sign up',authLoginTitle:'Log in to CapacityMesh',authRegisterTitle:'Create your CapacityMesh account',authCopy:'Use your email to save your workspace, ACU ledger, and node settings.',authEmail:'Email',authPassword:'Password',authConfirm:'Confirm password',authSessionCopy:'Secure server session is active',authLogout:'Log out',authRequired:'Enter your email and password',authPasswordShort:'Password must be at least 10 characters',authMismatch:'Passwords do not match',authExists:'This email is already registered. Log in instead.',authInvalid:'Email or password is incorrect',authRegistered:'Account created',authLoggedOut:'Logged out',signupGiftType:'Historical trial grant',sessionCheckFailed:'The network is temporarily unavailable. Your signed-in state was kept and will be checked again.'});
 Object.assign(i18n['zh-CN'], {planType:'容量来源类型',planHint:'只连接已获授权调度的官方 API 账户或企业合同容量。',planPrepaid:'官方 API 预付余额',planBilling:'官方 API 后付费账户',planReserved:'企业合同 / 预留容量',planPartner:'供应商合作容量',capacityReference:'账单项目 / 合同标识',sharingScope:'调度范围',scopeWorkspace:'仅当前企业工作区',scopeContract:'跨组织（需供应商书面授权）',poolId:'独立容量池',sharedUsageLabel:'共享使用',sharedUsageTitle:'成员怎样用上这个独立容量池',goRouting:'去智能路由',sharedStepOne:'管理员授权工作区成员',sharedStepOneCopy:'成员不接触贡献者的 API Key，只获得模型和 ACU 使用权限。',sharedStepTwo:'请求匹配对应模型池',sharedStepTwoCopy:'MiMo、百炼、Claude 等池分别路由，不跨模型扣减。',sharedStepThree:'调用后写入消费账本',sharedStepThreeCopy:'服务端核验 token、项目、成员和供应商回执，再扣减对应池余额。',windowAlways:'按预算和限流实时调度',windowCustom:'自定义闲置窗口 · 本地时间',planMismatch:'请确认模型、供应商与容量来源属于同一授权主体。',crossScopeLocked:'当前容量只允许企业工作区内部调度；跨组织需供应商书面授权。',providerNoteMimo:'MiMo Token Plan 使用 tp- 专属 Key；按量 API 使用 sk- Key，两者不可混用。',providerNoteAlibaba:'阿里百炼 Token Plan 使用 sk-sp- 专属 Key；普通 API 使用 sk- / sk-ws- Key。'});
 Object.assign(i18n.en, {planType:'Capacity source',planHint:'Connect only official API accounts or enterprise capacity authorized for orchestration.',planPrepaid:'Official API prepaid balance',planBilling:'Official API postpaid account',planReserved:'Enterprise contract / reserved capacity',planPartner:'Provider partner capacity',capacityReference:'Billing project / contract reference',sharingScope:'Routing scope',scopeWorkspace:'Current organization only',scopeContract:'Cross-organization (provider approval required)',poolId:'Isolated capacity pool',sharedUsageLabel:'Shared usage',sharedUsageTitle:'How members use this isolated pool',goRouting:'Open smart routing',sharedStepOne:'Admin authorizes workspace members',sharedStepOneCopy:'Members never see the contributor API key; they receive model and ACU permissions only.',sharedStepTwo:'Requests match the right model pool',sharedStepTwoCopy:'MiMo, Alibaba, Claude and other pools route separately without cross-model debits.',sharedStepThree:'Usage is written to the ledger',sharedStepThreeCopy:'The server verifies tokens, project, member and provider receipt before debiting that pool.',windowAlways:'Realtime scheduling by budget and rate limits',windowCustom:'Custom idle window · local time',planMismatch:'Confirm that the model, provider, and capacity source belong to the same authorized entity.',crossScopeLocked:'This capacity is limited to your organization. Cross-organization routing requires provider approval.',providerNoteMimo:'MiMo Token Plan uses tp- keys; pay-as-you-go API uses sk- keys. Do not mix them.',providerNoteAlibaba:'Alibaba Model Studio Token Plan uses dedicated sk-sp- keys; standard API uses sk- / sk-ws- keys.'});
 Object.assign(i18n['zh-CN'], {preferredPool:'优先容量池',poolAuto:'自动选择最合适的池',matchedPool:'匹配容量池',poolCreditBalance:'该池可用积分',insufficientPoolCredits:'该模型容量池的 ACU 不足，请先让对应节点贡献已验证用量'});
@@ -272,14 +279,24 @@ Object.assign(i18n.fr, {providerApiKey:'Clé API fournisseur',providerApiKeyPlac
 Object.assign(i18n.es, {providerApiKey:'API Key del proveedor',providerApiKeyPlaceholder:'Se envía solo por HTTPS y no vuelve a mostrarse tras cifrarse',scheduleStart:'Inicio del uso compartido',scheduleEnd:'Fin del uso compartido',hostCredential:'Cifrar, alojar e iniciar',encryptedKeyNote:'La API Key solo se descifra al llamar al proveedor; la base guarda únicamente texto cifrado AES-GCM.',hostedScheduler:'Programador de la plataforma',vaultStatus:'Estado de la bóveda',notHosted:'Aún no hay capacidad API alojada',pauseContribution:'Pausar contribución',resumeContribution:'Reanudar contribución',nodePaused:'Contribución pausada',credentialHosted:'API Key cifrada y alojada',consumerApiLabel:'API de usuario',consumerApiTitle:'Genera tu API para usar capacidad compartida.',generateAccessKey:'Generar API Key',consumerApiCopy:'Compatible con OpenAI Chat Completions. El secreto se muestra una sola vez.',accessKeyCreated:'API Key creada. Guárdala ahora',accessKeyCopied:'API Key copiada',activeKey:'Activa',revokeAccessKey:'Revocar',revokedKey:'Revocada',hostKeyRequired:'Introduce la API Key del proveedor',scheduleSaved:'El horario y el límite diario están activos',networkEligibleCopy:'La clave cifrada solo se usa en el horario elegido; solo tokens reales se liquidan como ACU.',contributeTitle:'Aloja capacidad API inactiva y deja que la plataforma la programe.',contributeCopy:'Elige horario y límite diario, y pausa cuando quieras. Solo se liquida tras una solicitud real.',flowLocalKey:'Cifrado en la bóveda',flowLocalKeyCopy:'La API Key se envía por HTTPS y se cifra con AES-GCM.',sharedStepOne:'El contribuidor fija horario y límite',sharedStepOneCopy:'Los usuarios nunca ven la clave del proveedor y el contribuidor puede pausar.',demoSchedule:'Política horaria activa',timeShiftCopy:'Las solicitudes solo se asignan dentro del horario local y límite diario elegidos.',poolModelHint:'Usa el ID completo del pool como model.'});
 Object.assign(i18n.pt, {providerApiKey:'API Key do provedor',providerApiKeyPlaceholder:'Enviada apenas por HTTPS e nunca exibida após criptografia',scheduleStart:'Início do compartilhamento',scheduleEnd:'Fim do compartilhamento',hostCredential:'Criptografar, hospedar e iniciar',encryptedKeyNote:'A API Key só é descriptografada na chamada ao provedor; o banco guarda apenas texto AES-GCM cifrado.',hostedScheduler:'Agendador da plataforma',vaultStatus:'Estado do cofre de chaves',notHosted:'Nenhuma capacidade API hospedada',pauseContribution:'Pausar contribuição',resumeContribution:'Retomar contribuição',nodePaused:'Contribuição pausada',credentialHosted:'API Key criptografada e hospedada',consumerApiLabel:'API do usuário',consumerApiTitle:'Gere sua API para usar a capacidade compartilhada.',generateAccessKey:'Gerar API Key',consumerApiCopy:'Compatível com OpenAI Chat Completions. O segredo aparece uma única vez.',accessKeyCreated:'API Key criada. Salve agora',accessKeyCopied:'API Key copiada',activeKey:'Ativa',revokeAccessKey:'Revogar',revokedKey:'Revogada',hostKeyRequired:'Digite a API Key do provedor',scheduleSaved:'Horário e limite diário ativos',networkEligibleCopy:'A chave cifrada só é usada no horário escolhido; apenas tokens reais são liquidados em ACU.',contributeTitle:'Hospede capacidade API ociosa e deixe a plataforma agendar.',contributeCopy:'Escolha horário e limite diário e pause quando quiser. Liquidação só após solicitação real.',flowLocalKey:'Texto cifrado no cofre',flowLocalKeyCopy:'A API Key é enviada por HTTPS e criptografada com AES-GCM.',sharedStepOne:'Contribuidor define horário e limite',sharedStepOneCopy:'Usuários nunca veem a chave do provedor; o contribuidor pode pausar.',demoSchedule:'Política de horário ativa',timeShiftCopy:'Solicitações só são atribuídas no horário local e limite diário escolhidos.',poolModelHint:'Use o ID completo do pool como model.'});
 Object.assign(i18n.it, {providerApiKey:'API Key del provider',providerApiKeyPlaceholder:'Inviata solo tramite HTTPS e mai più mostrata dopo la cifratura',scheduleStart:'Inizio condivisione',scheduleEnd:'Fine condivisione',hostCredential:'Cifra, ospita e avvia',encryptedKeyNote:'La API Key viene decifrata solo durante la chiamata al provider; il database conserva solo testo AES-GCM cifrato.',hostedScheduler:'Pianificazione piattaforma',vaultStatus:'Stato cassaforte chiavi',notHosted:'Nessuna capacità API ospitata',pauseContribution:'Sospendi contributo',resumeContribution:'Riprendi contributo',nodePaused:'Contributo sospeso',credentialHosted:'API Key cifrata e ospitata',consumerApiLabel:'API utente',consumerApiTitle:'Genera la tua API per usare capacità condivisa.',generateAccessKey:'Genera API Key',consumerApiCopy:'Compatibile con OpenAI Chat Completions. Il segreto viene mostrato una sola volta.',accessKeyCreated:'API Key creata. Salvala ora',accessKeyCopied:'API Key copiata',activeKey:'Attiva',revokeAccessKey:'Revoca',revokedKey:'Revocata',hostKeyRequired:'Inserisci la API Key del provider',scheduleSaved:'Finestra e limite giornaliero attivi',networkEligibleCopy:'La chiave cifrata è usata solo nella finestra scelta; solo token reali vengono liquidati in ACU.',contributeTitle:'Ospita capacità API inutilizzata e lascia che la piattaforma la pianifichi.',contributeCopy:'Scegli finestra e limite giornaliero e sospendi quando vuoi. Liquidazione solo dopo richieste reali.',flowLocalKey:'Testo cifrato in cassaforte',flowLocalKeyCopy:'La API Key viene inviata via HTTPS e cifrata con AES-GCM.',sharedStepOne:'Il contributore imposta finestra e limite',sharedStepOneCopy:'Gli utenti non vedono mai la chiave del provider; il contributore può sospendere.',demoSchedule:'Regola oraria attiva',timeShiftCopy:'Le richieste vengono assegnate solo nella finestra locale e nel limite giornaliero scelti.',poolModelHint:'Usa l’ID completo del pool come model.'});
-Object.assign(i18n['zh-TW'], {authRegistered:'註冊成功，已贈送 70,000,000 MiMo ACU',signupGiftType:'註冊贈送'});
-Object.assign(i18n.ja, {authRegistered:'登録完了：70,000,000 MiMo ACU を付与しました',signupGiftType:'登録特典'});
-Object.assign(i18n.ko, {authRegistered:'가입 완료: MiMo ACU 70,000,000 지급',signupGiftType:'가입 선물'});
-Object.assign(i18n.de, {authRegistered:'Registriert: 70.000.000 MiMo ACU gutgeschrieben',signupGiftType:'Registrierungsguthaben'});
-Object.assign(i18n.fr, {authRegistered:'Compte créé avec 70 000 000 MiMo ACU',signupGiftType:'Crédit d’inscription'});
-Object.assign(i18n.es, {authRegistered:'Cuenta creada con 70.000.000 MiMo ACU',signupGiftType:'Regalo de registro'});
-Object.assign(i18n.pt, {authRegistered:'Conta criada com 70.000.000 MiMo ACU',signupGiftType:'Crédito de cadastro'});
-Object.assign(i18n.it, {authRegistered:'Account creato con 70.000.000 MiMo ACU',signupGiftType:'Credito di registrazione'});
+Object.assign(i18n['zh-TW'], {authRegistered:'註冊成功',signupGiftType:'歷史試用贈送'});
+Object.assign(i18n.ja, {authRegistered:'登録が完了しました',signupGiftType:'過去のトライアル付与'});
+Object.assign(i18n.ko, {authRegistered:'가입이 완료되었습니다',signupGiftType:'과거 체험 지급'});
+Object.assign(i18n.de, {authRegistered:'Konto erstellt',signupGiftType:'Historisches Testguthaben'});
+Object.assign(i18n.fr, {authRegistered:'Compte créé',signupGiftType:'Crédit d’essai historique'});
+Object.assign(i18n.es, {authRegistered:'Cuenta creada',signupGiftType:'Crédito de prueba histórico'});
+Object.assign(i18n.pt, {authRegistered:'Conta criada',signupGiftType:'Crédito de teste histórico'});
+Object.assign(i18n.it, {authRegistered:'Account creato',signupGiftType:'Credito di prova storico'});
+Object.assign(i18n['zh-CN'], {reserveAuditLabel:'实时储备审计',reserveHealthTitle:'ACU 偿付健康',reserveHealthCopy:'按供应商 / 模型 / 套餐独立计算，只用当前活跃节点的真实剩余容量作为可兑付储备。',outstandingAcu:'未兑付 ACU',redeemableAcu:'当前可兑付 ACU',verifiedEarnedAcu:'已验证贡献入账',promotionalIssuedAcu:'累计试用赠送',coverageRatio:'逐池覆盖率',activeReserve:'活跃储备',acuLiability:'ACU 负债',acuClosedLoop:'⚠ ACU 是严格分池、不可转账、不可提现的模型调用权，不是虚拟货币。',noReserveData:'暂无容量或 ACU 账本数据'});
+Object.assign(i18n['zh-TW'], {reserveAuditLabel:'即時儲備審計',reserveHealthTitle:'ACU 償付狀態',reserveHealthCopy:'依供應商 / 模型 / 套餐獨立計算，僅以當前活躍節點的真實餘額為儲備。',outstandingAcu:'未償付 ACU',redeemableAcu:'當前可償付 ACU',verifiedEarnedAcu:'已驗證貢獻入帳',promotionalIssuedAcu:'累計試用贈送',coverageRatio:'逐池覆蓋率',activeReserve:'活躍儲備',acuLiability:'ACU 負債',acuClosedLoop:'⚠ ACU 是嚴格分池、不可轉讓、不可提現的模型呼叫權，不是虛擬貨幣。',noReserveData:'暫無容量或 ACU 帳本資料'});
+Object.assign(i18n.en, {reserveAuditLabel:'LIVE RESERVE AUDIT',reserveHealthTitle:'ACU fulfillment health',reserveHealthCopy:'Calculated separately by provider, model, and plan. Only real remaining capacity on currently active nodes counts as redeemable reserve.',outstandingAcu:'Outstanding ACU',redeemableAcu:'Redeemable ACU now',verifiedEarnedAcu:'Verified contribution issued',promotionalIssuedAcu:'Cumulative trial grants',coverageRatio:'Pool coverage',activeReserve:'Active reserve',acuLiability:'ACU liability',acuClosedLoop:'⚠ ACU is a pool-specific, non-transferable, non-cash model service right—not virtual currency.',noReserveData:'No capacity or ACU ledger data yet'});
+Object.assign(i18n.ja, {reserveAuditLabel:'リアルタイム備蓄監査',reserveHealthTitle:'ACU 履行状態',reserveHealthCopy:'プロバイダー / モデル / プランごとに独立計算し、稼働中ノードの実残容量のみを備蓄とします。',outstandingAcu:'未履行 ACU',redeemableAcu:'現在履行可能な ACU',verifiedEarnedAcu:'検証済み提供',promotionalIssuedAcu:'累計トライアル付与',coverageRatio:'プールカバー率',activeReserve:'稼働備蓄',acuLiability:'ACU 負債',acuClosedLoop:'⚠ ACU はプール別の譲渡・現金化不可モデル利用権で、暗号資産ではありません。',noReserveData:'容量または ACU 台帳データはまだありません'});
+Object.assign(i18n.ko, {reserveAuditLabel:'실시간 준비금 감사',reserveHealthTitle:'ACU 이행 상태',reserveHealthCopy:'공급자 / 모델 / 플랜별로 계산하며 활성 노드의 실제 잔여 용량만 준비금으로 계산합니다.',outstandingAcu:'미이행 ACU',redeemableAcu:'현재 이행 가능 ACU',verifiedEarnedAcu:'검증 기여 발행',promotionalIssuedAcu:'누적 체험 지급',coverageRatio:'풀 커버리지',activeReserve:'활성 준비금',acuLiability:'ACU 부채',acuClosedLoop:'⚠ ACU는 풀별 양도·현금화 불가 모델 이용권이며 가상화폐가 아닙니다.',noReserveData:'용량 또는 ACU 원장 데이터가 없습니다'});
+Object.assign(i18n.de, {reserveAuditLabel:'LIVE-RESERVEPRÜFUNG',reserveHealthTitle:'ACU-Erfüllungsstatus',reserveHealthCopy:'Getrennt nach Anbieter, Modell und Tarif. Nur reale Restkapazität aktiver Knoten gilt als einlösbare Reserve.',outstandingAcu:'Offene ACU',redeemableAcu:'Jetzt einlösbare ACU',verifiedEarnedAcu:'Verifiziert ausgegeben',promotionalIssuedAcu:'Testguthaben gesamt',coverageRatio:'Pool-Deckung',activeReserve:'Aktive Reserve',acuLiability:'ACU-Verpflichtung',acuClosedLoop:'⚠ ACU ist ein poolspezifisches, nicht übertragbares und nicht auszahlbares Modellnutzungsrecht, keine virtuelle Währung.',noReserveData:'Noch keine Kapazitäts- oder ACU-Daten'});
+Object.assign(i18n.fr, {reserveAuditLabel:'AUDIT DE RÉSERVE EN DIRECT',reserveHealthTitle:'Couverture ACU',reserveHealthCopy:'Calcul séparé par fournisseur, modèle et forfait. Seule la capacité réelle restante des nœuds actifs constitue la réserve.',outstandingAcu:'ACU à honorer',redeemableAcu:'ACU honorables maintenant',verifiedEarnedAcu:'Contributions vérifiées',promotionalIssuedAcu:'Essais accordés cumulés',coverageRatio:'Couverture du pool',activeReserve:'Réserve active',acuLiability:'Engagement ACU',acuClosedLoop:'⚠ ACU est un droit de service par pool, non transférable et non encaissable, pas une monnaie virtuelle.',noReserveData:'Aucune donnée de capacité ou de registre ACU'});
+Object.assign(i18n.es, {reserveAuditLabel:'AUDITORÍA DE RESERVA EN VIVO',reserveHealthTitle:'Cobertura ACU',reserveHealthCopy:'Cálculo separado por proveedor, modelo y plan. Solo la capacidad real restante de nodos activos cuenta como reserva.',outstandingAcu:'ACU pendientes',redeemableAcu:'ACU canjeables ahora',verifiedEarnedAcu:'Contribución verificada emitida',promotionalIssuedAcu:'Pruebas concedidas acumuladas',coverageRatio:'Cobertura del fondo',activeReserve:'Reserva activa',acuLiability:'Pasivo ACU',acuClosedLoop:'⚠ ACU es un derecho de servicio por fondo, no transferible ni canjeable por dinero; no es moneda virtual.',noReserveData:'Aún no hay datos de capacidad o registro ACU'});
+Object.assign(i18n.pt, {reserveAuditLabel:'AUDITORIA DE RESERVA AO VIVO',reserveHealthTitle:'Cobertura ACU',reserveHealthCopy:'Cálculo separado por provedor, modelo e plano. Só a capacidade real restante de nós ativos conta como reserva.',outstandingAcu:'ACU pendente',redeemableAcu:'ACU resgatável agora',verifiedEarnedAcu:'Contribuição verificada emitida',promotionalIssuedAcu:'Testes concedidos acumulados',coverageRatio:'Cobertura do pool',activeReserve:'Reserva ativa',acuLiability:'Passivo ACU',acuClosedLoop:'⚠ ACU é um direito de serviço por pool, intransferível e não sacável; não é moeda virtual.',noReserveData:'Ainda não há dados de capacidade ou registro ACU'});
+Object.assign(i18n.it, {reserveAuditLabel:'REVISIONE RISERVA LIVE',reserveHealthTitle:'Copertura ACU',reserveHealthCopy:'Calcolo separato per provider, modello e piano. Solo la capacità reale residua dei nodi attivi vale come riserva.',outstandingAcu:'ACU da onorare',redeemableAcu:'ACU riscattabili ora',verifiedEarnedAcu:'Contributi verificati emessi',promotionalIssuedAcu:'Prove concesse cumulative',coverageRatio:'Copertura pool',activeReserve:'Riserva attiva',acuLiability:'Passività ACU',acuClosedLoop:'⚠ ACU è un diritto di servizio per pool, non trasferibile né monetizzabile; non è valuta virtuale.',noReserveData:'Nessun dato di capacità o registro ACU'});
 Object.assign(i18n['zh-CN'], {livePools:'真实容量池',liveNodes:'当前可用节点',syncedNow:'刚刚同步',noLivePools:'当前没有可调度的真实容量池',dailyCapacity:'今日配置上限',scheduleAllDay:'全天可调度',scheduleWindow:'共享窗口',availableNow:'当前可用',notAvailableNow:'当前不可用',realQuoteBasis:'报价只依据实时节点、容量和账户 ACU',noRouteAvailable:'没有符合条件的实时容量池'});
 Object.assign(i18n.en, {livePools:'live capacity pools',liveNodes:'available nodes now',syncedNow:'synced just now',noLivePools:'No live capacity pool is currently schedulable',dailyCapacity:'configured daily limit',scheduleAllDay:'Available all day',scheduleWindow:'Sharing window',availableNow:'Available now',notAvailableNow:'Unavailable now',realQuoteBasis:'Quote uses only live nodes, capacity, and account ACU',noRouteAvailable:'No eligible live capacity pool'});
 Object.assign(i18n['zh-TW'], {livePools:'真實容量池',liveNodes:'目前可用節點',syncedNow:'剛剛同步',noLivePools:'目前沒有可調度的真實容量池',dailyCapacity:'今日設定上限',scheduleAllDay:'全天可調度',scheduleWindow:'共享時段',availableNow:'目前可用',notAvailableNow:'目前不可用',realQuoteBasis:'報價只依據即時節點、容量和帳戶 ACU',noRouteAvailable:'沒有符合條件的即時容量池'});
@@ -334,6 +351,7 @@ function applyLanguage(locale) {
   if (typeof renderAuthState === 'function') renderAuthState();
   if (typeof renderAccessKeys === 'function') renderAccessKeys();
   if (typeof renderLiveCapacity === 'function') renderLiveCapacity();
+  if (typeof renderReserveHealth === 'function') renderReserveHealth();
   syncThemeControls();
 }
 
@@ -614,6 +632,53 @@ function formatTokens(value) {
   return new Intl.NumberFormat(currentLocale, { notation: 'compact', maximumFractionDigits: 1 }).format(Math.max(0, Number(value) || 0));
 }
 
+function renderReserveHealth() {
+  const pools = reserveHealth?.pools || [];
+  const total = (field) => pools.reduce((sum, pool) => sum + Number(pool[field] || 0), 0);
+  if (reserveHealthTime) reserveHealthTime.textContent = reserveHealth?.as_of
+    ? new Intl.DateTimeFormat(currentLocale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(reserveHealth.as_of * 1000))
+    : '—';
+  if (reserveOutstanding) reserveOutstanding.textContent = pools.length ? `${formatTokens(total('outstanding_acu'))} ACU` : '—';
+  if (reserveRedeemable) reserveRedeemable.textContent = pools.length ? `${formatTokens(total('redeemable_acu'))} ACU` : '—';
+  if (reserveVerified) reserveVerified.textContent = pools.length ? `${formatTokens(total('verified_earned_acu'))} ACU` : '—';
+  if (reservePromotional) reservePromotional.textContent = pools.length ? `${formatTokens(total('promotional_issued_acu'))} ACU` : '—';
+  if (!reservePoolTable) return;
+  reservePoolTable.replaceChildren();
+  if (!pools.length) {
+    const empty = document.createElement('div');
+    empty.className = 'reserve-health-empty';
+    empty.textContent = translate('noReserveData');
+    reservePoolTable.append(empty);
+    return;
+  }
+  pools.forEach((pool) => {
+    const row = document.createElement('div');
+    row.className = 'reserve-pool-row';
+    const identity = document.createElement('div');
+    const name = document.createElement('strong');
+    const id = document.createElement('small');
+    name.textContent = `${pool.model || pool.id} · ${pool.provider || '—'}`;
+    id.textContent = pool.id;
+    identity.append(name, id);
+    const stat = (label, value) => {
+      const cell = document.createElement('div'); cell.className = 'reserve-pool-stat';
+      const key = document.createElement('span'); key.textContent = label;
+      const amount = document.createElement('b'); amount.textContent = value;
+      cell.append(key, amount); return cell;
+    };
+    const coverage = pool.coverage_bps === null
+      ? '—'
+      : `${(Number(pool.coverage_bps) / 100).toLocaleString(currentLocale, { maximumFractionDigits: 2 })}%`;
+    row.append(
+      identity,
+      stat(translate('activeReserve'), `${formatTokens(pool.redeemable_acu)} ACU`),
+      stat(translate('acuLiability'), `${formatTokens(pool.outstanding_acu)} ACU`),
+      stat(translate('coverageRatio'), coverage)
+    );
+    reservePoolTable.append(row);
+  });
+}
+
 function renderLiveCapacity() {
   const pools = Array.from(availablePools.values());
   const available = pools.reduce((sum, pool) => sum + Number(pool.available_tokens || 0), 0);
@@ -670,7 +735,7 @@ function renderLiveCapacity() {
 
 async function syncServerState() {
   if (!productionMode || !currentUser) return;
-  const [ledger, credentials, keys, pools] = await Promise.all([apiRequest('/api/ledger'), apiRequest('/api/credentials'), apiRequest('/api/access-keys'), apiRequest('/api/pools')]);
+  const [ledger, credentials, keys, pools, health] = await Promise.all([apiRequest('/api/ledger'), apiRequest('/api/credentials'), apiRequest('/api/access-keys'), apiRequest('/api/pools'), apiRequest('/api/reserve-health')]);
   ledgerEntries.splice(0, ledgerEntries.length, ...ledger.entries
     .filter((entry) => ['credit', 'pilot_credit', 'signup_grant', 'debit'].includes(entry.kind))
     .map((entry) => ({
@@ -688,6 +753,7 @@ async function syncServerState() {
   hostedCredentials = credentials.credentials || [];
   accessKeys = keys.keys || [];
   availablePools = new Map((pools.pools || []).map((pool) => [pool.id, pool]));
+  reserveHealth = health;
   const latestNode = hostedCredentials[0];
   if (latestNode) {
     contributionReady = true;
@@ -697,6 +763,7 @@ async function syncServerState() {
   }
   renderContributionState();
   renderLiveCapacity();
+  renderReserveHealth();
   renderAccessKeys();
   if (routeWasCalculated) renderRouteResult(false);
 }
@@ -1015,8 +1082,9 @@ document.addEventListener('click', async (event) => {
     hostedCredentials = [];
     accessKeys = [];
     availablePools.clear();
+    reserveHealth = null;
     contributionReady = false;
-    renderAuthState(); renderContributionState(); renderLiveCapacity(); closeAuth(); showToast(translate('authLoggedOut'));
+    renderAuthState(); renderContributionState(); renderLiveCapacity(); renderReserveHealth(); closeAuth(); showToast(translate('authLoggedOut'));
   }
 });
 authForm?.addEventListener('submit', async (event) => {

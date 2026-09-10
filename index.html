@@ -129,6 +129,13 @@
         <div class="reserve-view" id="view-pools" hidden>
           <section class="reserve-intro"><div><p class="section-kicker" data-i18n="sharedPoolsLabel">容量储备</p><h2 data-i18n="capacityBacked">容量支持兑付</h2><p data-i18n="capacityBackedCopy">仅显示当前活跃节点真实上限与已用量。</p></div><span class="pill pill-lime"><span class="pill-dot"></span><span data-i18n="realService">真实清算服务</span></span></section>
           <section class="reserve-meter"><div class="reserve-meter-head"><span data-i18n="unallocated">今日剩余可调度容量</span><strong id="reserve-remaining-value">—</strong></div><div class="reserve-track"><span id="reserve-meter-fill" style="width:0"></span></div><div class="reserve-scale"><span>0%</span><span>25%</span><span>50%</span><span>100%</span></div></section>
+          <section class="reserve-health-card">
+            <div class="reserve-health-head"><div><p class="section-kicker" data-i18n="reserveAuditLabel">实时储备审计</p><h3 data-i18n="reserveHealthTitle">ACU 偿付健康</h3></div><span id="reserve-health-time">—</span></div>
+            <p class="reserve-health-copy" data-i18n="reserveHealthCopy">按供应商 / 模型 / 套餐独立计算，只用当前活跃节点的真实剩余容量作为可兑付储备。</p>
+            <div class="reserve-health-summary"><article><span data-i18n="outstandingAcu">未兑付 ACU</span><strong id="reserve-outstanding">—</strong></article><article><span data-i18n="redeemableAcu">当前可兑付 ACU</span><strong id="reserve-redeemable">—</strong></article><article><span data-i18n="verifiedEarnedAcu">已验证贡献入账</span><strong id="reserve-verified">—</strong></article><article><span data-i18n="promotionalIssuedAcu">累计试用赠送</span><strong id="reserve-promotional">—</strong></article></div>
+            <div class="reserve-pool-table" id="reserve-pool-table"></div>
+            <p class="reserve-boundary" data-i18n="acuClosedLoop">⚠ ACU 是严格分池、不可转账、不可提现的模型调用权，不是虚拟货币。</p>
+          </section>
           <div class="reserve-rule-grid"><article><i data-lucide="badge-check"></i><strong data-i18n="verifiedCapacity">已验证容量</strong><p data-i18n="verifiedCapacityCopy">只对已完成的真实 API 用量入账。</p></article><article><i data-lucide="landmark"></i><strong data-i18n="durableRight">持久调用权</strong><p data-i18n="durableRightCopy">ACU 不随原额度周期过期，不可提现或转售。</p></article><article><i data-lucide="shield-alert"></i><strong data-i18n="importantBoundary">重要边界</strong><p data-i18n="boundaryCopy">个人网页订阅的 5 小时 / 7 天 / 月度窗口不能直接接入。只能连接你有权使用且允许此用途的官方 API。ACU 是站内记账单位，不是供应商额度、现金或可转售资产。</p></article></div>
           <button class="button button-accent reserve-cta" data-view-target="providers"><i data-lucide="plug-zap"></i><span data-i18n="contributeIdle">贡献闲置额度</span></button>
         </div>

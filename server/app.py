@@ -27,7 +27,7 @@ SESSION_TTL = 30 * 24 * 60 * 60
 PBKDF2_ROUNDS = 120000
 MASTER_KEY_FILE = os.environ.get("CAPACITYMESH_MASTER_KEY_FILE", "")
 SIGNUP_GRANT_POOL = os.environ.get("CAPACITYMESH_SIGNUP_GRANT_POOL", "xiaomi-mimo/mimo-v2.5-pro/prepaid")
-SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "70000000"))
+SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "0"))
 MAX_COMPLETION_TOKENS = 8192
 MODEL_WEIGHT_PER_MILLE = {
     "Qwen3-Flash": 350,
@@ -549,8 +549,7 @@ class CapacityMeshApp(object):
         connection.close()
         return {"keys": [dict(row) for row in rows]}
 
-    def available_pools(self, user):
-        connection = self.db.connect()
+    def capacity_pools(self, connection):
         rows = connection.execute(
             """SELECT nodes.pool, nodes.provider, nodes.model, nodes.plan,
                       hosted_credentials.window_start, hosted_credentials.window_end,
@@ -576,10 +575,87 @@ class CapacityMeshApp(object):
             if schedule_allows(row["window_start"], row["window_end"], minute) and remaining > 0:
                 item["available_nodes"] += 1
                 item["available_tokens"] += remaining
+        return grouped
+
+    def available_pools(self, user):
+        connection = self.db.connect()
+        grouped = self.capacity_pools(connection)
         for item in grouped.values():
             item["balance"] = self.db.balance(connection, user["id"], item["id"])
         connection.close()
         return {"pools": list(grouped.values())}
+
+    def reserve_health(self, user):
+        connection = self.db.connect()
+        capacity = self.capacity_pools(connection)
+        liabilities = {
+            row["pool"]: int(row["outstanding_acu"])
+            for row in connection.execute(
+                """SELECT pool, COALESCE(SUM(CASE WHEN balance > 0 THEN balance ELSE 0 END), 0) AS outstanding_acu
+                   FROM (
+                       SELECT user_id, pool, SUM(credits) AS balance
+                       FROM ledger_entries GROUP BY user_id, pool
+                   ) GROUP BY pool"""
+            ).fetchall()
+        }
+        pending = {
+            row["pool"]: int(row["pending_acu"])
+            for row in connection.execute(
+                """SELECT pool, COALESCE(SUM(reserved_credits), 0) AS pending_acu
+                   FROM inference_requests WHERE status IN ('queued', 'running') GROUP BY pool"""
+            ).fetchall()
+        }
+        issuance = {
+            row["pool"]: dict(row)
+            for row in connection.execute(
+                """SELECT pool,
+                          COALESCE(SUM(CASE WHEN kind = 'credit' AND credits > 0 THEN credits ELSE 0 END), 0) AS verified_earned_acu,
+                          COALESCE(SUM(CASE WHEN kind = 'signup_grant' AND credits > 0 THEN credits ELSE 0 END), 0) AS promotional_issued_acu,
+                          COALESCE(SUM(CASE WHEN kind = 'pilot_credit' AND credits > 0 THEN credits ELSE 0 END), 0) AS pilot_issued_acu
+                   FROM ledger_entries GROUP BY pool"""
+            ).fetchall()
+        }
+        metadata = {
+            row["pool"]: dict(row)
+            for row in connection.execute(
+                """SELECT pool, MIN(provider) AS provider, MIN(model) AS model, MIN(plan) AS plan
+                   FROM nodes GROUP BY pool"""
+            ).fetchall()
+        }
+        pool_ids = sorted(set(capacity) | set(liabilities) | set(pending) | set(issuance))
+        pools = []
+        for pool_id in pool_ids:
+            available = capacity.get(pool_id, {})
+            meta = metadata.get(pool_id, {})
+            outstanding = liabilities.get(pool_id, 0) + pending.get(pool_id, 0)
+            model = available.get("model") or meta.get("model") or ""
+            weight = MODEL_WEIGHT_PER_MILLE.get(model, 1000)
+            redeemable = int(available.get("available_tokens", 0)) * weight // 1000
+            coverage_bps = redeemable * 10000 // outstanding if outstanding > 0 else None
+            issued = issuance.get(pool_id, {})
+            pools.append({
+                "id": pool_id,
+                "provider": available.get("provider") or meta.get("provider") or "",
+                "model": model,
+                "plan": available.get("plan") or meta.get("plan") or "",
+                "available_nodes": int(available.get("available_nodes", 0)),
+                "available_tokens": int(available.get("available_tokens", 0)),
+                "redeemable_acu": redeemable,
+                "outstanding_acu": outstanding,
+                "pending_acu": pending.get(pool_id, 0),
+                "coverage_bps": coverage_bps,
+                "verified_earned_acu": int(issued.get("verified_earned_acu", 0)),
+                "promotional_issued_acu": int(issued.get("promotional_issued_acu", 0)),
+                "pilot_issued_acu": int(issued.get("pilot_issued_acu", 0)),
+            })
+        connection.close()
+        return {
+            "as_of": now(),
+            "unit": "ACU",
+            "transferable": False,
+            "cash_redeemable": False,
+            "pools": pools,
+        }
 
     def revoke_access_key(self, user, key_id):
         connection = self.db.connect()
@@ -1132,6 +1208,8 @@ class Handler(BaseHTTPRequestHandler):
             return 200, app.list_access_keys(app.session_user(self.headers)), {}
         if self.command == "GET" and path == "/api/pools":
             return 200, app.available_pools(app.session_user(self.headers)), {}
+        if self.command == "GET" and path == "/api/reserve-health":
+            return 200, app.reserve_health(app.session_user(self.headers)), {}
         access_match = re.match(r"^/api/access-keys/(key_[a-f0-9]+)/revoke$", path)
         if self.command == "POST" and access_match:
             return 200, app.revoke_access_key(app.session_user(self.headers), access_match.group(1)), {}

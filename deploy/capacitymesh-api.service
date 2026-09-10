@@ -10,7 +10,7 @@ WorkingDirectory=/opt/capacitymesh/server
 Environment=CAPACITYMESH_DB=/var/lib/capacitymesh/capacitymesh.db
 Environment=CAPACITYMESH_MASTER_KEY_FILE=/etc/capacitymesh/master.key
 Environment=CAPACITYMESH_SIGNUP_GRANT_POOL=xiaomi-mimo/mimo-v2.5-pro/prepaid
-Environment=CAPACITYMESH_SIGNUP_GRANT_CREDITS=70000000
+Environment=CAPACITYMESH_SIGNUP_GRANT_CREDITS=0
 Environment=CAPACITYMESH_HOST=127.0.0.1
 Environment=CAPACITYMESH_PORT=8787
 ExecStart=/usr/bin/python3 /opt/capacitymesh/server/app.py
