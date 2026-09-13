@@ -652,6 +652,8 @@ class CapacityMeshApp(object):
         return {
             "as_of": now(),
             "unit": "ACU",
+            "reserve_basis": "configured_active_capacity",
+            "provider_reconciled": False,
             "transferable": False,
             "cash_redeemable": False,
             "pools": pools,

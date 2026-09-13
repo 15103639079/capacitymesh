@@ -203,6 +203,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         reserve_status, reserve = consumer.call("GET", "/api/reserve-health")
         reserve_pool = next(item for item in reserve["pools"] if item["id"] == credential["pool"])
         self.assertEqual(reserve_status, 200)
+        self.assertEqual((reserve["reserve_basis"], reserve["provider_reconciled"]), ("configured_active_capacity", False))
         self.assertEqual((reserve["transferable"], reserve["cash_redeemable"]), (False, False))
         self.assertEqual(
             (reserve_pool["redeemable_acu"], reserve_pool["outstanding_acu"], reserve_pool["coverage_bps"]),
