@@ -758,8 +758,9 @@ function renderRateBoard() {
     if (!modelRates.length) {
       const empty = document.createElement('div'); empty.className = 'reserve-health-empty'; empty.textContent = translate('rateUnavailable'); rateTable.append(empty);
     } else {
+      const metricLabels = [translate('perThousandToken'), translate('tokensPerAcu'), translate('perMillionToken')];
       const header = document.createElement('div'); header.className = 'rate-row is-head';
-      [translate('rateModel'), translate('perThousandToken'), translate('tokensPerAcu'), translate('perMillionToken')].forEach((label) => {
+      [translate('rateModel'), ...metricLabels].forEach((label) => {
         const cell = document.createElement('span'); cell.textContent = label; header.append(cell);
       });
       rateTable.append(header);
@@ -775,7 +776,7 @@ function renderRateBoard() {
           `${Number(rate.million_tokens_acu).toLocaleString(currentLocale)} ACU`
         ];
         row.append(identity);
-        values.forEach((value) => { const cell = document.createElement('b'); cell.textContent = value; row.append(cell); });
+        values.forEach((value, index) => { const cell = document.createElement('b'); cell.dataset.label = metricLabels[index]; cell.textContent = value; row.append(cell); });
         rateTable.append(row);
       });
     }
