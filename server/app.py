@@ -26,6 +26,7 @@ PORT = int(os.environ.get("CAPACITYMESH_PORT", "8787"))
 SESSION_TTL = 30 * 24 * 60 * 60
 PBKDF2_ROUNDS = 120000
 MASTER_KEY_FILE = os.environ.get("CAPACITYMESH_MASTER_KEY_FILE", "")
+PLATFORM_OWNER_EMAIL = os.environ.get("CAPACITYMESH_OWNER_EMAIL", "").strip().lower()
 SIGNUP_GRANT_POOL = os.environ.get("CAPACITYMESH_SIGNUP_GRANT_POOL", "xiaomi-mimo/mimo-v2.5-pro/prepaid")
 SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "0"))
 MAX_COMPLETION_TOKENS = 8192
@@ -249,6 +250,9 @@ class Database(object):
             connection.execute("ALTER TABLE inference_requests ADD COLUMN capacity_reserved_tokens INTEGER NOT NULL DEFAULT 0")
         if "request_json" not in columns:
             connection.execute("ALTER TABLE inference_requests ADD COLUMN request_json TEXT")
+        user_columns = {row["name"] for row in connection.execute("PRAGMA table_info(users)").fetchall()}
+        if "role" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'member'")
         connection.commit()
         connection.close()
 
@@ -270,12 +274,14 @@ class ApiError(Exception):
 
 
 class CapacityMeshApp(object):
-    def __init__(self, db_path=DB_PATH, master_key=None, provider_configs=None, signup_grant_pool=SIGNUP_GRANT_POOL, signup_grant_credits=SIGNUP_GRANT_CREDITS):
+    def __init__(self, db_path=DB_PATH, master_key=None, provider_configs=None, signup_grant_pool=SIGNUP_GRANT_POOL, signup_grant_credits=SIGNUP_GRANT_CREDITS, owner_email=PLATFORM_OWNER_EMAIL):
         self.db = Database(db_path)
         self.cipher = SecretCipher(master_key)
         self.provider_configs = provider_configs or PROVIDER_CONFIGS
+        self.owner_email = str(owner_email or "").strip().lower()
         self.signup_grant_pool = signup_grant_pool
         self.signup_grant_credits = max(0, int(signup_grant_credits))
+        self.promote_platform_owner()
         self.backfill_signup_grants()
         self.normalize_hosted_credentials()
 
@@ -321,6 +327,15 @@ class CapacityMeshApp(object):
             "INSERT OR IGNORE INTO ledger_entries VALUES (?, ?, ?, 'signup_grant', ?, NULL, NULL, ?)",
             ("led_" + uuid.uuid4().hex, user_id, self.signup_grant_pool, self.signup_grant_credits, now()),
         )
+
+    def promote_platform_owner(self):
+        if not self.owner_email:
+            return
+        connection = self.db.connect()
+        connection.execute("UPDATE users SET role = 'member' WHERE role = 'platform_owner' AND lower(email) <> ?", (self.owner_email,))
+        connection.execute("UPDATE users SET role = 'platform_owner' WHERE lower(email) = ?", (self.owner_email,))
+        connection.commit()
+        connection.close()
 
     def backfill_signup_grants(self):
         if not self.signup_grant_pool or not self.signup_grant_credits:
@@ -392,7 +407,11 @@ class CapacityMeshApp(object):
         user_id = "usr_" + uuid.uuid4().hex
         connection = self.db.connect()
         try:
-            connection.execute("INSERT INTO users VALUES (?, ?, ?, ?)", (user_id, email, password_encode(password), now()))
+            role = "platform_owner" if self.owner_email and email == self.owner_email else "member"
+            connection.execute(
+                "INSERT INTO users (id, email, password_hash, created_at, role) VALUES (?, ?, ?, ?, ?)",
+                (user_id, email, password_encode(password), now(), role),
+            )
             self.grant_signup_credit(connection, user_id)
             connection.commit()
         except sqlite3.IntegrityError:
@@ -412,7 +431,7 @@ class CapacityMeshApp(object):
         connection.execute("INSERT INTO sessions VALUES (?, ?, ?)", (token_hash(raw_token), row["id"], now() + SESSION_TTL))
         connection.commit()
         connection.close()
-        return {"user": {"id": row["id"], "email": row["email"]}, "session_token": raw_token}
+        return {"user": {"id": row["id"], "email": row["email"], "role": row["role"]}, "session_token": raw_token}
 
     def delete_session(self, headers):
         jar = cookies.SimpleCookie()
@@ -549,15 +568,18 @@ class CapacityMeshApp(object):
         connection.close()
         return {"keys": [dict(row) for row in rows]}
 
-    def capacity_pools(self, connection):
-        rows = connection.execute(
-            """SELECT nodes.pool, nodes.provider, nodes.model, nodes.plan,
+    def capacity_pools(self, connection, owner_user_id=None):
+        query = """SELECT nodes.pool, nodes.provider, nodes.model, nodes.plan,
                       hosted_credentials.window_start, hosted_credentials.window_end,
                       hosted_credentials.timezone_offset, hosted_credentials.daily_cap,
                       hosted_credentials.used_date, hosted_credentials.used_tokens
                FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id
-               WHERE hosted_credentials.status = 'active' ORDER BY nodes.pool"""
-        ).fetchall()
+               WHERE hosted_credentials.status = 'active'"""
+        params = ()
+        if owner_user_id:
+            query += " AND hosted_credentials.user_id = ?"
+            params = (owner_user_id,)
+        rows = connection.execute(query + " ORDER BY nodes.pool", params).fetchall()
         grouped = {}
         for row in rows:
             pool = row["pool"]
@@ -658,6 +680,81 @@ class CapacityMeshApp(object):
             "cash_redeemable": False,
             "pools": pools,
         }
+
+    def company_overview(self, user):
+        if user.get("role") != "platform_owner":
+            raise ApiError(403, "PLATFORM_OWNER_REQUIRED", "仅平台最高管理员可以访问公司控制台")
+        connection = self.db.connect()
+        try:
+            owner = connection.execute("SELECT id, email FROM users WHERE role = 'platform_owner' LIMIT 1").fetchone()
+            owner_id = owner["id"] if owner else user["id"]
+            company_capacity = self.capacity_pools(connection, owner_id)
+            promo_rows = connection.execute(
+                """WITH promo AS (
+                       SELECT user_id, pool, SUM(credits) AS issued
+                       FROM ledger_entries
+                       WHERE kind = 'signup_grant' AND credits > 0 AND user_id <> ?
+                       GROUP BY user_id, pool
+                   ), spent AS (
+                       SELECT user_id, pool, -SUM(credits) AS spent
+                       FROM ledger_entries
+                       WHERE kind = 'debit' AND credits < 0
+                       GROUP BY user_id, pool
+                   )
+                   SELECT promo.pool, SUM(promo.issued) AS issued,
+                          SUM(CASE WHEN promo.issued > COALESCE(spent.spent, 0)
+                              THEN promo.issued - COALESCE(spent.spent, 0) ELSE 0 END) AS outstanding
+                   FROM promo LEFT JOIN spent ON spent.user_id = promo.user_id AND spent.pool = promo.pool
+                   GROUP BY promo.pool""",
+                (owner_id,),
+            ).fetchall()
+            promotions = {row["pool"]: dict(row) for row in promo_rows}
+            treasury = {
+                row["pool"]: int(row["balance"])
+                for row in connection.execute(
+                    "SELECT pool, COALESCE(SUM(credits), 0) AS balance FROM ledger_entries WHERE user_id = ? GROUP BY pool",
+                    (owner_id,),
+                ).fetchall()
+            }
+            pool_ids = sorted(set(company_capacity) | set(promotions) | set(treasury))
+            pools = []
+            for pool_id in pool_ids:
+                capacity = company_capacity.get(pool_id, {})
+                promo = promotions.get(pool_id, {})
+                model = capacity.get("model") or ""
+                weight = MODEL_WEIGHT_PER_MILLE.get(model, 1000)
+                company_redeemable = int(capacity.get("available_tokens", 0)) * weight // 1000
+                outstanding = int(promo.get("outstanding", 0) or 0)
+                pools.append({
+                    "id": pool_id,
+                    "provider": capacity.get("provider", ""),
+                    "model": model,
+                    "available_nodes": int(capacity.get("available_nodes", 0)),
+                    "company_redeemable_acu": company_redeemable,
+                    "promotional_issued_acu": int(promo.get("issued", 0) or 0),
+                    "promotional_outstanding_acu": outstanding,
+                    "treasury_acu": treasury.get(pool_id, 0),
+                    "coverage_bps": company_redeemable * 10000 // outstanding if outstanding > 0 else None,
+                })
+            counts = connection.execute(
+                """SELECT
+                       (SELECT COUNT(*) FROM users) AS users,
+                       (SELECT COUNT(*) FROM nodes WHERE status = 'active') AS active_nodes,
+                       (SELECT COUNT(*) FROM hosted_credentials WHERE status = 'active') AS active_credentials,
+                       (SELECT COUNT(*) FROM access_keys WHERE status = 'active') AS active_access_keys,
+                       (SELECT COUNT(*) FROM inference_requests) AS requests"""
+            ).fetchone()
+            return {
+                "as_of": now(),
+                "owner_email": owner["email"] if owner else user["email"],
+                "role": "platform_owner",
+                "reserve_basis": "owner_configured_active_capacity",
+                "provider_reconciled": False,
+                "counts": dict(counts),
+                "pools": pools,
+            }
+        finally:
+            connection.close()
 
     def revoke_access_key(self, user, key_id):
         connection = self.db.connect()
@@ -1192,7 +1289,7 @@ class Handler(BaseHTTPRequestHandler):
             return 200, app.delete_session(self.headers), {"Set-Cookie": "cm_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"}
         if self.command == "GET" and path == "/api/auth/me":
             user = app.session_user(self.headers)
-            return 200, {"user": {"id": user["id"], "email": user["email"]}}, {}
+            return 200, {"user": {"id": user["id"], "email": user["email"], "role": user["role"]}}, {}
         if self.command == "POST" and path == "/api/nodes/enroll":
             return 201, app.enroll_node(app.session_user(self.headers), body), {}
         if self.command == "GET" and path == "/api/nodes":
@@ -1212,6 +1309,8 @@ class Handler(BaseHTTPRequestHandler):
             return 200, app.available_pools(app.session_user(self.headers)), {}
         if self.command == "GET" and path == "/api/reserve-health":
             return 200, app.reserve_health(app.session_user(self.headers)), {}
+        if self.command == "GET" and path == "/api/admin/overview":
+            return 200, app.company_overview(app.session_user(self.headers)), {}
         access_match = re.match(r"^/api/access-keys/(key_[a-f0-9]+)/revoke$", path)
         if self.command == "POST" and access_match:
             return 200, app.revoke_access_key(app.session_user(self.headers), access_match.group(1)), {}

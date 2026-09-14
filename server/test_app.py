@@ -162,6 +162,38 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         connection.close()
         self.assertEqual(count, 1)
 
+    def test_platform_owner_company_reserve_and_promotion_liability(self):
+        self.app.owner_email = "owner@example.com"
+        owner, owner_user = self.register("owner@example.com")
+        member, member_user = self.register("member@example.com")
+        self.assertEqual(owner_user["role"], "platform_owner")
+        self.assertEqual(member_user["role"], "member")
+        pool = "xiaomi-mimo/mimo-v2.5-pro/prepaid"
+        connection = self.app.db.connect()
+        connection.execute(
+            "INSERT INTO ledger_entries VALUES (?, ?, ?, 'signup_grant', 1000, NULL, NULL, ?)",
+            ("led_" + uuid.uuid4().hex, member_user["id"], pool, now()),
+        )
+        connection.commit()
+        connection.close()
+        credential_status, _ = owner.call("POST", "/api/credentials", {
+            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5-Pro", "plan": "prepaid",
+            "license": "organization-authorized", "scope": "network", "api_key": "sk-company-reserve-key",
+            "window_start": 0, "window_end": 0, "timezone_offset": 480, "daily_cap": 1000000,
+        })
+        self.assertEqual(credential_status, 201)
+        overview_status, overview = owner.call("GET", "/api/admin/overview")
+        company_pool = next(item for item in overview["pools"] if item["id"] == pool)
+        self.assertEqual(overview_status, 200)
+        self.assertEqual((overview["owner_email"], overview["role"]), ("owner@example.com", "platform_owner"))
+        self.assertEqual((overview["counts"]["users"], overview["counts"]["active_credentials"]), (2, 1))
+        self.assertEqual(
+            (company_pool["company_redeemable_acu"], company_pool["promotional_issued_acu"], company_pool["promotional_outstanding_acu"]),
+            (1100000, 1000, 1000),
+        )
+        forbidden_status, forbidden = member.call("GET", "/api/admin/overview")
+        self.assertEqual((forbidden_status, forbidden["error"]["code"]), (403, "PLATFORM_OWNER_REQUIRED"))
+
     def test_hosted_encrypted_key_and_consumer_api(self):
         contributor, contributor_user = self.register("hosted@example.com")
         consumer, consumer_user = self.register("consumer@example.com")

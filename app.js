@@ -58,6 +58,17 @@ const reserveRedeemable = document.querySelector('#reserve-redeemable');
 const reserveVerified = document.querySelector('#reserve-verified');
 const reservePromotional = document.querySelector('#reserve-promotional');
 const reservePoolTable = document.querySelector('#reserve-pool-table');
+const membersNavLabel = document.querySelector('#members-nav-label');
+const memberAccessCopy = document.querySelector('#member-access-copy');
+const ownerRoleBadge = document.querySelector('#owner-role-badge');
+const companyDashboard = document.querySelector('#company-dashboard');
+const companyOwnerEmail = document.querySelector('#company-owner-email');
+const companyUserCount = document.querySelector('#company-user-count');
+const companyReserveTotal = document.querySelector('#company-reserve-total');
+const companyPromoLiability = document.querySelector('#company-promo-liability');
+const companyNodeCount = document.querySelector('#company-node-count');
+const companyOverviewTime = document.querySelector('#company-overview-time');
+const companyPoolTable = document.querySelector('#company-pool-table');
 const timeShiftLiveList = document.querySelector('#time-shift-live-list');
 const workspaceLabel = document.querySelector('#workspace-label');
 const breadcrumbAccount = document.querySelector('#breadcrumb-account');
@@ -74,11 +85,12 @@ let hostedCredentials = [];
 let accessKeys = [];
 let availablePools = new Map();
 let reserveHealth = null;
+let companyOverview = null;
 
 function rememberUser(user) {
   currentUser = user || null;
   try {
-    if (currentUser) storage?.setItem(rememberedUserKey, JSON.stringify({ id: currentUser.id, email: currentUser.email }));
+    if (currentUser) storage?.setItem(rememberedUserKey, JSON.stringify({ id: currentUser.id, email: currentUser.email, role: currentUser.role || 'member' }));
     else storage?.removeItem(rememberedUserKey);
   } catch { /* Cookie remains authoritative when local storage is unavailable. */ }
 }
@@ -305,6 +317,16 @@ Object.assign(i18n.fr, {reserveHealthCopy:'Calcul séparé par fournisseur, mod�
 Object.assign(i18n.es, {reserveHealthCopy:'Cálculo separado por proveedor, modelo y plan. La cobertura usa límites configurados y uso real liquidado; aún falta conciliar la facturación del proveedor.'});
 Object.assign(i18n.pt, {reserveHealthCopy:'Cálculo separado por provedor, modelo e plano. A cobertura usa limites configurados e uso real liquidado; a conciliação da fatura do provedor ainda não está conectada.'});
 Object.assign(i18n.it, {reserveHealthCopy:'Calcolo separato per provider, modello e piano. La copertura usa limiti configurati e uso reale regolato; la riconciliazione delle fatture del provider non è ancora collegata.'});
+Object.assign(i18n['zh-CN'], {companyGovernance:'公司治理',companyConsole:'公司控制台',platformOwner:'平台最高管理员',ownerAccount:'公司储备账户',ownerSecurityCopy:'唯一最高权限；可查看全局指标，但不显示任何供应商 API Key。',totalAccounts:'注册账户',activeCompanyCapacity:'公司可调度 ACU',promotionLiability:'未兑付赠送负债',activeNetworkNodes:'全网活跃节点',companyBacking:'公司承担',promotionCoverage:'赠送 ACU 逐池覆盖',companyReserveCopy:'历史注册赠送先消耗；剩余负债由公司账户接入的同池 API 容量承担。当前依据节点配置上限，尚未完成供应商账单对账。',connectCompanyReserve:'接入公司储备 API',companyReserve:'公司储备',promoOutstanding:'赠送负债',treasuryBalance:'公司自有 ACU',noCompanyPools:'暂无公司储备或赠送负债'});
+Object.assign(i18n['zh-TW'], {companyGovernance:'公司治理',companyConsole:'公司控制台',platformOwner:'平台最高管理員',ownerAccount:'公司儲備帳戶',ownerSecurityCopy:'唯一最高權限；可查看全局指標，但不顯示任何供應商 API Key。',totalAccounts:'註冊帳戶',activeCompanyCapacity:'公司可調度 ACU',promotionLiability:'未償付贈送負債',activeNetworkNodes:'全網活躍節點',companyBacking:'公司承擔',promotionCoverage:'贈送 ACU 逐池覆蓋',companyReserveCopy:'歷史註冊贈送優先消耗；剩餘負債由公司帳戶的同池 API 容量承擔。目前依節點上限計算，尚未對接供應商帳單。',connectCompanyReserve:'接入公司儲備 API',companyReserve:'公司儲備',promoOutstanding:'贈送負債',treasuryBalance:'公司自有 ACU',noCompanyPools:'暫無公司儲備或贈送負債'});
+Object.assign(i18n.en, {companyGovernance:'COMPANY GOVERNANCE',companyConsole:'Company control center',platformOwner:'Platform owner',ownerAccount:'Company reserve account',ownerSecurityCopy:'Sole highest privilege; can view system metrics but never any provider API Key.',totalAccounts:'Registered accounts',activeCompanyCapacity:'Company schedulable ACU',promotionLiability:'Outstanding grant liability',activeNetworkNodes:'Active network nodes',companyBacking:'COMPANY BACKING',promotionCoverage:'Grant coverage by pool',companyReserveCopy:'Historical signup grants are spent first. Remaining liability is backed by same-pool API capacity connected by the company account. Current figures use configured node caps and are not yet provider-bill reconciled.',connectCompanyReserve:'Connect company reserve API',companyReserve:'Company reserve',promoOutstanding:'Grant liability',treasuryBalance:'Company-owned ACU',noCompanyPools:'No company reserve or grant liability yet'});
+Object.assign(i18n.ja, {companyGovernance:'会社ガバナンス',companyConsole:'会社管理センター',platformOwner:'プラットフォーム最高管理者',ownerAccount:'会社備蓄アカウント',ownerSecurityCopy:'唯一の最高権限。全体指標は閲覧可能ですが API Key は表示しません。',totalAccounts:'登録アカウント',activeCompanyCapacity:'会社の調度可能 ACU',promotionLiability:'未履行付与負債',activeNetworkNodes:'稼働中ネットワークノード',companyBacking:'会社負担',promotionCoverage:'プール別付与カバー率',companyReserveCopy:'過去の登録付与を先に消費し、残りは会社アカウントの同一プール API 容量で負担します。現在はノード設定上限基準で請求照合は未実施です。',connectCompanyReserve:'会社備蓄 API を接続',companyReserve:'会社備蓄',promoOutstanding:'付与負債',treasuryBalance:'会社保有 ACU',noCompanyPools:'会社備蓄または付与負債はありません'});
+Object.assign(i18n.ko, {companyGovernance:'회사 거버넌스',companyConsole:'회사 관리 센터',platformOwner:'플랫폼 최고 관리자',ownerAccount:'회사 준비금 계정',ownerSecurityCopy:'유일한 최고 권한으로 전체 지표를 보지만 API Key는 표시하지 않습니다.',totalAccounts:'등록 계정',activeCompanyCapacity:'회사 조정 가능 ACU',promotionLiability:'미이행 지급 부채',activeNetworkNodes:'활성 네트워크 노드',companyBacking:'회사 부담',promotionCoverage:'풀별 지급 커버리지',companyReserveCopy:'과거 가입 지급을 먼저 사용하고 남은 부채는 회사 계정의 동일 풀 API 용량이 부담합니다. 현재는 노드 설정 한도 기준이며 청구 대조는 아직입니다.',connectCompanyReserve:'회사 준비금 API 연결',companyReserve:'회사 준비금',promoOutstanding:'지급 부채',treasuryBalance:'회사 보유 ACU',noCompanyPools:'회사 준비금 또는 지급 부채가 없습니다'});
+Object.assign(i18n.de, {companyGovernance:'UNTERNEHMENSSTEUERUNG',companyConsole:'Unternehmenszentrale',platformOwner:'Plattforminhaber',ownerAccount:'Unternehmensreservekonto',ownerSecurityCopy:'Einzige Höchstberechtigung; sieht Systemkennzahlen, aber niemals Anbieter-API-Keys.',totalAccounts:'Registrierte Konten',activeCompanyCapacity:'Planbare Unternehmens-ACU',promotionLiability:'Offene Bonusverpflichtung',activeNetworkNodes:'Aktive Netzwerkknoten',companyBacking:'UNTERNEHMENSDECKUNG',promotionCoverage:'Bonusdeckung je Pool',companyReserveCopy:'Historische Anmeldeboni werden zuerst verbraucht. Der Rest wird durch gleichartige API-Kapazität des Unternehmenskontos gedeckt. Derzeit gelten konfigurierte Knotenlimits ohne Rechnungsabgleich.',connectCompanyReserve:'Unternehmensreserve-API verbinden',companyReserve:'Unternehmensreserve',promoOutstanding:'Bonusverpflichtung',treasuryBalance:'Unternehmenseigene ACU',noCompanyPools:'Noch keine Unternehmensreserve oder Bonusverpflichtung'});
+Object.assign(i18n.fr, {companyGovernance:'GOUVERNANCE',companyConsole:'Centre de contrôle société',platformOwner:'Propriétaire de la plateforme',ownerAccount:'Compte de réserve société',ownerSecurityCopy:'Privilège maximal unique : voit les indicateurs, jamais les clés API fournisseur.',totalAccounts:'Comptes inscrits',activeCompanyCapacity:'ACU société planifiables',promotionLiability:'Dette de bonus restante',activeNetworkNodes:'Nœuds réseau actifs',companyBacking:'COUVERTURE SOCIÉTÉ',promotionCoverage:'Couverture des bonus par pool',companyReserveCopy:'Les anciens bonus sont consommés en premier. Le solde est couvert par la capacité API du même pool reliée au compte société. Limites configurées, sans rapprochement fournisseur pour l’instant.',connectCompanyReserve:'Connecter l’API de réserve',companyReserve:'Réserve société',promoOutstanding:'Dette de bonus',treasuryBalance:'ACU propres',noCompanyPools:'Aucune réserve ou dette de bonus'});
+Object.assign(i18n.es, {companyGovernance:'GOBIERNO CORPORATIVO',companyConsole:'Centro de control de empresa',platformOwner:'Propietario de plataforma',ownerAccount:'Cuenta de reserva de empresa',ownerSecurityCopy:'Único privilegio máximo; ve métricas, nunca claves API de proveedores.',totalAccounts:'Cuentas registradas',activeCompanyCapacity:'ACU de empresa programables',promotionLiability:'Pasivo promocional pendiente',activeNetworkNodes:'Nodos de red activos',companyBacking:'RESPALDO DE EMPRESA',promotionCoverage:'Cobertura promocional por fondo',companyReserveCopy:'Los regalos históricos se gastan primero. El resto lo cubre capacidad API del mismo fondo conectada por la empresa. Usa límites configurados, aún sin conciliación del proveedor.',connectCompanyReserve:'Conectar API de reserva',companyReserve:'Reserva de empresa',promoOutstanding:'Pasivo promocional',treasuryBalance:'ACU propios',noCompanyPools:'Sin reserva o pasivo promocional'});
+Object.assign(i18n.pt, {companyGovernance:'GOVERNANÇA CORPORATIVA',companyConsole:'Central da empresa',platformOwner:'Proprietário da plataforma',ownerAccount:'Conta de reserva da empresa',ownerSecurityCopy:'Único privilégio máximo; vê métricas, nunca chaves API de provedores.',totalAccounts:'Contas registradas',activeCompanyCapacity:'ACU da empresa agendáveis',promotionLiability:'Passivo promocional pendente',activeNetworkNodes:'Nós de rede ativos',companyBacking:'LASTRO DA EMPRESA',promotionCoverage:'Cobertura promocional por pool',companyReserveCopy:'Os brindes históricos são gastos primeiro. O restante é coberto por capacidade API do mesmo pool conectada pela empresa. Usa limites configurados, ainda sem conciliação do provedor.',connectCompanyReserve:'Conectar API de reserva',companyReserve:'Reserva da empresa',promoOutstanding:'Passivo promocional',treasuryBalance:'ACU próprios',noCompanyPools:'Sem reserva ou passivo promocional'});
+Object.assign(i18n.it, {companyGovernance:'GOVERNANCE AZIENDALE',companyConsole:'Centro di controllo aziendale',platformOwner:'Proprietario piattaforma',ownerAccount:'Conto riserva aziendale',ownerSecurityCopy:'Unico privilegio massimo; vede le metriche, mai le API Key dei provider.',totalAccounts:'Account registrati',activeCompanyCapacity:'ACU aziendali pianificabili',promotionLiability:'Passività promozionale residua',activeNetworkNodes:'Nodi di rete attivi',companyBacking:'COPERTURA AZIENDALE',promotionCoverage:'Copertura promozionale per pool',companyReserveCopy:'I bonus storici vengono spesi per primi. Il residuo è coperto da capacità API dello stesso pool collegata dall’azienda. Usa limiti configurati, senza riconciliazione del provider.',connectCompanyReserve:'Collega API di riserva',companyReserve:'Riserva aziendale',promoOutstanding:'Passività promozionale',treasuryBalance:'ACU aziendali',noCompanyPools:'Nessuna riserva o passività promozionale'});
 Object.assign(i18n['zh-CN'], {livePools:'真实容量池',liveNodes:'当前可用节点',syncedNow:'刚刚同步',noLivePools:'当前没有可调度的真实容量池',dailyCapacity:'今日配置上限',scheduleAllDay:'全天可调度',scheduleWindow:'共享窗口',availableNow:'当前可用',notAvailableNow:'当前不可用',realQuoteBasis:'报价只依据实时节点、容量和账户 ACU',noRouteAvailable:'没有符合条件的实时容量池'});
 Object.assign(i18n.en, {livePools:'live capacity pools',liveNodes:'available nodes now',syncedNow:'synced just now',noLivePools:'No live capacity pool is currently schedulable',dailyCapacity:'configured daily limit',scheduleAllDay:'Available all day',scheduleWindow:'Sharing window',availableNow:'Available now',notAvailableNow:'Unavailable now',realQuoteBasis:'Quote uses only live nodes, capacity, and account ACU',noRouteAvailable:'No eligible live capacity pool'});
 Object.assign(i18n['zh-TW'], {livePools:'真實容量池',liveNodes:'目前可用節點',syncedNow:'剛剛同步',noLivePools:'目前沒有可調度的真實容量池',dailyCapacity:'今日設定上限',scheduleAllDay:'全天可調度',scheduleWindow:'共享時段',availableNow:'目前可用',notAvailableNow:'目前不可用',realQuoteBasis:'報價只依據即時節點、容量和帳戶 ACU',noRouteAvailable:'沒有符合條件的即時容量池'});
@@ -360,6 +382,7 @@ function applyLanguage(locale) {
   if (typeof renderAccessKeys === 'function') renderAccessKeys();
   if (typeof renderLiveCapacity === 'function') renderLiveCapacity();
   if (typeof renderReserveHealth === 'function') renderReserveHealth();
+  if (typeof renderCompanyOverview === 'function') renderCompanyOverview();
   syncThemeControls();
 }
 
@@ -687,6 +710,49 @@ function renderReserveHealth() {
   });
 }
 
+function renderCompanyOverview() {
+  const isOwner = currentUser?.role === 'platform_owner';
+  if (membersNavLabel) {
+    membersNavLabel.dataset.i18n = isOwner ? 'companyConsole' : 'navMembers';
+    membersNavLabel.textContent = translate(isOwner ? 'companyConsole' : 'navMembers');
+  }
+  if (memberAccessCopy) memberAccessCopy.hidden = isOwner;
+  if (ownerRoleBadge) ownerRoleBadge.hidden = !isOwner;
+  if (companyDashboard) companyDashboard.hidden = !isOwner;
+  if (!isOwner || !companyOverview) return;
+  const pools = companyOverview.pools || [];
+  const total = (field) => pools.reduce((sum, pool) => sum + Number(pool[field] || 0), 0);
+  if (companyOwnerEmail) companyOwnerEmail.textContent = companyOverview.owner_email;
+  if (companyUserCount) companyUserCount.textContent = Number(companyOverview.counts?.users || 0).toLocaleString(currentLocale);
+  if (companyReserveTotal) companyReserveTotal.textContent = `${formatTokens(total('company_redeemable_acu'))} ACU`;
+  if (companyPromoLiability) companyPromoLiability.textContent = `${formatTokens(total('promotional_outstanding_acu'))} ACU`;
+  if (companyNodeCount) companyNodeCount.textContent = Number(companyOverview.counts?.active_nodes || 0).toLocaleString(currentLocale);
+  if (companyOverviewTime) companyOverviewTime.textContent = new Intl.DateTimeFormat(currentLocale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(companyOverview.as_of * 1000));
+  if (!companyPoolTable) return;
+  companyPoolTable.replaceChildren();
+  if (!pools.length) {
+    const empty = document.createElement('div'); empty.className = 'reserve-health-empty'; empty.textContent = translate('noCompanyPools'); companyPoolTable.append(empty); return;
+  }
+  pools.forEach((pool) => {
+    const row = document.createElement('div'); row.className = 'company-pool-row';
+    const identity = document.createElement('div');
+    const name = document.createElement('strong'); name.textContent = pool.model ? `${pool.model} · ${pool.provider}` : pool.id;
+    const id = document.createElement('small'); id.textContent = pool.id; identity.append(name, id);
+    const stat = (label, value) => {
+      const cell = document.createElement('div'); cell.className = 'company-pool-stat';
+      const key = document.createElement('span'); key.textContent = label;
+      const amount = document.createElement('b'); amount.textContent = value; cell.append(key, amount); return cell;
+    };
+    const coverage = pool.coverage_bps === null ? '—' : `${(Number(pool.coverage_bps) / 100).toLocaleString(currentLocale, { maximumFractionDigits: 2 })}%`;
+    row.append(identity,
+      stat(translate('companyReserve'), `${formatTokens(pool.company_redeemable_acu)} ACU`),
+      stat(translate('promoOutstanding'), `${formatTokens(pool.promotional_outstanding_acu)} ACU`),
+      stat(translate('treasuryBalance'), `${formatTokens(pool.treasury_acu)} ACU`),
+      stat(translate('coverageRatio'), coverage));
+    companyPoolTable.append(row);
+  });
+}
+
 function renderLiveCapacity() {
   const pools = Array.from(availablePools.values());
   const available = pools.reduce((sum, pool) => sum + Number(pool.available_tokens || 0), 0);
@@ -743,7 +809,10 @@ function renderLiveCapacity() {
 
 async function syncServerState() {
   if (!productionMode || !currentUser) return;
-  const [ledger, credentials, keys, pools, health] = await Promise.all([apiRequest('/api/ledger'), apiRequest('/api/credentials'), apiRequest('/api/access-keys'), apiRequest('/api/pools'), apiRequest('/api/reserve-health')]);
+  const [ledger, credentials, keys, pools, health, admin] = await Promise.all([
+    apiRequest('/api/ledger'), apiRequest('/api/credentials'), apiRequest('/api/access-keys'), apiRequest('/api/pools'), apiRequest('/api/reserve-health'),
+    currentUser.role === 'platform_owner' ? apiRequest('/api/admin/overview') : Promise.resolve(null)
+  ]);
   ledgerEntries.splice(0, ledgerEntries.length, ...ledger.entries
     .filter((entry) => ['credit', 'pilot_credit', 'signup_grant', 'debit'].includes(entry.kind))
     .map((entry) => ({
@@ -762,6 +831,7 @@ async function syncServerState() {
   accessKeys = keys.keys || [];
   availablePools = new Map((pools.pools || []).map((pool) => [pool.id, pool]));
   reserveHealth = health;
+  companyOverview = admin;
   const latestNode = hostedCredentials[0];
   if (latestNode) {
     contributionReady = true;
@@ -772,6 +842,7 @@ async function syncServerState() {
   renderContributionState();
   renderLiveCapacity();
   renderReserveHealth();
+  renderCompanyOverview();
   renderAccessKeys();
   if (routeWasCalculated) renderRouteResult(false);
 }
@@ -1066,10 +1137,11 @@ function renderAuthState() {
   if (workspaceLabel) workspaceLabel.textContent = accountLabel;
   if (breadcrumbAccount) breadcrumbAccount.textContent = accountLabel;
   if (userAccountLabel) userAccountLabel.textContent = loggedIn ? currentUser.email : translate('authLogin');
-  if (userAccountRole) userAccountRole.textContent = loggedIn ? translate('administrator') : 'CapacityMesh';
+  if (userAccountRole) userAccountRole.textContent = loggedIn ? translate(currentUser.role === 'platform_owner' ? 'platformOwner' : 'administrator') : 'CapacityMesh';
   if (userAvatar) userAvatar.textContent = loggedIn ? currentUser.email.slice(0, 2).toUpperCase() : '—';
   if (overviewDate) overviewDate.textContent = new Intl.DateTimeFormat(currentLocale, { dateStyle: 'medium' }).format(new Date());
   document.querySelectorAll('[data-auth-open] [data-i18n="authLogin"],.auth-topbar-button [data-i18n="authLogin"]').forEach((node) => { node.textContent = loggedIn ? translate('authLogout') : translate('authLogin'); });
+  renderCompanyOverview();
 }
 function setAuthMode(mode) {
   authMode = mode; authConfirmField.hidden = mode !== 'register'; authConfirm.required = mode === 'register';
@@ -1091,6 +1163,7 @@ document.addEventListener('click', async (event) => {
     accessKeys = [];
     availablePools.clear();
     reserveHealth = null;
+    companyOverview = null;
     contributionReady = false;
     renderAuthState(); renderContributionState(); renderLiveCapacity(); renderReserveHealth(); closeAuth(); showToast(translate('authLoggedOut'));
   }

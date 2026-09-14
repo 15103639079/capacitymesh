@@ -38,6 +38,7 @@
 - `GET /v1/reserve/health`：返回覆盖率、可用容量、未兑付负债、排队量和数据时间戳。
 - 当前试运行实现为已登录会话调用 `GET /api/reserve-health`，按容量池返回 `redeemable_acu`、`outstanding_acu`、`coverage_bps`、已验证入账与历史试用发行。
 - 覆盖率低于政策阈值时，新 ACU 生成应降速或暂停，不能只在界面显示警告。
+- `GET /api/admin/overview`：仅 `platform_owner` 可读，返回公司储备、历史赠送剩余负债、公司自有 ACU 和全局数量指标；不返回密钥或密文。
 
 ## 统一错误
 
