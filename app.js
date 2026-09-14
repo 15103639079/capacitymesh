@@ -59,6 +59,8 @@ const reserveVerified = document.querySelector('#reserve-verified');
 const reservePromotional = document.querySelector('#reserve-promotional');
 const reservePoolTable = document.querySelector('#reserve-pool-table');
 const membersNavLabel = document.querySelector('#members-nav-label');
+const companyViewKicker = document.querySelector('#company-view-kicker');
+const companyViewTitle = document.querySelector('#company-view-title');
 const memberAccessCopy = document.querySelector('#member-access-copy');
 const ownerRoleBadge = document.querySelector('#owner-role-badge');
 const companyDashboard = document.querySelector('#company-dashboard');
@@ -715,6 +717,14 @@ function renderCompanyOverview() {
   if (membersNavLabel) {
     membersNavLabel.dataset.i18n = isOwner ? 'companyConsole' : 'navMembers';
     membersNavLabel.textContent = translate(isOwner ? 'companyConsole' : 'navMembers');
+  }
+  if (companyViewKicker) {
+    companyViewKicker.dataset.i18n = isOwner ? 'companyGovernance' : 'membersLabel';
+    companyViewKicker.textContent = translate(isOwner ? 'companyGovernance' : 'membersLabel');
+  }
+  if (companyViewTitle) {
+    companyViewTitle.dataset.i18n = isOwner ? 'companyConsole' : 'navMembers';
+    companyViewTitle.textContent = translate(isOwner ? 'companyConsole' : 'navMembers');
   }
   if (memberAccessCopy) memberAccessCopy.hidden = isOwner;
   if (ownerRoleBadge) ownerRoleBadge.hidden = !isOwner;
