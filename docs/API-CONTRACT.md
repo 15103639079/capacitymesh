@@ -26,12 +26,14 @@
 
 ## 路由与兑付
 
+- `GET /api/rates`：公开返回当前模型换算牌价、版本、整数分母与取整规则；返回值明确标记 `non_monetary: true`。
 - `POST /v1/routes/quote`：返回候选模型、预计 ACU、预计成本和报价有效期，不扣余额。
 - `POST /v1/redemptions`：按报价预占 ACU 并创建请求。
 - `GET /v1/redemptions/{redemption_id}`：读取 `queued/running/succeeded/failed/expired` 状态。
 - `POST /v1/redemptions/{redemption_id}/cancel`：仅排队状态可取消并释放预占。
 
 成功时把预占转为确认借记；失败或超时写入释放分录。客户端重试同一幂等键必须得到同一个结果。
+每个兑付请求还必须写入 `rate_per_mille` 与 `rate_version`，实际回执按冻结比率结算。
 
 ## 储备与健康度
 

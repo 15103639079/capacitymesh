@@ -58,6 +58,11 @@ const reserveRedeemable = document.querySelector('#reserve-redeemable');
 const reserveVerified = document.querySelector('#reserve-verified');
 const reservePromotional = document.querySelector('#reserve-promotional');
 const reservePoolTable = document.querySelector('#reserve-pool-table');
+const rateVersion = document.querySelector('#rate-version');
+const rateTokenInput = document.querySelector('#rate-token-input');
+const rateModelSelect = document.querySelector('#rate-model-select');
+const rateConversionOutput = document.querySelector('#rate-conversion-output');
+const rateTable = document.querySelector('#rate-table');
 const membersNavLabel = document.querySelector('#members-nav-label');
 const companyViewKicker = document.querySelector('#company-view-kicker');
 const companyViewTitle = document.querySelector('#company-view-title');
@@ -88,6 +93,8 @@ let accessKeys = [];
 let availablePools = new Map();
 let reserveHealth = null;
 let companyOverview = null;
+let modelRates = [];
+let rateMetadata = null;
 
 function rememberUser(user) {
   currentUser = user || null;
@@ -329,6 +336,26 @@ Object.assign(i18n.fr, {companyGovernance:'GOUVERNANCE',companyConsole:'Centre d
 Object.assign(i18n.es, {companyGovernance:'GOBIERNO CORPORATIVO',companyConsole:'Centro de control de empresa',platformOwner:'Propietario de plataforma',ownerAccount:'Cuenta de reserva de empresa',ownerSecurityCopy:'Único privilegio máximo; ve métricas, nunca claves API de proveedores.',totalAccounts:'Cuentas registradas',activeCompanyCapacity:'ACU de empresa programables',promotionLiability:'Pasivo promocional pendiente',activeNetworkNodes:'Nodos de red activos',companyBacking:'RESPALDO DE EMPRESA',promotionCoverage:'Cobertura promocional por fondo',companyReserveCopy:'Los regalos históricos se gastan primero. El resto lo cubre capacidad API del mismo fondo conectada por la empresa. Usa límites configurados, aún sin conciliación del proveedor.',connectCompanyReserve:'Conectar API de reserva',companyReserve:'Reserva de empresa',promoOutstanding:'Pasivo promocional',treasuryBalance:'ACU propios',noCompanyPools:'Sin reserva o pasivo promocional'});
 Object.assign(i18n.pt, {companyGovernance:'GOVERNANÇA CORPORATIVA',companyConsole:'Central da empresa',platformOwner:'Proprietário da plataforma',ownerAccount:'Conta de reserva da empresa',ownerSecurityCopy:'Único privilégio máximo; vê métricas, nunca chaves API de provedores.',totalAccounts:'Contas registradas',activeCompanyCapacity:'ACU da empresa agendáveis',promotionLiability:'Passivo promocional pendente',activeNetworkNodes:'Nós de rede ativos',companyBacking:'LASTRO DA EMPRESA',promotionCoverage:'Cobertura promocional por pool',companyReserveCopy:'Os brindes históricos são gastos primeiro. O restante é coberto por capacidade API do mesmo pool conectada pela empresa. Usa limites configurados, ainda sem conciliação do provedor.',connectCompanyReserve:'Conectar API de reserva',companyReserve:'Reserva da empresa',promoOutstanding:'Passivo promocional',treasuryBalance:'ACU próprios',noCompanyPools:'Sem reserva ou passivo promocional'});
 Object.assign(i18n.it, {companyGovernance:'GOVERNANCE AZIENDALE',companyConsole:'Centro di controllo aziendale',platformOwner:'Proprietario piattaforma',ownerAccount:'Conto riserva aziendale',ownerSecurityCopy:'Unico privilegio massimo; vede le metriche, mai le API Key dei provider.',totalAccounts:'Account registrati',activeCompanyCapacity:'ACU aziendali pianificabili',promotionLiability:'Passività promozionale residua',activeNetworkNodes:'Nodi di rete attivi',companyBacking:'COPERTURA AZIENDALE',promotionCoverage:'Copertura promozionale per pool',companyReserveCopy:'I bonus storici vengono spesi per primi. Il residuo è coperto da capacità API dello stesso pool collegata dall’azienda. Usa limiti configurati, senza riconciliazione del provider.',connectCompanyReserve:'Collega API di riserva',companyReserve:'Riserva aziendale',promoOutstanding:'Passività promozionale',treasuryBalance:'ACU aziendali',noCompanyPools:'Nessuna riserva o passività promozionale'});
+Object.assign(i18n['zh-CN'], {rateBoardLabel:'ACU 换算牌价',rateBoardTitle:'Token / ACU 模型换算率',rateBoardCopy:'像外汇牌价一样统一展示，但只用于计算不同模型的服务消耗；比率由模型权重决定，不是法币价格。',tokenAmount:'Token 数量',selectRateModel:'换算模型',estimatedAcu:'换算结果',rateBoundary:'结算向上取整；每笔请求冻结当时比率版本。ACU 没有利息、汇兑收益或现金价值。',rateModel:'供应商 / 模型',perThousandToken:'1,000 token 兑换',tokensPerAcu:'1 ACU 约合',perMillionToken:'100 万 token 兑换',rateUnavailable:'暂无换算率数据'});
+Object.assign(i18n['zh-TW'], {rateBoardLabel:'ACU 換算牌價',rateBoardTitle:'Token / ACU 模型換算率',rateBoardCopy:'類似匯率牌價統一顯示，但僅用於模型服務消耗，不是法幣價格。',tokenAmount:'Token 數量',selectRateModel:'換算模型',estimatedAcu:'換算結果',rateBoundary:'結算向上取整，每筆請求凍結當時版本。ACU 沒有利息、匯兑收益或現金價值。',rateModel:'供應商 / 模型',perThousandToken:'1,000 token 換算',tokensPerAcu:'1 ACU 約合',perMillionToken:'100 萬 token 換算',rateUnavailable:'暫無換算率資料'});
+Object.assign(i18n.en, {rateBoardLabel:'ACU RATE BOARD',rateBoardTitle:'Token / ACU model rates',rateBoardCopy:'Presented like an FX board for easy comparison, but used only to normalize model service consumption. Rates are model weights, not fiat prices.',tokenAmount:'Token amount',selectRateModel:'Model',estimatedAcu:'Converted amount',rateBoundary:'Settlement rounds up and every request freezes its rate version. ACU earns no interest, FX return, or cash value.',rateModel:'Provider / model',perThousandToken:'Per 1,000 token',tokensPerAcu:'1 ACU equals about',perMillionToken:'Per 1M token',rateUnavailable:'No model rate data available'});
+Object.assign(i18n.ja, {rateBoardLabel:'ACU 換算ボード',rateBoardTitle:'Token / ACU モデル換算率',rateBoardCopy:'比較しやすいよう為替表風に表示しますが、モデルサービスの消費換算にだけ使用し、通貨価格ではありません。',tokenAmount:'Token 数',selectRateModel:'換算モデル',estimatedAcu:'換算結果',rateBoundary:'精算は切り上げ、各リクエストは当時の版を固定。ACU に利息、為替収益、現金価値はありません。',rateModel:'プロバイダー / モデル',perThousandToken:'1,000 token 当たり',tokensPerAcu:'1 ACU 約',perMillionToken:'100万 token 当たり',rateUnavailable:'換算率データなし'});
+Object.assign(i18n.ko, {rateBoardLabel:'ACU 환산표',rateBoardTitle:'Token / ACU 모델 환산율',rateBoardCopy:'비교를 위해 환율표처럼 표시하지만 모델 서비스 소모 환산에만 사용하며 화폐 가격이 아닙니다.',tokenAmount:'Token 수량',selectRateModel:'환산 모델',estimatedAcu:'환산 결과',rateBoundary:'정산은 올림하고 요청마다 당시 버전을 고정합니다. ACU에는 이자·환차익·현금 가치가 없습니다.',rateModel:'공급자 / 모델',perThousandToken:'1,000 token당',tokensPerAcu:'1 ACU 약',perMillionToken:'100만 token당',rateUnavailable:'환산율 데이터 없음'});
+Object.assign(i18n.de, {rateBoardLabel:'ACU-UMRECHNUNG',rateBoardTitle:'Token-/ACU-Modellkurse',rateBoardCopy:'Zur einfachen Gegenüberstellung wie eine Devisentafel dargestellt, jedoch nur zur Normierung des Modellverbrauchs und nicht als Geldkurs.',tokenAmount:'Token-Menge',selectRateModel:'Modell',estimatedAcu:'Umrechnung',rateBoundary:'Abrechnung wird aufgerundet; jede Anfrage fixiert ihre Kursversion. ACU hat keine Zinsen, Wechselgewinne oder Barwert.',rateModel:'Anbieter / Modell',perThousandToken:'Je 1.000 Token',tokensPerAcu:'1 ACU entspricht ca.',perMillionToken:'Je 1 Mio. Token',rateUnavailable:'Keine Kursdaten verfügbar'});
+Object.assign(i18n.fr, {rateBoardLabel:'BARÈME ACU',rateBoardTitle:'Taux Token / ACU par modèle',rateBoardCopy:'Présenté comme un tableau de change pour comparer, mais uniquement pour normaliser la consommation des modèles, sans prix monétaire.',tokenAmount:'Nombre de tokens',selectRateModel:'Modèle',estimatedAcu:'Conversion',rateBoundary:'Le règlement arrondit au supérieur et fige la version par requête. ACU ne produit ni intérêt, ni gain de change, ni valeur en espèces.',rateModel:'Fournisseur / modèle',perThousandToken:'Pour 1 000 tokens',tokensPerAcu:'1 ACU vaut environ',perMillionToken:'Pour 1 M de tokens',rateUnavailable:'Aucun taux disponible'});
+Object.assign(i18n.es, {rateBoardLabel:'TABLA DE CONVERSIÓN ACU',rateBoardTitle:'Tasas Token / ACU por modelo',rateBoardCopy:'Se presenta como una tabla de divisas para comparar, pero solo normaliza el consumo del modelo; no es un precio monetario.',tokenAmount:'Cantidad de tokens',selectRateModel:'Modelo',estimatedAcu:'Conversión',rateBoundary:'La liquidación redondea hacia arriba y congela la versión por solicitud. ACU no genera intereses, ganancias cambiarias ni valor en efectivo.',rateModel:'Proveedor / modelo',perThousandToken:'Por 1.000 tokens',tokensPerAcu:'1 ACU equivale aprox.',perMillionToken:'Por 1 M de tokens',rateUnavailable:'No hay tasas disponibles'});
+Object.assign(i18n.pt, {rateBoardLabel:'TABELA DE CONVERSÃO ACU',rateBoardTitle:'Taxas Token / ACU por modelo',rateBoardCopy:'Exibida como uma tabela cambial para comparação, mas apenas normaliza o consumo do modelo; não é preço monetário.',tokenAmount:'Quantidade de tokens',selectRateModel:'Modelo',estimatedAcu:'Conversão',rateBoundary:'A liquidação arredonda para cima e fixa a versão por solicitação. ACU não rende juros, ganho cambial ou valor em dinheiro.',rateModel:'Provedor / modelo',perThousandToken:'Por 1.000 tokens',tokensPerAcu:'1 ACU equivale a aprox.',perMillionToken:'Por 1 mi. de tokens',rateUnavailable:'Sem taxas disponíveis'});
+Object.assign(i18n.it, {rateBoardLabel:'TABELLA DI CONVERSIONE ACU',rateBoardTitle:'Tassi Token / ACU per modello',rateBoardCopy:'Presentata come una tabella valutaria per il confronto, ma serve solo a normalizzare il consumo dei modelli; non è un prezzo monetario.',tokenAmount:'Quantità di token',selectRateModel:'Modello',estimatedAcu:'Conversione',rateBoundary:'Il saldo arrotonda per eccesso e blocca la versione per richiesta. ACU non produce interessi, guadagni di cambio o valore in contanti.',rateModel:'Provider / modello',perThousandToken:'Per 1.000 token',tokensPerAcu:'1 ACU equivale a circa',perMillionToken:'Per 1 M token',rateUnavailable:'Nessun tasso disponibile'});
+Object.assign(i18n['zh-CN'], {tokenizerBoundary:'不同供应商的 tokenizer 计数口径不同，因此这是服务归一化比率，不代表不同模型的原始 token 完全等价。'});
+Object.assign(i18n['zh-TW'], {tokenizerBoundary:'不同供應商的 tokenizer 計數不同，因此這是服務歸一化比率，不代表原始 token 完全等價。'});
+Object.assign(i18n.en, {tokenizerBoundary:'Provider tokenizers count differently, so this is a service-normalization rate; raw tokens from different models are not perfectly equivalent.'});
+Object.assign(i18n.ja, {tokenizerBoundary:'プロバイダーごとに tokenizer の計数が異なるため、これはサービス正規化率であり、生 token が完全に等価という意味ではありません。'});
+Object.assign(i18n.ko, {tokenizerBoundary:'공급자별 tokenizer 계수 방식이 다르므로 이 비율은 서비스 표준화용이며 원시 token이 완전히 동일하다는 뜻은 아닙니다.'});
+Object.assign(i18n.de, {tokenizerBoundary:'Tokenizer zählen je Anbieter unterschiedlich. Dies ist daher ein Dienst-Normierungskurs; Roh-Token verschiedener Modelle sind nicht vollständig gleichwertig.'});
+Object.assign(i18n.fr, {tokenizerBoundary:'Les tokenizers comptent différemment selon le fournisseur : ce taux normalise le service, sans rendre les tokens bruts parfaitement équivalents.'});
+Object.assign(i18n.es, {tokenizerBoundary:'Los tokenizers cuentan de forma distinta según el proveedor; esta tasa normaliza el servicio y no hace equivalentes los tokens brutos.'});
+Object.assign(i18n.pt, {tokenizerBoundary:'Os tokenizers contam de forma diferente por provedor; esta taxa normaliza o serviço e não torna tokens brutos perfeitamente equivalentes.'});
+Object.assign(i18n.it, {tokenizerBoundary:'I tokenizer contano diversamente per provider: questo tasso normalizza il servizio e non rende i token grezzi perfettamente equivalenti.'});
 Object.assign(i18n['zh-CN'], {livePools:'真实容量池',liveNodes:'当前可用节点',syncedNow:'刚刚同步',noLivePools:'当前没有可调度的真实容量池',dailyCapacity:'今日配置上限',scheduleAllDay:'全天可调度',scheduleWindow:'共享窗口',availableNow:'当前可用',notAvailableNow:'当前不可用',realQuoteBasis:'报价只依据实时节点、容量和账户 ACU',noRouteAvailable:'没有符合条件的实时容量池'});
 Object.assign(i18n.en, {livePools:'live capacity pools',liveNodes:'available nodes now',syncedNow:'synced just now',noLivePools:'No live capacity pool is currently schedulable',dailyCapacity:'configured daily limit',scheduleAllDay:'Available all day',scheduleWindow:'Sharing window',availableNow:'Available now',notAvailableNow:'Unavailable now',realQuoteBasis:'Quote uses only live nodes, capacity, and account ACU',noRouteAvailable:'No eligible live capacity pool'});
 Object.assign(i18n['zh-TW'], {livePools:'真實容量池',liveNodes:'目前可用節點',syncedNow:'剛剛同步',noLivePools:'目前沒有可調度的真實容量池',dailyCapacity:'今日設定上限',scheduleAllDay:'全天可調度',scheduleWindow:'共享時段',availableNow:'目前可用',notAvailableNow:'目前不可用',realQuoteBasis:'報價只依據即時節點、容量和帳戶 ACU',noRouteAvailable:'沒有符合條件的即時容量池'});
@@ -384,6 +411,7 @@ function applyLanguage(locale) {
   if (typeof renderAccessKeys === 'function') renderAccessKeys();
   if (typeof renderLiveCapacity === 'function') renderLiveCapacity();
   if (typeof renderReserveHealth === 'function') renderReserveHealth();
+  if (typeof renderRateBoard === 'function') renderRateBoard();
   if (typeof renderCompanyOverview === 'function') renderCompanyOverview();
   syncThemeControls();
 }
@@ -627,7 +655,7 @@ function syncScheduleFields() {
   const fields = document.querySelector('#schedule-fields');
   if (fields) fields.hidden = !custom;
 }
-const contributionWeights = { 'GPT-4o mini': 0.6, 'GPT-4o': 1.8, 'Claude 3.5 Sonnet': 1.6, 'Gemini 1.5 Flash': 0.45, 'Qwen3-Max': 1.2, 'Qwen3-Flash': 0.35, 'MiMo-V2.5-Pro': 1.1, 'MiMo-V2.5': 0.7, 'Mistral Large': 0.9, 'Command R+': 0.7 };
+let contributionWeights = {};
 const ledgerStorageKey = 'capacitymesh:ledger-v1';
 const legacyLedgerStorageKey = 'quota-commons:ledger-v1';
 const defaultLedgerState = { node: { ready: false, owner: 'personal', provider: 'Alibaba Cloud', model: 'Qwen3-Max', plan: 'prepaid', reference: '', scope: 'network', license: 'personal-api', eligibleForClearing: true, window: 'custom', cap: 5, command: '尚未托管 API 容量' }, entries: [] };
@@ -711,6 +739,61 @@ function renderReserveHealth() {
     reservePoolTable.append(row);
   });
 }
+
+function renderRateBoard() {
+  if (rateVersion) rateVersion.textContent = rateMetadata?.version ? `v${rateMetadata.version}` : '—';
+  if (rateModelSelect) {
+    const selected = rateModelSelect.value;
+    rateModelSelect.replaceChildren();
+    modelRates.forEach((rate) => {
+      const option = document.createElement('option');
+      option.value = rate.model;
+      option.textContent = `${rate.provider} · ${rate.model}`;
+      rateModelSelect.append(option);
+    });
+    if (modelRates.some((rate) => rate.model === selected)) rateModelSelect.value = selected;
+  }
+  if (rateTable) {
+    rateTable.replaceChildren();
+    if (!modelRates.length) {
+      const empty = document.createElement('div'); empty.className = 'reserve-health-empty'; empty.textContent = translate('rateUnavailable'); rateTable.append(empty);
+    } else {
+      const header = document.createElement('div'); header.className = 'rate-row is-head';
+      [translate('rateModel'), translate('perThousandToken'), translate('tokensPerAcu'), translate('perMillionToken')].forEach((label) => {
+        const cell = document.createElement('span'); cell.textContent = label; header.append(cell);
+      });
+      rateTable.append(header);
+      modelRates.forEach((rate) => {
+        const row = document.createElement('div'); row.className = 'rate-row';
+        const identity = document.createElement('div');
+        const model = document.createElement('strong'); model.textContent = rate.model;
+        const provider = document.createElement('small'); provider.textContent = rate.provider;
+        identity.append(model, provider);
+        const values = [
+          `${Number(rate.acu_per_basis).toLocaleString(currentLocale)} ACU`,
+          `${(rate.tokens_per_acu_numerator / rate.tokens_per_acu_denominator).toLocaleString(currentLocale, { maximumFractionDigits: 3 })} token`,
+          `${Number(rate.million_tokens_acu).toLocaleString(currentLocale)} ACU`
+        ];
+        row.append(identity);
+        values.forEach((value) => { const cell = document.createElement('b'); cell.textContent = value; row.append(cell); });
+        rateTable.append(row);
+      });
+    }
+  }
+  updateRateConversion();
+}
+
+function updateRateConversion() {
+  if (!rateConversionOutput) return;
+  const rate = modelRates.find((item) => item.model === rateModelSelect?.value);
+  const tokens = Math.max(0, Math.floor(Number(rateTokenInput?.value) || 0));
+  rateConversionOutput.textContent = rate && tokens > 0
+    ? `${Math.ceil(tokens * rate.acu_per_basis / rate.token_basis).toLocaleString(currentLocale)} ACU`
+    : '—';
+}
+
+rateTokenInput?.addEventListener('input', updateRateConversion);
+rateModelSelect?.addEventListener('change', updateRateConversion);
 
 function renderCompanyOverview() {
   const isOwner = currentUser?.role === 'platform_owner';
@@ -819,9 +902,9 @@ function renderLiveCapacity() {
 
 async function syncServerState() {
   if (!productionMode || !currentUser) return;
-  const [ledger, credentials, keys, pools, health, admin] = await Promise.all([
+  const [ledger, credentials, keys, pools, health, admin, rates] = await Promise.all([
     apiRequest('/api/ledger'), apiRequest('/api/credentials'), apiRequest('/api/access-keys'), apiRequest('/api/pools'), apiRequest('/api/reserve-health'),
-    currentUser.role === 'platform_owner' ? apiRequest('/api/admin/overview') : Promise.resolve(null)
+    currentUser.role === 'platform_owner' ? apiRequest('/api/admin/overview') : Promise.resolve(null), apiRequest('/api/rates')
   ]);
   ledgerEntries.splice(0, ledgerEntries.length, ...ledger.entries
     .filter((entry) => ['credit', 'pilot_credit', 'signup_grant', 'debit'].includes(entry.kind))
@@ -842,6 +925,9 @@ async function syncServerState() {
   availablePools = new Map((pools.pools || []).map((pool) => [pool.id, pool]));
   reserveHealth = health;
   companyOverview = admin;
+  rateMetadata = rates;
+  modelRates = rates.rates || [];
+  contributionWeights = Object.fromEntries(modelRates.map((rate) => [rate.model, rate.acu_per_basis / rate.token_basis]));
   const latestNode = hostedCredentials[0];
   if (latestNode) {
     contributionReady = true;
@@ -852,6 +938,7 @@ async function syncServerState() {
   renderContributionState();
   renderLiveCapacity();
   renderReserveHealth();
+  renderRateBoard();
   renderCompanyOverview();
   renderAccessKeys();
   if (routeWasCalculated) renderRouteResult(false);

@@ -30,6 +30,7 @@ PLATFORM_OWNER_EMAIL = os.environ.get("CAPACITYMESH_OWNER_EMAIL", "").strip().lo
 SIGNUP_GRANT_POOL = os.environ.get("CAPACITYMESH_SIGNUP_GRANT_POOL", "xiaomi-mimo/mimo-v2.5-pro/prepaid")
 SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "0"))
 MAX_COMPLETION_TOKENS = 8192
+RATE_VERSION = "2026-09-15"
 MODEL_WEIGHT_PER_MILLE = {
     "Qwen3-Flash": 350,
     "Qwen3-Max": 1200,
@@ -39,6 +40,8 @@ MODEL_WEIGHT_PER_MILLE = {
     "Claude 3.5 Sonnet": 1600,
     "GPT-4o mini": 600,
     "GPT-4o": 1800,
+    "Mistral Large": 900,
+    "Command R+": 700,
 }
 PROVIDER_CONFIGS = {
     "Alibaba Cloud": {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "protocol": "openai", "models": {"Qwen3-Max": "qwen3-max", "Qwen3-Flash": "qwen3-flash"}},
@@ -250,6 +253,15 @@ class Database(object):
             connection.execute("ALTER TABLE inference_requests ADD COLUMN capacity_reserved_tokens INTEGER NOT NULL DEFAULT 0")
         if "request_json" not in columns:
             connection.execute("ALTER TABLE inference_requests ADD COLUMN request_json TEXT")
+        if "rate_per_mille" not in columns:
+            connection.execute("ALTER TABLE inference_requests ADD COLUMN rate_per_mille INTEGER NOT NULL DEFAULT 1000")
+        if "rate_version" not in columns:
+            connection.execute("ALTER TABLE inference_requests ADD COLUMN rate_version TEXT NOT NULL DEFAULT 'legacy'")
+        for model, weight in MODEL_WEIGHT_PER_MILLE.items():
+            connection.execute(
+                "UPDATE inference_requests SET rate_per_mille = ?, rate_version = 'pre-versioned' WHERE rate_version = 'legacy' AND pool LIKE ?",
+                (weight, "%/" + slug(model) + "/%"),
+            )
         user_columns = {row["name"] for row in connection.execute("PRAGMA table_info(users)").fetchall()}
         if "role" not in user_columns:
             connection.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'member'")
@@ -607,6 +619,31 @@ class CapacityMeshApp(object):
         connection.close()
         return {"pools": list(grouped.values())}
 
+    def model_rates(self):
+        rates = []
+        for provider, config in self.provider_configs.items():
+            for model in config["models"]:
+                weight = MODEL_WEIGHT_PER_MILLE.get(model)
+                if weight is None:
+                    continue
+                rates.append({
+                    "provider": provider,
+                    "model": model,
+                    "token_basis": 1000,
+                    "acu_per_basis": weight,
+                    "million_tokens_acu": weight * 1000,
+                    "tokens_per_acu_numerator": 1000,
+                    "tokens_per_acu_denominator": weight,
+                })
+        return {
+            "version": RATE_VERSION,
+            "unit": "ACU",
+            "source": "platform_settlement_weight",
+            "non_monetary": True,
+            "rounding": "ceil",
+            "rates": sorted(rates, key=lambda item: (item["provider"], item["model"])),
+        }
+
     def reserve_health(self, user):
         connection = self.db.connect()
         capacity = self.capacity_pools(connection)
@@ -794,8 +831,12 @@ class CapacityMeshApp(object):
             if self.db.balance(connection, user["id"], pool) < reserved:
                 raise ApiError(402, "INSUFFICIENT_ACU", "该容量池 ACU 余额不足")
             connection.execute(
-                "INSERT INTO inference_requests (id, requester_id, pool, prompt, max_tokens, reserved_credits, status, idempotency_key, created_at, request_json) VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)",
-                (request_id, user["id"], pool, prompt, max_tokens, reserved, idempotency_key, now(), json.dumps(request_payload, ensure_ascii=False) if request_payload else None),
+                """INSERT INTO inference_requests
+                   (id, requester_id, pool, prompt, max_tokens, reserved_credits, status, idempotency_key,
+                    created_at, request_json, rate_per_mille, rate_version)
+                   VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?)""",
+                (request_id, user["id"], pool, prompt, max_tokens, reserved, idempotency_key, now(),
+                 json.dumps(request_payload, ensure_ascii=False) if request_payload else None, weight, RATE_VERSION),
             )
             connection.execute(
                 "INSERT INTO ledger_entries VALUES (?, ?, ?, 'hold', ?, ?, NULL, ?)",
@@ -1110,8 +1151,6 @@ class CapacityMeshApp(object):
         response = body.get("response")
         if not request_id or not provider_receipt_id or input_tokens < 0 or output_tokens < 0 or response is None:
             raise ApiError(400, "INVALID_RECEIPT", "回执字段不完整")
-        weight = MODEL_WEIGHT_PER_MILLE.get(node["model"], 1000)
-        actual = ((input_tokens + output_tokens) * weight + 999) // 1000
         receipt_id = "rcp_" + uuid.uuid4().hex
         connection = self.db.connect()
         try:
@@ -1119,6 +1158,8 @@ class CapacityMeshApp(object):
             request = connection.execute("SELECT * FROM inference_requests WHERE id = ?", (request_id,)).fetchone()
             if not request or request["node_id"] != node["id"]:
                 raise ApiError(404, "ASSIGNMENT_NOT_FOUND", "节点未获分配该请求")
+            weight = int(request["rate_per_mille"] or MODEL_WEIGHT_PER_MILLE.get(node["model"], 1000))
+            actual = ((input_tokens + output_tokens) * weight + 999) // 1000
             existing = connection.execute("SELECT id FROM receipts WHERE provider = ? AND provider_receipt_id = ?", (node["provider"], provider_receipt_id)).fetchone()
             if existing:
                 connection.rollback()
@@ -1275,6 +1316,8 @@ class Handler(BaseHTTPRequestHandler):
         app = self.server.app
         if self.command == "GET" and path == "/api/health":
             return 200, {"status": "ok", "service": "capacitymesh-api", "time": now()}, {}
+        if self.command == "GET" and path == "/api/rates":
+            return 200, app.model_rates(), {}
         if self.command == "POST" and path == "/api/auth/register":
             result = app.register(body)
             secure = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""

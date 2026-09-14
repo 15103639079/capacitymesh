@@ -9,7 +9,7 @@ from http.cookiejar import CookieJar
 from urllib.error import HTTPError
 from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 
-from app import ApiError, CapacityMeshApp, Handler, ThreadingServer, MIMO_TOKEN_PLAN_URL, now
+from app import ApiError, CapacityMeshApp, Handler, ThreadingServer, MIMO_TOKEN_PLAN_URL, RATE_VERSION, now
 
 
 class ApiClient(object):
@@ -93,6 +93,10 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             "pool": node["pool"], "prompt": "ignored duplicate", "max_tokens": 64,
         }, headers)
         self.assertEqual((duplicate_status, duplicate["id"]), (202, inference["id"]))
+        connection = self.app.db.connect()
+        frozen_rate = connection.execute("SELECT rate_per_mille, rate_version FROM inference_requests WHERE id = ?", (inference["id"],)).fetchone()
+        connection.close()
+        self.assertEqual((frozen_rate["rate_per_mille"], frozen_rate["rate_version"]), (700, RATE_VERSION))
 
         node_headers = {"Authorization": "Node " + node["node_token"]}
         poll_status, polled = ApiClient(self.base_url).call("POST", "/api/nodes/poll", {}, node_headers)
@@ -134,6 +138,10 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         connection.close()
 
     def test_auth_and_balance_guards(self):
+        rates_status, rates = ApiClient(self.base_url).call("GET", "/api/rates")
+        by_model = {item["model"]: item for item in rates["rates"]}
+        self.assertEqual((rates_status, rates["version"], rates["non_monetary"], len(rates["rates"])), (200, RATE_VERSION, True, 10))
+        self.assertEqual((by_model["Mistral Large"]["acu_per_basis"], by_model["Command R+"]["acu_per_basis"]), (900, 700))
         client, _ = self.register("guard@example.com")
         bad_status, bad = client.call("POST", "/api/inference", {"pool": "x/y/prepaid", "prompt": "x"})
         self.assertEqual((bad_status, bad["error"]["code"]), (400, "IDEMPOTENCY_KEY_REQUIRED"))
