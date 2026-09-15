@@ -97,6 +97,25 @@ MODEL_CATALOG = [
     ("Cohere", "Command R+", "command-r-plus-08-2024", None, None, "USD", "integrated"),
     ("Xiaomi MiMo", "MiMo-V2.5", "mimo-v2.5", None, None, "CNY", "integrated"),
     ("Xiaomi MiMo", "MiMo-V2.5-Pro", "mimo-v2.5-pro", None, None, "CNY", "integrated"),
+    # xAI official Text API short-context pricing.
+    ("xAI", "Grok 4.6", "grok-4.6", 2, 6, "USD", "reference"),
+    ("xAI", "Grok Build 0.1", "grok-build-0.1", 1, 2, "USD", "reference"),
+    ("xAI", "Grok 4.5", "grok-4.5", 2, 6, "USD", "reference"),
+    ("xAI", "Grok 4.3", "grok-4.3", 1.25, 2.5, "USD", "reference"),
+    ("xAI", "Grok 4.20 Multi-Agent", "grok-4.20-multi-agent-0309", 1.25, 2.5, "USD", "reference"),
+    ("xAI", "Grok 4.20 Reasoning", "grok-4.20-0309-reasoning", 1.25, 2.5, "USD", "reference"),
+    ("xAI", "Grok 4.20 Non-Reasoning", "grok-4.20-0309-non-reasoning", 1.25, 2.5, "USD", "reference"),
+    # Chinese subscription/API catalogs: inventory is official, but no stable comparable unit price was published.
+    ("Zhipu AI", "GLM-5.2", "glm-5.2", None, None, "CNY", "reference"),
+    ("Zhipu AI", "GLM-5 Turbo", "glm-5-turbo", None, None, "CNY", "reference"),
+    ("Zhipu AI", "GLM-4.7", "glm-4.7", None, None, "CNY", "reference"),
+    ("Moonshot AI", "Kimi K3", "kimi-k3", None, None, "CNY", "reference"),
+    ("Moonshot AI", "Kimi K2.6", "kimi-k2.6", None, None, "CNY", "reference"),
+    ("Moonshot AI", "Kimi K2.5", "kimi-k2.5", None, None, "CNY", "reference"),
+    ("Volcano Ark", "Doubao Seed Evolving", "doubao-seed-evolving", 6, 30, "CNY", "reference"),
+    ("Volcano Ark", "Doubao Seed 2.1 Pro", "doubao-seed-2.1-pro", None, None, "CNY", "reference"),
+    ("Volcano Ark", "Doubao Seed 2.1 Turbo", "doubao-seed-2.1-turbo", None, None, "CNY", "reference"),
+    ("Volcano Ark", "Doubao Seed 2.0 Lite", "doubao-seed-2-0-lite", None, None, "CNY", "reference"),
 ]
 MODEL_CATALOG_SOURCES = {
     "OpenAI": "https://developers.openai.com/api/docs/pricing",
@@ -108,6 +127,10 @@ MODEL_CATALOG_SOURCES = {
     "MiniMax": "https://platform.minimaxi.com/docs/guides/pricing-paygo",
     "Cohere": "https://docs.cohere.com/docs/models",
     "Xiaomi MiMo": "https://platform.mimo.ai/",
+    "xAI": "https://docs.x.ai/developers/pricing",
+    "Zhipu AI": "https://open.bigmodel.cn/glm-coding",
+    "Moonshot AI": "https://platform.moonshot.cn/docs",
+    "Volcano Ark": "https://www.volcengine.com/docs/82379/1554711",
 }
 PROVIDER_CONFIGS = {
     "Alibaba Cloud": {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "protocol": "openai", "models": {"Qwen3-Max": "qwen3-max", "Qwen3-Flash": "qwen3-flash"}},
