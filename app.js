@@ -792,7 +792,7 @@ function renderRateBoard() {
         const row = document.createElement('div'); row.className = 'rate-row';
         const identity = document.createElement('div');
         const model = document.createElement('strong'); model.textContent = rate.model;
-        const provider = document.createElement('small'); provider.textContent = `${rate.provider} · ${rate.api_model}`;
+        const provider = document.createElement('a'); provider.className = 'rate-source'; provider.href = rate.source_url; provider.target = '_blank'; provider.rel = 'noopener noreferrer'; provider.textContent = `${rate.provider} · ${rate.api_model} ↗`;
         const badge = document.createElement('em'); badge.className = `rate-status ${rate.status}`; badge.textContent = translate(rate.status === 'integrated' ? 'catalogIntegrated' : 'catalogPending');
         identity.append(model, provider, badge);
         const hasPrice = rate.input_price_per_million !== null && rate.output_price_per_million !== null;
