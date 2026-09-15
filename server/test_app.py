@@ -141,12 +141,14 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         rates_status, rates = ApiClient(self.base_url).call("GET", "/api/rates")
         by_model = {item["model"]: item for item in rates["rates"]}
         self.assertEqual((rates_status, rates["version"], rates["non_monetary"], len(rates["rates"])), (200, RATE_VERSION, True, 10))
-        self.assertEqual((rates["catalog_version"], len(rates["catalog"]), rates["catalog_methodology"]["settlement_unchanged"]), (RATE_VERSION, 66, True))
+        self.assertEqual((rates["catalog_version"], len(rates["catalog"]), len(rates["plans"]), rates["catalog_methodology"]["settlement_unchanged"]), (RATE_VERSION, 71, 7, True))
         catalog = {item["api_model"]: item for item in rates["catalog"]}
         self.assertEqual(catalog["gpt-5.6-sol"]["reference_acu_per_thousand"], 8000)
         self.assertEqual(catalog["deepseek-v4-pro"]["reference_acu_per_thousand"], 1980)
         self.assertEqual(catalog["command-a-plus-05-2026"]["reference_acu_per_thousand"], None)
         self.assertEqual(catalog["grok-4.6"]["reference_acu_per_thousand"], 3000)
+        self.assertEqual(catalog["gemini-3.8-flash"]["reference_acu_per_thousand"], 1500)
+        self.assertEqual(rates["plans"][0]["eligibility"], "restricted")
         self.assertEqual((by_model["Mistral Large"]["acu_per_basis"], by_model["Command R+"]["acu_per_basis"]), (900, 700))
         client, _ = self.register("guard@example.com")
         bad_status, bad = client.call("POST", "/api/inference", {"pool": "x/y/prepaid", "prompt": "x"})

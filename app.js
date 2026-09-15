@@ -65,6 +65,8 @@ const rateConversionOutput = document.querySelector('#rate-conversion-output');
 const rateTable = document.querySelector('#rate-table');
 const rateProviderFilter = document.querySelector('#rate-provider-filter');
 const rateCatalogCount = document.querySelector('#rate-catalog-count');
+const planCatalogElement = document.querySelector('#plan-catalog');
+const planCatalogCount = document.querySelector('#plan-catalog-count');
 const membersNavLabel = document.querySelector('#members-nav-label');
 const companyViewKicker = document.querySelector('#company-view-kicker');
 const companyViewTitle = document.querySelector('#company-view-title');
@@ -97,6 +99,7 @@ let reserveHealth = null;
 let companyOverview = null;
 let modelRates = [];
 let modelCatalog = [];
+let planCatalog = [];
 let rateMetadata = null;
 
 function rememberUser(user) {
@@ -359,6 +362,16 @@ Object.assign(i18n.fr, {officialCatalog:'Catalogue officiel de référence',filt
 Object.assign(i18n.es, {officialCatalog:'Catálogo oficial de referencia',filterProvider:'Filtrar proveedor',allProviders:'Todos los proveedores',catalogCount:'modelos comparables',catalogOfficialPrice:'Precio oficial / 1 M tokens',catalogReferenceRate:'ACU de referencia / 1.000 tokens',catalogIntegrated:'Integrado',catalogPending:'Pendiente',priceUnavailable:'Sin precio público estable',catalogMethod:'El ACU de referencia combina 75 % entrada + 25 % salida al precio estándar. CNY usa el cambio de auditoría fijado por versión y no altera la liquidación.'});
 Object.assign(i18n.pt, {officialCatalog:'Catálogo oficial de referência',filterProvider:'Filtrar provedor',allProviders:'Todos os provedores',catalogCount:'modelos comparáveis',catalogOfficialPrice:'Preço oficial / 1 mi. tokens',catalogReferenceRate:'ACU de referência / 1.000 tokens',catalogIntegrated:'Integrado',catalogPending:'Pendente',priceUnavailable:'Sem preço público estável',catalogMethod:'O ACU de referência combina 75% entrada + 25% saída no preço padrão. CNY usa câmbio de auditoria fixado por versão e não altera a liquidação.'});
 Object.assign(i18n.it, {officialCatalog:'Catalogo ufficiale di riferimento',filterProvider:'Filtra provider',allProviders:'Tutti i provider',catalogCount:'modelli confrontabili',catalogOfficialPrice:'Prezzo ufficiale / 1 M token',catalogReferenceRate:'ACU di riferimento / 1.000 token',catalogIntegrated:'Integrato',catalogPending:'In attesa',priceUnavailable:'Nessun prezzo pubblico stabile',catalogMethod:'L’ACU di riferimento combina 75% input + 25% output al prezzo standard. CNY usa il cambio di audit fissato per versione e non cambia il saldo reale.'});
+Object.assign(i18n['zh-CN'], {planCatalog:'API 套餐与容量产品',planCatalogCopy:'套餐按厂商原始计量单位展示；只有明确允许代理调度的 API 余额或企业容量才能进入公共池。',planCount:'种产品',planPrice:'官方价格',planQuota:'额度规则',planModels:'适用模型',planCredential:'密钥类型',planRestricted:'仅本人使用 · 不可进公共池',planReview:'需条款审核',planContract:'企业签约容量',perMonth:'每月',perDay:'每日',perPoints:'每 1,000 积分',payg:'按量计费'});
+Object.assign(i18n['zh-TW'], {planCatalog:'API 套餐與容量產品',planCatalogCopy:'套餐依廠商原始計量單位顯示；僅明確允許代理調度的 API 餘額或企業容量可進入公共池。',planCount:'種產品',planPrice:'官方價格',planQuota:'額度規則',planModels:'適用模型',planCredential:'金鑰類型',planRestricted:'僅本人使用 · 不可進公共池',planReview:'需條款審核',planContract:'企業簽約容量',perMonth:'每月',perDay:'每日',perPoints:'每 1,000 積分',payg:'按量計費'});
+Object.assign(i18n.en, {planCatalog:'API plans and capacity products',planCatalogCopy:'Plans retain provider-native units. Only API balances or enterprise capacity that explicitly permit delegated routing may enter the public pool.',planCount:'products',planPrice:'Official price',planQuota:'Quota rule',planModels:'Models',planCredential:'Credential',planRestricted:'Personal use only · public pool blocked',planReview:'Terms review required',planContract:'Enterprise contracted capacity',perMonth:'per month',perDay:'per day',perPoints:'per 1,000 points',payg:'pay as you go'});
+Object.assign(i18n.ja, {planCatalog:'API プランと容量商品',planCatalogCopy:'プランは提供元の単位で表示し、代理調度を明示的に許可する API 残高または企業容量のみ共有プールに参加できます。',planCount:'商品',planPrice:'公式価格',planQuota:'上限ルール',planModels:'対象モデル',planCredential:'キー種別',planRestricted:'本人利用のみ · 共有不可',planReview:'規約審査が必要',planContract:'企業契約容量',perMonth:'月額',perDay:'日額',perPoints:'1,000ポイントごと',payg:'従量課金'});
+Object.assign(i18n.ko, {planCatalog:'API 요금제 및 용량 상품',planCatalogCopy:'공급자 원래 단위로 표시하며 위임 라우팅을 명시적으로 허용한 API 잔액이나 기업 용량만 공용 풀에 참여할 수 있습니다.',planCount:'개 상품',planPrice:'공식 가격',planQuota:'한도 규칙',planModels:'지원 모델',planCredential:'키 유형',planRestricted:'본인 전용 · 공용 풀 불가',planReview:'약관 검토 필요',planContract:'기업 계약 용량',perMonth:'월',perDay:'일',perPoints:'1,000 포인트당',payg:'사용량 기반'});
+Object.assign(i18n.de, {planCatalog:'API-Tarife und Kapazitätsprodukte',planCatalogCopy:'Tarife bleiben in Anbietereinheiten. Nur ausdrücklich delegierbare API-Guthaben oder Unternehmenskapazität dürfen in den öffentlichen Pool.',planCount:'Produkte',planPrice:'Offizieller Preis',planQuota:'Kontingentregel',planModels:'Modelle',planCredential:'Schlüsseltyp',planRestricted:'Nur Eigennutzung · kein öffentlicher Pool',planReview:'AGB-Prüfung nötig',planContract:'Vertragskapazität',perMonth:'pro Monat',perDay:'pro Tag',perPoints:'pro 1.000 Punkte',payg:'nutzungsabhängig'});
+Object.assign(i18n.fr, {planCatalog:'Forfaits API et produits de capacité',planCatalogCopy:'Les unités d’origine sont conservées. Seuls les soldes API ou capacités d’entreprise autorisant explicitement le routage délégué rejoignent le pool public.',planCount:'produits',planPrice:'Prix officiel',planQuota:'Règle de quota',planModels:'Modèles',planCredential:'Type de clé',planRestricted:'Usage personnel · pool public interdit',planReview:'Examen des conditions requis',planContract:'Capacité sous contrat',perMonth:'par mois',perDay:'par jour',perPoints:'par 1 000 points',payg:'à l’usage'});
+Object.assign(i18n.es, {planCatalog:'Planes API y productos de capacidad',planCatalogCopy:'Se conservan las unidades del proveedor. Solo saldos API o capacidad empresarial que permitan enrutamiento delegado pueden entrar al fondo público.',planCount:'productos',planPrice:'Precio oficial',planQuota:'Regla de cuota',planModels:'Modelos',planCredential:'Tipo de clave',planRestricted:'Solo uso personal · fondo público bloqueado',planReview:'Requiere revisar términos',planContract:'Capacidad contratada',perMonth:'al mes',perDay:'al día',perPoints:'por 1.000 puntos',payg:'pago por uso'});
+Object.assign(i18n.pt, {planCatalog:'Planos de API e produtos de capacidade',planCatalogCopy:'As unidades originais são mantidas. Só saldos API ou capacidade empresarial que permitam roteamento delegado entram no pool público.',planCount:'produtos',planPrice:'Preço oficial',planQuota:'Regra de cota',planModels:'Modelos',planCredential:'Tipo de chave',planRestricted:'Uso pessoal · pool público bloqueado',planReview:'Revisão de termos necessária',planContract:'Capacidade contratada',perMonth:'por mês',perDay:'por dia',perPoints:'por 1.000 pontos',payg:'por uso'});
+Object.assign(i18n.it, {planCatalog:'Piani API e prodotti di capacità',planCatalogCopy:'Le unità del provider restano invariate. Solo saldi API o capacità aziendale che consentono il routing delegato entrano nel pool pubblico.',planCount:'prodotti',planPrice:'Prezzo ufficiale',planQuota:'Regola quota',planModels:'Modelli',planCredential:'Tipo chiave',planRestricted:'Solo uso personale · pool pubblico bloccato',planReview:'Verifica termini richiesta',planContract:'Capacità contrattuale',perMonth:'al mese',perDay:'al giorno',perPoints:'per 1.000 punti',payg:'a consumo'});
 Object.assign(i18n['zh-CN'], {tokenizerBoundary:'不同供应商的 tokenizer 计数口径不同，因此这是服务归一化比率，不代表不同模型的原始 token 完全等价。'});
 Object.assign(i18n['zh-TW'], {tokenizerBoundary:'不同供應商的 tokenizer 計數不同，因此這是服務歸一化比率，不代表原始 token 完全等價。'});
 Object.assign(i18n.en, {tokenizerBoundary:'Provider tokenizers count differently, so this is a service-normalization rate; raw tokens from different models are not perfectly equivalent.'});
@@ -809,6 +822,30 @@ function renderRateBoard() {
       });
     }
   }
+  if (planCatalogElement) {
+    planCatalogElement.replaceChildren();
+    if (planCatalogCount) planCatalogCount.textContent = `${planCatalog.length} ${translate('planCount')}`;
+    planCatalog.forEach((plan) => {
+      const card = document.createElement('article'); card.className = `plan-card ${plan.eligibility}`;
+      const head = document.createElement('div'); head.className = 'plan-card-head';
+      const title = document.createElement('div');
+      const provider = document.createElement('small'); provider.textContent = plan.provider;
+      const name = document.createElement('strong'); name.textContent = plan.plan;
+      title.append(provider, name);
+      const status = document.createElement('span'); status.className = 'plan-eligibility';
+      status.textContent = translate(plan.eligibility === 'restricted' ? 'planRestricted' : plan.eligibility === 'contract' ? 'planContract' : 'planReview');
+      head.append(title, status);
+      const periodKey = plan.period === 'month' ? 'perMonth' : plan.period === 'day' ? 'perDay' : plan.period === '1000_points' ? 'perPoints' : 'payg';
+      const price = plan.price === null ? translate(periodKey) : `${plan.currency} ${Number(plan.price).toLocaleString(currentLocale)} · ${translate(periodKey)}`;
+      const facts = document.createElement('dl');
+      [[translate('planPrice'), price], [translate('planQuota'), plan.quota], [translate('planModels'), plan.models], [translate('planCredential'), plan.credential]].forEach(([label, value]) => {
+        const item = document.createElement('div'); const key = document.createElement('dt'); const detail = document.createElement('dd');
+        key.textContent = label; detail.textContent = value; item.append(key, detail); facts.append(item);
+      });
+      const source = document.createElement('a'); source.href = plan.source_url; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = `${plan.provider} ↗`;
+      card.append(head, facts, source); planCatalogElement.append(card);
+    });
+  }
   updateRateConversion();
 }
 
@@ -959,6 +996,7 @@ async function syncServerState() {
   rateMetadata = rates;
   modelRates = rates.rates || [];
   modelCatalog = rates.catalog || [];
+  planCatalog = rates.plans || [];
   contributionWeights = Object.fromEntries(modelRates.map((rate) => [rate.model, rate.acu_per_basis / rate.token_basis]));
   const latestNode = hostedCredentials[0];
   if (latestNode) {

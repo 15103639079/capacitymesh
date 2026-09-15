@@ -52,6 +52,7 @@ MODEL_CATALOG = [
     ("OpenAI", "GPT-5.6 Sol", "gpt-5.6-sol", 4, 20, "USD", "reference"),
     ("OpenAI", "GPT-5.6 Terra", "gpt-5.6-terra", 2, 12, "USD", "reference"),
     ("OpenAI", "GPT-5.6 Luna", "gpt-5.6-luna", 0.2, 1.2, "USD", "reference"),
+    ("OpenAI", "GPT-5.6 Cyber", "gpt-5.6-cyber", 12.5, 75, "USD", "reference"),
     ("OpenAI", "GPT-4o", "gpt-4o", 2.5, 10, "USD", "integrated"),
     ("OpenAI", "GPT-4o mini", "gpt-4o-mini", 0.15, 0.6, "USD", "integrated"),
     ("Anthropic", "Claude Fable 5.1", "claude-fable-5-1", 10, 50, "USD", "reference"),
@@ -63,6 +64,8 @@ MODEL_CATALOG = [
     ("Anthropic", "Claude Sonnet 4.6", "claude-sonnet-4-6", 3, 15, "USD", "reference"),
     ("Anthropic", "Claude Sonnet 4.5", "claude-sonnet-4-5", 3, 15, "USD", "reference"),
     ("Anthropic", "Claude Haiku 4.5", "claude-haiku-4-5", 1, 5, "USD", "reference"),
+    ("Google", "Gemini 3.8 Flash", "gemini-3.8-flash", 0.75, 3.75, "USD", "reference"),
+    ("Google", "Gemini 3.7 Flash", "gemini-3.7-flash", 0.75, 3.75, "USD", "reference"),
     ("Google", "Gemini 3.6 Flash", "gemini-3.6-flash", 0.75, 3.75, "USD", "reference"),
     ("Google", "Gemini 3.5 Flash", "gemini-3.5-flash", 1.5, 9, "USD", "reference"),
     ("Google", "Gemini 3.5 Flash-Lite", "gemini-3.5-flash-lite", 0.3, 2.5, "USD", "reference"),
@@ -84,6 +87,8 @@ MODEL_CATALOG = [
     ("Alibaba Cloud", "Qwen3.7 Max", "qwen3.7-max", 12, 36, "CNY", "reference"),
     ("Alibaba Cloud", "Qwen3-Max", "qwen3-max", 2.5, 10, "CNY", "integrated"),
     ("Alibaba Cloud", "Qwen3-Flash", "qwen3-flash", 0.15, 1.5, "CNY", "integrated"),
+    ("Alibaba Cloud", "Qwen3 Coder Plus", "qwen3-coder-plus", 4, 16, "CNY", "reference"),
+    ("Alibaba Cloud", "Qwen3 Coder Flash", "qwen3-coder-flash", 1, 4, "CNY", "reference"),
     ("MiniMax", "MiniMax M2.7", "MiniMax-M2.7", 2.1, 8.4, "CNY", "reference"),
     ("MiniMax", "MiniMax M2.7 Highspeed", "MiniMax-M2.7-highspeed", 4.2, 16.8, "CNY", "reference"),
     ("MiniMax", "MiniMax M2.5", "MiniMax-M2.5", 2.1, 8.4, "CNY", "reference"),
@@ -132,6 +137,50 @@ MODEL_CATALOG_SOURCES = {
     "Moonshot AI": "https://platform.moonshot.cn/docs",
     "Volcano Ark": "https://www.volcengine.com/docs/82379/1554711",
 }
+PLAN_CATALOG = [
+    {
+        "provider": "Alibaba Cloud", "plan": "Coding Plan Pro", "price": 200, "currency": "CNY", "period": "month",
+        "quota": "6,000 requests / 5h · 45,000 / week · 90,000 / month", "credential": "sk-sp-",
+        "eligibility": "restricted", "models": "Qwen · GLM · Kimi · MiniMax",
+        "source_url": "https://help.aliyun.com/en/model-studio/coding-plan",
+    },
+    {
+        "provider": "Alibaba Cloud", "plan": "Throughput Reservation", "price": None, "currency": "CNY", "period": "day",
+        "quota": "Prepaid input/output TPM · model-specific", "credential": "reserved model code",
+        "eligibility": "contract", "models": "Qwen · GLM · DeepSeek · Kimi",
+        "source_url": "https://help.aliyun.com/en/model-studio/tpm-reservation",
+    },
+    {
+        "provider": "MiniMax", "plan": "Token Plan Plus", "price": 49, "currency": "CNY", "period": "month",
+        "quota": "5h window + weekly window · 3–4 Agents", "credential": "subscription key",
+        "eligibility": "restricted", "models": "MiniMax multimodal catalog",
+        "source_url": "https://platform.minimax.cn/docs/token-plan/faq",
+    },
+    {
+        "provider": "MiniMax", "plan": "Token Plan Max", "price": 119, "currency": "CNY", "period": "month",
+        "quota": "5h window + weekly window · 4–5 Agents", "credential": "subscription key",
+        "eligibility": "restricted", "models": "MiniMax multimodal catalog",
+        "source_url": "https://platform.minimax.cn/docs/token-plan/faq",
+    },
+    {
+        "provider": "MiniMax", "plan": "Token Plan Ultra", "price": 469, "currency": "CNY", "period": "month",
+        "quota": "5h window + weekly window · 6–7 Agents", "credential": "subscription key",
+        "eligibility": "restricted", "models": "MiniMax multimodal catalog",
+        "source_url": "https://platform.minimax.cn/docs/token-plan/faq",
+    },
+    {
+        "provider": "MiniMax", "plan": "Purchased Credits", "price": 7, "currency": "CNY", "period": "1000_points",
+        "quota": "1,000 points = CNY 7 · catalog-price deduction", "credential": "subscription key",
+        "eligibility": "review", "models": "MiniMax Token Plan coverage",
+        "source_url": "https://platform.minimax.cn/docs/token-plan/faq",
+    },
+    {
+        "provider": "Google", "plan": "Gemini Paid API", "price": None, "currency": "USD", "period": "payg",
+        "quota": "Prepaid, then pay-as-you-go · per-model token pricing", "credential": "API key",
+        "eligibility": "review", "models": "Gemini API catalog",
+        "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    },
+]
 PROVIDER_CONFIGS = {
     "Alibaba Cloud": {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "protocol": "openai", "models": {"Qwen3-Max": "qwen3-max", "Qwen3-Flash": "qwen3-flash"}},
     "Xiaomi MiMo": {"base_url": "https://api.xiaomimimo.com/v1", "protocol": "openai", "models": {"MiMo-V2.5-Pro": "mimo-v2.5-pro", "MiMo-V2.5": "mimo-v2.5"}},
@@ -750,6 +799,7 @@ class CapacityMeshApp(object):
             "rounding": "ceil",
             "rates": sorted(rates, key=lambda item: (item["provider"], item["model"])),
             "catalog": sorted(catalog, key=lambda item: (item["provider"], item["model"])),
+            "plans": PLAN_CATALOG,
             "catalog_methodology": {
                 "workload_mix": "75% input + 25% output",
                 "usd_index": "1 USD per million blended tokens = 1000 reference ACU per 1000 tokens",
