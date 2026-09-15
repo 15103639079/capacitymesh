@@ -63,6 +63,8 @@ const rateTokenInput = document.querySelector('#rate-token-input');
 const rateModelSelect = document.querySelector('#rate-model-select');
 const rateConversionOutput = document.querySelector('#rate-conversion-output');
 const rateTable = document.querySelector('#rate-table');
+const rateProviderFilter = document.querySelector('#rate-provider-filter');
+const rateCatalogCount = document.querySelector('#rate-catalog-count');
 const membersNavLabel = document.querySelector('#members-nav-label');
 const companyViewKicker = document.querySelector('#company-view-kicker');
 const companyViewTitle = document.querySelector('#company-view-title');
@@ -94,6 +96,7 @@ let availablePools = new Map();
 let reserveHealth = null;
 let companyOverview = null;
 let modelRates = [];
+let modelCatalog = [];
 let rateMetadata = null;
 
 function rememberUser(user) {
@@ -346,6 +349,16 @@ Object.assign(i18n.fr, {rateBoardLabel:'BARÈME ACU',rateBoardTitle:'Taux Token 
 Object.assign(i18n.es, {rateBoardLabel:'TABLA DE CONVERSIÓN ACU',rateBoardTitle:'Tasas Token / ACU por modelo',rateBoardCopy:'Se presenta como una tabla de divisas para comparar, pero solo normaliza el consumo del modelo; no es un precio monetario.',tokenAmount:'Cantidad de tokens',selectRateModel:'Modelo',estimatedAcu:'Conversión',rateBoundary:'La liquidación redondea hacia arriba y congela la versión por solicitud. ACU no genera intereses, ganancias cambiarias ni valor en efectivo.',rateModel:'Proveedor / modelo',perThousandToken:'Por 1.000 tokens',tokensPerAcu:'1 ACU equivale aprox.',perMillionToken:'Por 1 M de tokens',rateUnavailable:'No hay tasas disponibles'});
 Object.assign(i18n.pt, {rateBoardLabel:'TABELA DE CONVERSÃO ACU',rateBoardTitle:'Taxas Token / ACU por modelo',rateBoardCopy:'Exibida como uma tabela cambial para comparação, mas apenas normaliza o consumo do modelo; não é preço monetário.',tokenAmount:'Quantidade de tokens',selectRateModel:'Modelo',estimatedAcu:'Conversão',rateBoundary:'A liquidação arredonda para cima e fixa a versão por solicitação. ACU não rende juros, ganho cambial ou valor em dinheiro.',rateModel:'Provedor / modelo',perThousandToken:'Por 1.000 tokens',tokensPerAcu:'1 ACU equivale a aprox.',perMillionToken:'Por 1 mi. de tokens',rateUnavailable:'Sem taxas disponíveis'});
 Object.assign(i18n.it, {rateBoardLabel:'TABELLA DI CONVERSIONE ACU',rateBoardTitle:'Tassi Token / ACU per modello',rateBoardCopy:'Presentata come una tabella valutaria per il confronto, ma serve solo a normalizzare il consumo dei modelli; non è un prezzo monetario.',tokenAmount:'Quantità di token',selectRateModel:'Modello',estimatedAcu:'Conversione',rateBoundary:'Il saldo arrotonda per eccesso e blocca la versione per richiesta. ACU non produce interessi, guadagni di cambio o valore in contanti.',rateModel:'Provider / modello',perThousandToken:'Per 1.000 token',tokensPerAcu:'1 ACU equivale a circa',perMillionToken:'Per 1 M token',rateUnavailable:'Nessun tasso disponibile'});
+Object.assign(i18n['zh-CN'], {officialCatalog:'官方模型参考目录',filterProvider:'筛选供应商',allProviders:'全部供应商',catalogCount:'个可比模型',catalogOfficialPrice:'官方标准价 / 100万 token',catalogReferenceRate:'参考 ACU / 1,000 token',catalogIntegrated:'已真实接入',catalogPending:'待接入',priceUnavailable:'官方未公开稳定单价',catalogMethod:'参考 ACU 按标准价格的 75% 输入 + 25% 输出计算；人民币价格使用版本中冻结的审计汇率。它是待审核指数，不会自动改变真实结算。'});
+Object.assign(i18n['zh-TW'], {officialCatalog:'官方模型參考目錄',filterProvider:'篩選供應商',allProviders:'全部供應商',catalogCount:'個可比模型',catalogOfficialPrice:'官方標準價 / 百萬 token',catalogReferenceRate:'參考 ACU / 1,000 token',catalogIntegrated:'已實際接入',catalogPending:'待接入',priceUnavailable:'官方未公開穩定單價',catalogMethod:'參考 ACU 以標準價格的 75% 輸入 + 25% 輸出計算；人民幣價格使用版本凍結的審計匯率，不會自動改變實際結算。'});
+Object.assign(i18n.en, {officialCatalog:'Official model reference catalog',filterProvider:'Filter provider',allProviders:'All providers',catalogCount:'comparable models',catalogOfficialPrice:'Official standard / 1M tokens',catalogReferenceRate:'Reference ACU / 1,000 tokens',catalogIntegrated:'Integrated',catalogPending:'Pending integration',priceUnavailable:'No stable public unit price',catalogMethod:'Reference ACU uses a 75% input + 25% output standard-price mix. CNY uses the version-frozen audit FX. This review index never changes live settlement automatically.'});
+Object.assign(i18n.ja, {officialCatalog:'公式モデル参考カタログ',filterProvider:'プロバイダー絞り込み',allProviders:'すべて',catalogCount:'比較可能モデル',catalogOfficialPrice:'公式標準価格 / 100万 token',catalogReferenceRate:'参考 ACU / 1,000 token',catalogIntegrated:'接続済み',catalogPending:'接続待ち',priceUnavailable:'安定した公開単価なし',catalogMethod:'参考 ACU は標準価格の入力75%＋出力25%で算出。CNY は版固定監査レートを使用し、実精算を自動変更しません。'});
+Object.assign(i18n.ko, {officialCatalog:'공식 모델 참고 목록',filterProvider:'공급자 필터',allProviders:'모든 공급자',catalogCount:'비교 가능 모델',catalogOfficialPrice:'공식 표준가 / 100만 token',catalogReferenceRate:'참고 ACU / 1,000 token',catalogIntegrated:'실제 연동',catalogPending:'연동 예정',priceUnavailable:'안정적인 공개 단가 없음',catalogMethod:'참고 ACU는 표준 가격의 입력 75% + 출력 25%로 계산하며 CNY는 버전 고정 감사 환율을 사용합니다. 실제 정산은 자동 변경되지 않습니다.'});
+Object.assign(i18n.de, {officialCatalog:'Offizieller Modellkatalog',filterProvider:'Anbieter filtern',allProviders:'Alle Anbieter',catalogCount:'vergleichbare Modelle',catalogOfficialPrice:'Offizieller Standard / 1 Mio. Token',catalogReferenceRate:'Referenz-ACU / 1.000 Token',catalogIntegrated:'Integriert',catalogPending:'Integration ausstehend',priceUnavailable:'Kein stabiler öffentlicher Preis',catalogMethod:'Referenz-ACU nutzt 75 % Eingabe + 25 % Ausgabe zum Standardpreis; CNY nutzt den versionierten Prüfkurs. Keine automatische Änderung der Abrechnung.'});
+Object.assign(i18n.fr, {officialCatalog:'Catalogue officiel de référence',filterProvider:'Filtrer le fournisseur',allProviders:'Tous les fournisseurs',catalogCount:'modèles comparables',catalogOfficialPrice:'Tarif officiel / 1 M tokens',catalogReferenceRate:'ACU de référence / 1 000 tokens',catalogIntegrated:'Intégré',catalogPending:'Intégration à venir',priceUnavailable:'Aucun tarif public stable',catalogMethod:'L’ACU de référence combine 75 % entrée + 25 % sortie au tarif standard. Le CNY utilise le taux d’audit figé par version, sans modifier automatiquement le règlement.'});
+Object.assign(i18n.es, {officialCatalog:'Catálogo oficial de referencia',filterProvider:'Filtrar proveedor',allProviders:'Todos los proveedores',catalogCount:'modelos comparables',catalogOfficialPrice:'Precio oficial / 1 M tokens',catalogReferenceRate:'ACU de referencia / 1.000 tokens',catalogIntegrated:'Integrado',catalogPending:'Pendiente',priceUnavailable:'Sin precio público estable',catalogMethod:'El ACU de referencia combina 75 % entrada + 25 % salida al precio estándar. CNY usa el cambio de auditoría fijado por versión y no altera la liquidación.'});
+Object.assign(i18n.pt, {officialCatalog:'Catálogo oficial de referência',filterProvider:'Filtrar provedor',allProviders:'Todos os provedores',catalogCount:'modelos comparáveis',catalogOfficialPrice:'Preço oficial / 1 mi. tokens',catalogReferenceRate:'ACU de referência / 1.000 tokens',catalogIntegrated:'Integrado',catalogPending:'Pendente',priceUnavailable:'Sem preço público estável',catalogMethod:'O ACU de referência combina 75% entrada + 25% saída no preço padrão. CNY usa câmbio de auditoria fixado por versão e não altera a liquidação.'});
+Object.assign(i18n.it, {officialCatalog:'Catalogo ufficiale di riferimento',filterProvider:'Filtra provider',allProviders:'Tutti i provider',catalogCount:'modelli confrontabili',catalogOfficialPrice:'Prezzo ufficiale / 1 M token',catalogReferenceRate:'ACU di riferimento / 1.000 token',catalogIntegrated:'Integrato',catalogPending:'In attesa',priceUnavailable:'Nessun prezzo pubblico stabile',catalogMethod:'L’ACU di riferimento combina 75% input + 25% output al prezzo standard. CNY usa il cambio di audit fissato per versione e non cambia il saldo reale.'});
 Object.assign(i18n['zh-CN'], {tokenizerBoundary:'不同供应商的 tokenizer 计数口径不同，因此这是服务归一化比率，不代表不同模型的原始 token 完全等价。'});
 Object.assign(i18n['zh-TW'], {tokenizerBoundary:'不同供應商的 tokenizer 計數不同，因此這是服務歸一化比率，不代表原始 token 完全等價。'});
 Object.assign(i18n.en, {tokenizerBoundary:'Provider tokenizers count differently, so this is a service-normalization rate; raw tokens from different models are not perfectly equivalent.'});
@@ -753,28 +766,43 @@ function renderRateBoard() {
     });
     if (modelRates.some((rate) => rate.model === selected)) rateModelSelect.value = selected;
   }
+  if (rateProviderFilter) {
+    const selectedProvider = rateProviderFilter.value || 'all';
+    const providers = [...new Set(modelCatalog.map((item) => item.provider))].sort();
+    rateProviderFilter.replaceChildren();
+    const all = document.createElement('option'); all.value = 'all'; all.textContent = translate('allProviders'); rateProviderFilter.append(all);
+    providers.forEach((provider) => { const option = document.createElement('option'); option.value = provider; option.textContent = provider; rateProviderFilter.append(option); });
+    if (selectedProvider === 'all' || providers.includes(selectedProvider)) rateProviderFilter.value = selectedProvider;
+  }
   if (rateTable) {
     rateTable.replaceChildren();
-    if (!modelRates.length) {
+    const selectedProvider = rateProviderFilter?.value || 'all';
+    const visibleCatalog = modelCatalog.filter((item) => selectedProvider === 'all' || item.provider === selectedProvider);
+    if (rateCatalogCount) rateCatalogCount.textContent = `${visibleCatalog.length} ${translate('catalogCount')}`;
+    if (!visibleCatalog.length) {
       const empty = document.createElement('div'); empty.className = 'reserve-health-empty'; empty.textContent = translate('rateUnavailable'); rateTable.append(empty);
     } else {
-      const metricLabels = [translate('perThousandToken'), translate('tokensPerAcu'), translate('perMillionToken')];
+      const metricLabels = [translate('catalogOfficialPrice'), translate('catalogReferenceRate')];
       const header = document.createElement('div'); header.className = 'rate-row is-head';
       [translate('rateModel'), ...metricLabels].forEach((label) => {
         const cell = document.createElement('span'); cell.textContent = label; header.append(cell);
       });
       rateTable.append(header);
-      modelRates.forEach((rate) => {
+      visibleCatalog.forEach((rate) => {
         const row = document.createElement('div'); row.className = 'rate-row';
         const identity = document.createElement('div');
         const model = document.createElement('strong'); model.textContent = rate.model;
-        const provider = document.createElement('small'); provider.textContent = rate.provider;
-        identity.append(model, provider);
-        const values = [
-          `${Number(rate.acu_per_basis).toLocaleString(currentLocale)} ACU`,
-          `${(rate.tokens_per_acu_numerator / rate.tokens_per_acu_denominator).toLocaleString(currentLocale, { maximumFractionDigits: 3 })} token`,
-          `${Number(rate.million_tokens_acu).toLocaleString(currentLocale)} ACU`
-        ];
+        const provider = document.createElement('small'); provider.textContent = `${rate.provider} · ${rate.api_model}`;
+        const badge = document.createElement('em'); badge.className = `rate-status ${rate.status}`; badge.textContent = translate(rate.status === 'integrated' ? 'catalogIntegrated' : 'catalogPending');
+        identity.append(model, provider, badge);
+        const hasPrice = rate.input_price_per_million !== null && rate.output_price_per_million !== null;
+        const price = hasPrice
+          ? `${rate.currency} ${Number(rate.input_price_per_million).toLocaleString(currentLocale)} ↑ / ${Number(rate.output_price_per_million).toLocaleString(currentLocale)} ↓`
+          : translate('priceUnavailable');
+        const reference = rate.reference_acu_per_thousand === null
+          ? '—'
+          : `${Number(rate.reference_acu_per_thousand).toLocaleString(currentLocale)} ACU`;
+        const values = [price, reference];
         row.append(identity);
         values.forEach((value, index) => { const cell = document.createElement('b'); cell.dataset.label = metricLabels[index]; cell.textContent = value; row.append(cell); });
         rateTable.append(row);
@@ -783,6 +811,8 @@ function renderRateBoard() {
   }
   updateRateConversion();
 }
+
+rateProviderFilter?.addEventListener('change', renderRateBoard);
 
 function updateRateConversion() {
   if (!rateConversionOutput) return;
@@ -928,6 +958,7 @@ async function syncServerState() {
   companyOverview = admin;
   rateMetadata = rates;
   modelRates = rates.rates || [];
+  modelCatalog = rates.catalog || [];
   contributionWeights = Object.fromEntries(modelRates.map((rate) => [rate.model, rate.acu_per_basis / rate.token_basis]));
   const latestNode = hostedCredentials[0];
   if (latestNode) {

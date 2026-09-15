@@ -31,6 +31,8 @@ SIGNUP_GRANT_POOL = os.environ.get("CAPACITYMESH_SIGNUP_GRANT_POOL", "xiaomi-mim
 SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "0"))
 MAX_COMPLETION_TOKENS = 8192
 RATE_VERSION = "2026-09-15"
+CATALOG_VERSION = "2026-09-15"
+CATALOG_FX_TO_USD = {"USD": 1.0, "CNY": 0.14}
 MODEL_WEIGHT_PER_MILLE = {
     "Qwen3-Flash": 350,
     "Qwen3-Max": 1200,
@@ -42,6 +44,70 @@ MODEL_WEIGHT_PER_MILLE = {
     "GPT-4o": 1800,
     "Mistral Large": 900,
     "Command R+": 700,
+}
+# 官方价格参考目录：只收录可用输入/输出 token 统一比较的文本、推理和代码模型。
+# reference_acu 由接口按 75% 输入 + 25% 输出成本指数计算，不会自动成为结算价。
+MODEL_CATALOG = [
+    ("OpenAI", "GPT-6 Astra", "gpt-6-astra", 10, 50, "USD", "reference"),
+    ("OpenAI", "GPT-5.6 Sol", "gpt-5.6-sol", 4, 20, "USD", "reference"),
+    ("OpenAI", "GPT-5.6 Terra", "gpt-5.6-terra", 2, 12, "USD", "reference"),
+    ("OpenAI", "GPT-5.6 Luna", "gpt-5.6-luna", 0.2, 1.2, "USD", "reference"),
+    ("OpenAI", "GPT-4o", "gpt-4o", 2.5, 10, "USD", "integrated"),
+    ("OpenAI", "GPT-4o mini", "gpt-4o-mini", 0.15, 0.6, "USD", "integrated"),
+    ("Anthropic", "Claude Fable 5.1", "claude-fable-5-1", 10, 50, "USD", "reference"),
+    ("Anthropic", "Claude Opus 5", "claude-opus-5", 5, 25, "USD", "reference"),
+    ("Anthropic", "Claude Opus 4.8", "claude-opus-4-8", 5, 25, "USD", "reference"),
+    ("Anthropic", "Claude Opus 4.7", "claude-opus-4-7", 5, 25, "USD", "reference"),
+    ("Anthropic", "Claude Opus 4.6", "claude-opus-4-6", 5, 25, "USD", "reference"),
+    ("Anthropic", "Claude Sonnet 5", "claude-sonnet-5", 2, 10, "USD", "reference"),
+    ("Anthropic", "Claude Sonnet 4.6", "claude-sonnet-4-6", 3, 15, "USD", "reference"),
+    ("Anthropic", "Claude Sonnet 4.5", "claude-sonnet-4-5", 3, 15, "USD", "reference"),
+    ("Anthropic", "Claude Haiku 4.5", "claude-haiku-4-5", 1, 5, "USD", "reference"),
+    ("Google", "Gemini 3.6 Flash", "gemini-3.6-flash", 0.75, 3.75, "USD", "reference"),
+    ("Google", "Gemini 3.5 Flash", "gemini-3.5-flash", 1.5, 9, "USD", "reference"),
+    ("Google", "Gemini 3.5 Flash-Lite", "gemini-3.5-flash-lite", 0.3, 2.5, "USD", "reference"),
+    ("Google", "Gemini 3.1 Flash-Lite", "gemini-3.1-flash-lite", 0.25, 1.5, "USD", "reference"),
+    ("Google", "Gemini 3.1 Pro Preview", "gemini-3.1-pro-preview", 2, 12, "USD", "reference"),
+    ("Google", "Gemini 1.5 Flash", "gemini-1.5-flash", None, None, "USD", "integrated"),
+    ("Mistral", "Mistral Large 3", "mistral-large-3", 0.5, 1.5, "USD", "reference"),
+    ("Mistral", "Mistral Medium 3.5", "mistral-medium-3-5", 1.5, 7.5, "USD", "reference"),
+    ("Mistral", "Mistral Small 4", "mistral-small-4", 0.15, 0.6, "USD", "reference"),
+    ("Mistral", "Ministral 3 14B", "ministral-3-14b", 0.2, 0.2, "USD", "reference"),
+    ("Mistral", "Ministral 3 8B", "ministral-3-8b", 0.15, 0.15, "USD", "reference"),
+    ("Mistral", "Ministral 3 3B", "ministral-3-3b", 0.1, 0.1, "USD", "reference"),
+    ("Mistral", "Codestral", "codestral", 0.3, 0.9, "USD", "reference"),
+    ("Mistral", "Mistral Large", "mistral-large-latest", None, None, "USD", "integrated"),
+    ("DeepSeek", "DeepSeek V4 Flash", "deepseek-v4-flash", 0.44, 1.32, "USD", "reference"),
+    ("DeepSeek", "DeepSeek V4 Pro", "deepseek-v4-pro", 1.32, 3.96, "USD", "reference"),
+    ("DeepSeek", "DeepSeek V4 Flash Vision Exp", "deepseek-v4-flash-vision-exp", 0.44, 1.32, "USD", "reference"),
+    ("Alibaba Cloud", "Qwen3.8 Max", "qwen3.8-max", 12, 36, "CNY", "reference"),
+    ("Alibaba Cloud", "Qwen3.7 Max", "qwen3.7-max", 12, 36, "CNY", "reference"),
+    ("Alibaba Cloud", "Qwen3-Max", "qwen3-max", 2.5, 10, "CNY", "integrated"),
+    ("Alibaba Cloud", "Qwen3-Flash", "qwen3-flash", 0.15, 1.5, "CNY", "integrated"),
+    ("MiniMax", "MiniMax M2.7", "MiniMax-M2.7", 2.1, 8.4, "CNY", "reference"),
+    ("MiniMax", "MiniMax M2.7 Highspeed", "MiniMax-M2.7-highspeed", 4.2, 16.8, "CNY", "reference"),
+    ("MiniMax", "MiniMax M2.5", "MiniMax-M2.5", 2.1, 8.4, "CNY", "reference"),
+    ("MiniMax", "MiniMax M2.5 Highspeed", "MiniMax-M2.5-highspeed", 4.2, 16.8, "CNY", "reference"),
+    ("MiniMax", "M2-her", "M2-her", 2.1, 8.4, "CNY", "reference"),
+    ("Cohere", "Command A+", "command-a-plus-05-2026", None, None, "USD", "reference"),
+    ("Cohere", "Command A", "command-a-03-2025", None, None, "USD", "reference"),
+    ("Cohere", "Command A Reasoning", "command-a-reasoning-08-2025", None, None, "USD", "reference"),
+    ("Cohere", "Command A Translate", "command-a-translate-08-2025", None, None, "USD", "reference"),
+    ("Cohere", "Command R7B", "command-r7b-12-2024", None, None, "USD", "reference"),
+    ("Cohere", "Command R+", "command-r-plus-08-2024", None, None, "USD", "integrated"),
+    ("Xiaomi MiMo", "MiMo-V2.5", "mimo-v2.5", None, None, "CNY", "integrated"),
+    ("Xiaomi MiMo", "MiMo-V2.5-Pro", "mimo-v2.5-pro", None, None, "CNY", "integrated"),
+]
+MODEL_CATALOG_SOURCES = {
+    "OpenAI": "https://developers.openai.com/api/docs/pricing",
+    "Anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "Google": "https://ai.google.dev/gemini-api/docs/pricing",
+    "Mistral": "https://docs.mistral.ai/inference/pricing",
+    "DeepSeek": "https://api-docs.deepseek.com/quick_start/pricing/",
+    "Alibaba Cloud": "https://help.aliyun.com/en/model-studio/model-pricing",
+    "MiniMax": "https://platform.minimaxi.com/docs/guides/pricing-paygo",
+    "Cohere": "https://docs.cohere.com/docs/models",
+    "Xiaomi MiMo": "https://platform.mimo.ai/",
 }
 PROVIDER_CONFIGS = {
     "Alibaba Cloud": {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "protocol": "openai", "models": {"Qwen3-Max": "qwen3-max", "Qwen3-Flash": "qwen3-flash"}},
@@ -635,13 +701,38 @@ class CapacityMeshApp(object):
                     "tokens_per_acu_numerator": 1000,
                     "tokens_per_acu_denominator": weight,
                 })
+        catalog = []
+        for provider, model, api_model, input_price, output_price, currency, status in MODEL_CATALOG:
+            reference_acu = None
+            if input_price is not None and output_price is not None:
+                blended_usd = ((float(input_price) * 3 + float(output_price)) / 4) * CATALOG_FX_TO_USD[currency]
+                reference_acu = max(1, round(blended_usd * 1000))
+            catalog.append({
+                "provider": provider,
+                "model": model,
+                "api_model": api_model,
+                "input_price_per_million": input_price,
+                "output_price_per_million": output_price,
+                "currency": currency,
+                "status": status,
+                "reference_acu_per_thousand": reference_acu,
+                "source_url": MODEL_CATALOG_SOURCES[provider],
+            })
         return {
             "version": RATE_VERSION,
+            "catalog_version": CATALOG_VERSION,
             "unit": "ACU",
             "source": "platform_settlement_weight",
             "non_monetary": True,
             "rounding": "ceil",
             "rates": sorted(rates, key=lambda item: (item["provider"], item["model"])),
+            "catalog": sorted(catalog, key=lambda item: (item["provider"], item["model"])),
+            "catalog_methodology": {
+                "workload_mix": "75% input + 25% output",
+                "usd_index": "1 USD per million blended tokens = 1000 reference ACU per 1000 tokens",
+                "fx_to_usd": CATALOG_FX_TO_USD,
+                "settlement_unchanged": True,
+            },
         }
 
     def reserve_health(self, user):
