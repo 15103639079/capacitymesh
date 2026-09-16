@@ -276,6 +276,8 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             "model": credential["pool"], "messages": [{"role": "user", "content": "ping"}], "max_tokens": 32,
         }, {"Authorization": "Bearer " + access["api_key"]})
         self.assertEqual((api_status, result["choices"][0]["message"]["content"]), (200, "hosted pong"))
+        self.assertEqual(result["capacitymesh"]["pool"], credential["pool"])
+        self.assertEqual(result["capacitymesh"]["model"], "MiMo-V2.5-Pro")
         connection = self.app.db.connect()
         hosted_rows = connection.execute("SELECT id, status, used_tokens FROM hosted_credentials ORDER BY created_at").fetchall()
         connection.close()

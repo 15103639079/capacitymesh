@@ -65,8 +65,12 @@ const rateConversionOutput = document.querySelector('#rate-conversion-output');
 const rateTable = document.querySelector('#rate-table');
 const rateProviderFilter = document.querySelector('#rate-provider-filter');
 const rateCatalogCount = document.querySelector('#rate-catalog-count');
+const rateCatalogScope = document.querySelector('#rate-catalog-scope');
 const planCatalogElement = document.querySelector('#plan-catalog');
 const planCatalogCount = document.querySelector('#plan-catalog-count');
+const consumerModelSelect = document.querySelector('#consumer-model-select');
+const consumerModelStatus = document.querySelector('#consumer-model-status');
+const consumerApiExample = document.querySelector('#consumer-api-example');
 const membersNavLabel = document.querySelector('#members-nav-label');
 const companyViewKicker = document.querySelector('#company-view-kicker');
 const companyViewTitle = document.querySelector('#company-view-title');
@@ -424,6 +428,17 @@ Object.assign(i18n.es, {safetyCopy:'Cada llamada valida el saldo y queda auditad
 Object.assign(i18n.pt, {safetyCopy:'Cada chamada verifica saldo e é auditada, usando apenas o pool de modelo exatamente correspondente.',membersUnavailable:'Convites e isolamento de permissões ainda não estão disponíveis. Cada conta gerencia apenas suas próprias chaves, ACU e nós.',settingsActualCopy:'Ativo: isolamento estrito de pools, liquidação por uso real, horários e limites diários, e pausa do contribuidor. Orçamentos e notificações ainda não estão disponíveis.'});
 Object.assign(i18n.it, {safetyCopy:'Ogni chiamata verifica il saldo ed è tracciata, usando solo il pool del modello esattamente corrispondente.',membersUnavailable:'Inviti e isolamento dei ruoli non sono ancora disponibili. Ogni account gestisce solo le proprie chiavi, ACU e nodi.',settingsActualCopy:'Attivo: isolamento rigoroso dei pool, saldo sull’uso reale, orari e limiti giornalieri, pausa del contributore. Budget membri e notifiche non sono ancora disponibili.'});
 
+Object.assign(i18n['zh-CN'], {catalogScope:'目录范围',popularModels:'主流模型',allModels:'全部模型',callModel:'调用模型',loadingModels:'正在读取可用容量池…',noCallableModels:'暂无可调用模型',noCallableModelsCopy:'当前没有处于可调度时段的活跃节点。',callablePoolCount:'个当前可调用容量池'});
+Object.assign(i18n['zh-TW'], {catalogScope:'目錄範圍',popularModels:'主流模型',allModels:'全部模型',callModel:'呼叫模型',loadingModels:'正在讀取可用容量池…',noCallableModels:'暫無可呼叫模型',noCallableModelsCopy:'目前沒有處於可調度時段的活躍節點。',callablePoolCount:'個目前可呼叫容量池'});
+Object.assign(i18n.en, {catalogScope:'Catalog scope',popularModels:'Popular models',allModels:'All models',callModel:'Model to call',loadingModels:'Loading callable pools…',noCallableModels:'No callable models',noCallableModelsCopy:'No active node is currently inside its scheduling window.',callablePoolCount:'callable pools now'});
+Object.assign(i18n.ja, {catalogScope:'カタログ範囲',popularModels:'主要モデル',allModels:'すべてのモデル',callModel:'呼び出すモデル',loadingModels:'利用可能なプールを読み込み中…',noCallableModels:'利用可能なモデルなし',noCallableModelsCopy:'現在スケジュール内の稼働ノードがありません。',callablePoolCount:'個の利用可能プール'});
+Object.assign(i18n.ko, {catalogScope:'카탈로그 범위',popularModels:'주요 모델',allModels:'전체 모델',callModel:'호출 모델',loadingModels:'사용 가능한 풀 로드 중…',noCallableModels:'호출 가능한 모델 없음',noCallableModelsCopy:'현재 스케줄 시간 내의 활성 노드가 없습니다.',callablePoolCount:'개의 현재 사용 가능한 풀'});
+Object.assign(i18n.de, {catalogScope:'Katalogumfang',popularModels:'Beliebte Modelle',allModels:'Alle Modelle',callModel:'Aufrufmodell',loadingModels:'Verfügbare Pools werden geladen…',noCallableModels:'Keine aufrufbaren Modelle',noCallableModelsCopy:'Kein aktiver Knoten befindet sich aktuell im Zeitfenster.',callablePoolCount:'aktuell aufrufbare Pools'});
+Object.assign(i18n.fr, {catalogScope:'Portée du catalogue',popularModels:'Modèles populaires',allModels:'Tous les modèles',callModel:'Modèle appelé',loadingModels:'Chargement des pools disponibles…',noCallableModels:'Aucun modèle disponible',noCallableModelsCopy:'Aucun nœud actif n’est actuellement dans sa plage horaire.',callablePoolCount:'pools disponibles maintenant'});
+Object.assign(i18n.es, {catalogScope:'Alcance del catálogo',popularModels:'Modelos populares',allModels:'Todos los modelos',callModel:'Modelo a llamar',loadingModels:'Cargando fondos disponibles…',noCallableModels:'No hay modelos disponibles',noCallableModelsCopy:'Ningún nodo activo está ahora dentro de su horario.',callablePoolCount:'fondos disponibles ahora'});
+Object.assign(i18n.pt, {catalogScope:'Escopo do catálogo',popularModels:'Modelos populares',allModels:'Todos os modelos',callModel:'Modelo a chamar',loadingModels:'A carregar pools disponíveis…',noCallableModels:'Sem modelos disponíveis',noCallableModelsCopy:'Nenhum nó ativo está agora no horário configurado.',callablePoolCount:'pools disponíveis agora'});
+Object.assign(i18n.it, {catalogScope:'Ambito catalogo',popularModels:'Modelli popolari',allModels:'Tutti i modelli',callModel:'Modello da chiamare',loadingModels:'Caricamento pool disponibili…',noCallableModels:'Nessun modello disponibile',noCallableModelsCopy:'Nessun nodo attivo è ora nella fascia programmata.',callablePoolCount:'pool disponibili ora'});
+
 let currentLocale = 'zh-CN';
 const translate = (key) => i18n[currentLocale]?.[key] ?? i18n.en[key] ?? i18n['zh-CN'][key] ?? key;
 
@@ -449,6 +464,7 @@ function applyLanguage(locale) {
   if (typeof renderLiveCapacity === 'function') renderLiveCapacity();
   if (typeof renderReserveHealth === 'function') renderReserveHealth();
   if (typeof renderRateBoard === 'function') renderRateBoard();
+  if (typeof renderConsumerModels === 'function') renderConsumerModels();
   if (typeof renderCompanyOverview === 'function') renderCompanyOverview();
   syncThemeControls();
 }
@@ -512,6 +528,14 @@ const routeModels = [
   { name: 'Claude 3.5 Sonnet', provider: 'Anthropic', icon: 'A', kind: 'model-claude', quality: 3 },
   { name: 'GPT-4o', provider: 'OpenAI', icon: 'O', kind: 'model-gpt', quality: 3 }
 ];
+
+const popularCatalogModels = new Set([
+  'Qwen3 Coder Plus', 'Qwen3-Max', 'Claude Sonnet 4.6', 'Claude Opus 4.6', 'Command A', 'Command R+',
+  'DeepSeek V4 Flash', 'DeepSeek V4 Pro', 'Gemini 3.8 Flash', 'Gemini 3.1 Pro Preview',
+  'MiniMax M2.7', 'MiniMax M2.7 Highspeed', 'Mistral Large 3', 'Mistral Small 4', 'Kimi K2.5', 'Kimi K3',
+  'GPT-5.6 Luna', 'GPT-5.6 Sol', 'Doubao Seed 2.1 Pro', 'Doubao Seed 2.1 Turbo',
+  'MiMo-V2.5', 'MiMo-V2.5-Pro', 'GLM-5 Turbo', 'GLM-5.2', 'Grok 4.5', 'Grok Build 0.1'
+]);
 
 const taskProfiles = {
   chat: { labelKey: 'taskChat', maxTokens: 512, minQuality: 1 },
@@ -801,7 +825,11 @@ function renderRateBoard() {
   if (rateTable) {
     rateTable.replaceChildren();
     const selectedProvider = rateProviderFilter?.value || 'all';
-    const visibleCatalog = modelCatalog.filter((item) => selectedProvider === 'all' || item.provider === selectedProvider);
+    const selectedScope = rateCatalogScope?.value || 'popular';
+    const visibleCatalog = modelCatalog.filter((item) =>
+      (selectedProvider === 'all' || item.provider === selectedProvider)
+      && (selectedScope === 'all' || popularCatalogModels.has(item.model))
+    );
     if (rateCatalogCount) rateCatalogCount.textContent = `${visibleCatalog.length} ${translate('catalogCount')}`;
     if (!visibleCatalog.length) {
       const empty = document.createElement('div'); empty.className = 'reserve-health-empty'; empty.textContent = translate('rateUnavailable'); rateTable.append(empty);
@@ -861,6 +889,42 @@ function renderRateBoard() {
 }
 
 rateProviderFilter?.addEventListener('change', renderRateBoard);
+rateCatalogScope?.addEventListener('change', renderRateBoard);
+
+function updateConsumerApiExample() {
+  if (!consumerApiExample) return;
+  const pool = consumerModelSelect?.value || 'MODEL_POOL_ID';
+  consumerApiExample.textContent = `curl https://8-210-123-2.sslip.io/v1/chat/completions \\\n+  -H "Authorization: Bearer cm_YOUR_KEY" \\\n+  -H "Content-Type: application/json" \\\n+  -d '{"model":"${pool}","messages":[{"role":"user","content":"你好"}],"stream":false}'`;
+}
+
+function renderConsumerModels() {
+  if (!consumerModelSelect) return;
+  const selected = consumerModelSelect.value;
+  const pools = Array.from(availablePools.values())
+    .filter((pool) => Number(pool.available_nodes || 0) > 0)
+    .sort((a, b) => `${a.provider}/${a.model}`.localeCompare(`${b.provider}/${b.model}`));
+  consumerModelSelect.replaceChildren();
+  pools.forEach((pool) => {
+    const option = document.createElement('option');
+    option.value = pool.id;
+    option.textContent = `${pool.provider} · ${pool.model} · ${formatTokens(pool.available_tokens)} token`;
+    consumerModelSelect.append(option);
+  });
+  if (pools.some((pool) => pool.id === selected)) consumerModelSelect.value = selected;
+  if (!pools.length) {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = translate('noCallableModels');
+    consumerModelSelect.append(option);
+  }
+  consumerModelSelect.disabled = !pools.length;
+  if (consumerModelStatus) consumerModelStatus.textContent = pools.length
+    ? `${pools.length} ${translate('callablePoolCount')}`
+    : translate('noCallableModelsCopy');
+  updateConsumerApiExample();
+}
+
+consumerModelSelect?.addEventListener('change', updateConsumerApiExample);
 
 function updateRateConversion() {
   if (!rateConversionOutput) return;
@@ -1002,6 +1066,7 @@ async function syncServerState() {
   hostedCredentials = credentials.credentials || [];
   accessKeys = keys.keys || [];
   availablePools = new Map((pools.pools || []).map((pool) => [pool.id, pool]));
+  renderConsumerModels();
   reserveHealth = health;
   companyOverview = admin;
   rateMetadata = rates;

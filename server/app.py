@@ -1234,10 +1234,22 @@ class CapacityMeshApp(object):
             connection.close()
             if row["status"] == "succeeded":
                 response = json.loads(row["response_json"])
+                connection = self.db.connect()
+                identity = connection.execute(
+                    "SELECT provider, model FROM nodes WHERE pool = ? LIMIT 1", (pool,)
+                ).fetchone()
+                connection.close()
+                actual = {
+                    "pool": pool,
+                    "provider": identity["provider"] if identity else pool.split("/")[0],
+                    "model": identity["model"] if identity else pool.split("/")[1],
+                }
                 if "choices" in response:
+                    response["model"] = actual["model"]
+                    response["capacitymesh"] = actual
                     return response
                 text = "".join(part.get("text", "") for part in response.get("content", []) if isinstance(part, dict))
-                return {"id": response.get("id", created["id"]), "object": "chat.completion", "model": model, "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}], "usage": response.get("usage", {})}
+                return {"id": response.get("id", created["id"]), "object": "chat.completion", "model": actual["model"], "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}], "usage": response.get("usage", {}), "capacitymesh": actual}
             if row["status"] == "failed":
                 raise ApiError(502, "INFERENCE_FAILED", row["error"] or "供应商请求失败")
             time.sleep(0.25)
