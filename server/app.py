@@ -10,12 +10,14 @@ import sys
 import threading
 import time
 import uuid
+from datetime import datetime, timezone
 from http import cookies
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from urllib.parse import parse_qs, urlparse
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -198,8 +200,15 @@ def now():
     return int(time.time())
 
 
-def local_clock(offset_minutes, timestamp=None):
-    value = time.gmtime((timestamp or now()) + offset_minutes * 60)
+def local_clock(offset_minutes, timestamp=None, timezone_name=None):
+    instant = timestamp or now()
+    if timezone_name:
+        try:
+            value = datetime.fromtimestamp(instant, timezone.utc).astimezone(ZoneInfo(timezone_name))
+            return value.strftime("%Y-%m-%d"), value.hour * 60 + value.minute
+        except ZoneInfoNotFoundError:
+            pass
+    value = time.gmtime(instant + offset_minutes * 60)
     return time.strftime("%Y-%m-%d", value), value.tm_hour * 60 + value.tm_min
 
 
@@ -316,6 +325,7 @@ class Database(object):
                 window_start INTEGER NOT NULL,
                 window_end INTEGER NOT NULL,
                 timezone_offset INTEGER NOT NULL,
+                timezone_name TEXT NOT NULL DEFAULT 'UTC',
                 daily_cap INTEGER NOT NULL,
                 used_date TEXT,
                 used_tokens INTEGER NOT NULL DEFAULT 0,
@@ -395,6 +405,9 @@ class Database(object):
             connection.execute("ALTER TABLE inference_requests ADD COLUMN rate_per_mille INTEGER NOT NULL DEFAULT 1000")
         if "rate_version" not in columns:
             connection.execute("ALTER TABLE inference_requests ADD COLUMN rate_version TEXT NOT NULL DEFAULT 'legacy'")
+        credential_columns = {row["name"] for row in connection.execute("PRAGMA table_info(hosted_credentials)").fetchall()}
+        if "timezone_name" not in credential_columns:
+            connection.execute("ALTER TABLE hosted_credentials ADD COLUMN timezone_name TEXT NOT NULL DEFAULT 'UTC'")
         for model, weight in MODEL_WEIGHT_PER_MILLE.items():
             connection.execute(
                 "UPDATE inference_requests SET rate_per_mille = ?, rate_version = 'pre-versioned' WHERE rate_version = 'legacy' AND pool LIKE ?",
@@ -644,6 +657,11 @@ class CapacityMeshApp(object):
         start = int(body.get("window_start", 0))
         end = int(body.get("window_end", 0))
         offset = int(body.get("timezone_offset", 0))
+        timezone_name = str(body.get("timezone_name", "UTC")).strip() or "UTC"
+        try:
+            ZoneInfo(timezone_name)
+        except ZoneInfoNotFoundError:
+            raise ApiError(400, "INVALID_TIMEZONE", "请选择有效的 IANA 时区")
         daily_cap = int(body.get("daily_cap", 0))
         if start < 0 or start > 1439 or end < 0 or end > 1439 or offset < -720 or offset > 840:
             raise ApiError(400, "INVALID_SCHEDULE", "共享时间配置无效")
@@ -662,8 +680,12 @@ class CapacityMeshApp(object):
                 (node_id, user["id"], token_hash(secrets.token_urlsafe(32)), provider, model, plan, pool, license_name, scope, now()),
             )
             connection.execute(
-                "INSERT INTO hosted_credentials VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, 'active', NULL, ?)",
-                (credential_id, node_id, user["id"], encrypted, config["protocol"], base_url, config["models"][model], start, end, offset, daily_cap, now()),
+                """INSERT INTO hosted_credentials
+                   (id, node_id, user_id, key_ciphertext, protocol, base_url, api_model,
+                    window_start, window_end, timezone_offset, timezone_name, daily_cap,
+                    used_date, used_tokens, status, last_used, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, 'active', NULL, ?)""",
+                (credential_id, node_id, user["id"], encrypted, config["protocol"], base_url, config["models"][model], start, end, offset, timezone_name, daily_cap, now()),
             )
             connection.execute("INSERT INTO secret_events VALUES (?, ?, ?, 'created', ?)", ("sec_" + uuid.uuid4().hex, user["id"], credential_id, now()))
             connection.commit()
@@ -678,7 +700,7 @@ class CapacityMeshApp(object):
         connection = self.db.connect()
         rows = connection.execute(
             """SELECT hosted_credentials.id, nodes.provider, nodes.model, nodes.plan, nodes.pool, nodes.license, nodes.scope,
-                      hosted_credentials.window_start, hosted_credentials.window_end, hosted_credentials.timezone_offset,
+                      hosted_credentials.window_start, hosted_credentials.window_end, hosted_credentials.timezone_offset, hosted_credentials.timezone_name,
                       hosted_credentials.daily_cap, hosted_credentials.used_date, hosted_credentials.used_tokens,
                       hosted_credentials.status, hosted_credentials.last_used, hosted_credentials.created_at
                FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id
@@ -721,7 +743,7 @@ class CapacityMeshApp(object):
     def capacity_pools(self, connection, owner_user_id=None):
         query = """SELECT nodes.pool, nodes.provider, nodes.model, nodes.plan,
                       hosted_credentials.window_start, hosted_credentials.window_end,
-                      hosted_credentials.timezone_offset, hosted_credentials.daily_cap,
+                      hosted_credentials.timezone_offset, hosted_credentials.timezone_name, hosted_credentials.daily_cap,
                       hosted_credentials.used_date, hosted_credentials.used_tokens
                FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id
                WHERE hosted_credentials.status = 'active'"""
@@ -738,7 +760,7 @@ class CapacityMeshApp(object):
                 "plan": row["plan"], "available_nodes": 0, "total_nodes": 0,
                 "daily_capacity": 0, "used_tokens": 0, "available_tokens": 0,
             })
-            day, minute = local_clock(row["timezone_offset"])
+            day, minute = local_clock(row["timezone_offset"], timezone_name=row["timezone_name"])
             used = row["used_tokens"] if row["used_date"] == day else 0
             remaining = max(0, row["daily_cap"] - used)
             item["total_nodes"] += 1
@@ -1047,7 +1069,7 @@ class CapacityMeshApp(object):
             request_payload = json.loads(request["request_json"]) if request["request_json"] else None
             estimated = request["max_tokens"] + estimate_input_tokens(request["prompt"], request_payload)
             for row in rows:
-                day, minute = local_clock(row["timezone_offset"])
+                day, minute = local_clock(row["timezone_offset"], timezone_name=row["timezone_name"])
                 used = row["used_tokens"] if row["used_date"] == day else 0
                 if schedule_allows(row["window_start"], row["window_end"], minute) and used + estimated <= row["daily_cap"]:
                     selected = row
@@ -1057,7 +1079,7 @@ class CapacityMeshApp(object):
                 return None, None
             changed = connection.execute("UPDATE inference_requests SET status = 'running', node_id = ? WHERE id = ? AND status = 'queued'", (selected["node_id"], request_id)).rowcount
             if changed:
-                day, _ = local_clock(selected["timezone_offset"])
+                day, _ = local_clock(selected["timezone_offset"], timezone_name=selected["timezone_name"])
                 used = selected["used_tokens"] if selected["used_date"] == day else 0
                 connection.execute(
                     "UPDATE hosted_credentials SET used_date = ?, used_tokens = ?, last_used = ? WHERE id = ?",
@@ -1113,11 +1135,11 @@ class CapacityMeshApp(object):
         try:
             connection.execute("BEGIN IMMEDIATE")
             request = connection.execute("SELECT * FROM inference_requests WHERE id = ? AND status = 'running'", (request_id,)).fetchone()
-            hosted = connection.execute("SELECT id, timezone_offset, used_date, used_tokens FROM hosted_credentials WHERE id = ?", (credential["id"],)).fetchone()
+            hosted = connection.execute("SELECT id, timezone_offset, timezone_name, used_date, used_tokens FROM hosted_credentials WHERE id = ?", (credential["id"],)).fetchone()
             if not request or not hosted:
                 connection.rollback()
                 return False
-            day, _ = local_clock(hosted["timezone_offset"])
+            day, _ = local_clock(hosted["timezone_offset"], timezone_name=hosted["timezone_name"])
             used = hosted["used_tokens"] if hosted["used_date"] == day else 0
             connection.execute(
                 "UPDATE hosted_credentials SET status = 'invalid', used_date = ?, used_tokens = ? WHERE id = ?",
@@ -1358,9 +1380,9 @@ class CapacityMeshApp(object):
                 "UPDATE inference_requests SET status = 'succeeded', response_json = ?, actual_credits = ?, completed_at = ? WHERE id = ?",
                 (json.dumps(response, ensure_ascii=False), actual, now(), request_id),
             )
-            hosted = connection.execute("SELECT id, timezone_offset, used_date, used_tokens FROM hosted_credentials WHERE node_id = ?", (node["id"],)).fetchone()
+            hosted = connection.execute("SELECT id, timezone_offset, timezone_name, used_date, used_tokens FROM hosted_credentials WHERE node_id = ?", (node["id"],)).fetchone()
             if hosted:
-                day, _ = local_clock(hosted["timezone_offset"])
+                day, _ = local_clock(hosted["timezone_offset"], timezone_name=hosted["timezone_name"])
                 used = hosted["used_tokens"] if hosted["used_date"] == day else 0
                 actual_tokens = input_tokens + output_tokens
                 reconciled = max(0, used - int(request["capacity_reserved_tokens"] or 0) + actual_tokens)
@@ -1390,9 +1412,9 @@ class CapacityMeshApp(object):
                 return {"status": "already_failed"}
             if request["status"] != "running":
                 raise ApiError(409, "REQUEST_NOT_RUNNING", "请求不在运行中")
-            hosted = connection.execute("SELECT id, timezone_offset, used_date, used_tokens FROM hosted_credentials WHERE node_id = ?", (node["id"],)).fetchone()
+            hosted = connection.execute("SELECT id, timezone_offset, timezone_name, used_date, used_tokens FROM hosted_credentials WHERE node_id = ?", (node["id"],)).fetchone()
             if hosted and request["capacity_reserved_tokens"]:
-                day, _ = local_clock(hosted["timezone_offset"])
+                day, _ = local_clock(hosted["timezone_offset"], timezone_name=hosted["timezone_name"])
                 used = hosted["used_tokens"] if hosted["used_date"] == day else 0
                 connection.execute(
                     "UPDATE hosted_credentials SET used_date = ?, used_tokens = ? WHERE id = ?",

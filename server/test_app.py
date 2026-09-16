@@ -9,7 +9,7 @@ from http.cookiejar import CookieJar
 from urllib.error import HTTPError
 from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 
-from app import ApiError, CapacityMeshApp, Handler, ThreadingServer, MIMO_TOKEN_PLAN_URL, RATE_VERSION, now
+from app import ApiError, CapacityMeshApp, Handler, ThreadingServer, MIMO_TOKEN_PLAN_URL, RATE_VERSION, local_clock, now, schedule_allows
 
 
 class ApiClient(object):
@@ -32,6 +32,13 @@ class ApiClient(object):
 
 
 class CapacityMeshIntegrationTest(unittest.TestCase):
+    def test_named_timezone_handles_dst_and_cross_midnight(self):
+        self.assertEqual(local_clock(0, 1710052200, "America/New_York"), ("2024-03-10", 90))
+        self.assertEqual(local_clock(0, 1710055800, "America/New_York"), ("2024-03-10", 210))
+        self.assertTrue(schedule_allows(22 * 60, 6 * 60, 23 * 60))
+        self.assertTrue(schedule_allows(22 * 60, 6 * 60, 2 * 60))
+        self.assertFalse(schedule_allows(22 * 60, 6 * 60, 12 * 60))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.db_path = os.path.join(self.temp.name, "test.db")

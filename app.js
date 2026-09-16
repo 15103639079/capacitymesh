@@ -22,6 +22,8 @@ const contributionForm = document.querySelector('#contribution-form');
 const contributionProvider = document.querySelector('#contribution-provider');
 const contributionModel = document.querySelector('#contribution-model');
 const contributionApiKey = document.querySelector('#contribution-api-key');
+const contributionTimezone = document.querySelector('#contribution-timezone');
+const timezonePreview = document.querySelector('#timezone-preview');
 const connectorCommand = document.querySelector('#connector-command');
 const simulateUsageButton = document.querySelector('#simulate-usage');
 const nodeConsole = document.querySelector('#node-console');
@@ -310,6 +312,16 @@ Object.assign(i18n.fr, {providerApiKey:'Clé API fournisseur',providerApiKeyPlac
 Object.assign(i18n.es, {providerApiKey:'API Key del proveedor',providerApiKeyPlaceholder:'Se envía solo por HTTPS y no vuelve a mostrarse tras cifrarse',scheduleStart:'Inicio del uso compartido',scheduleEnd:'Fin del uso compartido',hostCredential:'Cifrar, alojar e iniciar',encryptedKeyNote:'La API Key solo se descifra al llamar al proveedor; la base guarda únicamente texto cifrado AES-GCM.',hostedScheduler:'Programador de la plataforma',vaultStatus:'Estado de la bóveda',notHosted:'Aún no hay capacidad API alojada',pauseContribution:'Pausar contribución',resumeContribution:'Reanudar contribución',nodePaused:'Contribución pausada',credentialHosted:'API Key cifrada y alojada',consumerApiLabel:'API de usuario',consumerApiTitle:'Genera tu API para usar capacidad compartida.',generateAccessKey:'Generar API Key',consumerApiCopy:'Compatible con OpenAI Chat Completions. El secreto se muestra una sola vez.',accessKeyCreated:'API Key creada. Guárdala ahora',accessKeyCopied:'API Key copiada',activeKey:'Activa',revokeAccessKey:'Revocar',revokedKey:'Revocada',hostKeyRequired:'Introduce la API Key del proveedor',scheduleSaved:'El horario y el límite diario están activos',networkEligibleCopy:'La clave cifrada solo se usa en el horario elegido; solo tokens reales se liquidan como ACU.',contributeTitle:'Aloja capacidad API inactiva y deja que la plataforma la programe.',contributeCopy:'Elige horario y límite diario, y pausa cuando quieras. Solo se liquida tras una solicitud real.',flowLocalKey:'Cifrado en la bóveda',flowLocalKeyCopy:'La API Key se envía por HTTPS y se cifra con AES-GCM.',sharedStepOne:'El contribuidor fija horario y límite',sharedStepOneCopy:'Los usuarios nunca ven la clave del proveedor y el contribuidor puede pausar.',demoSchedule:'Política horaria activa',timeShiftCopy:'Las solicitudes solo se asignan dentro del horario local y límite diario elegidos.',poolModelHint:'Usa el ID completo del pool como model.'});
 Object.assign(i18n.pt, {providerApiKey:'API Key do provedor',providerApiKeyPlaceholder:'Enviada apenas por HTTPS e nunca exibida após criptografia',scheduleStart:'Início do compartilhamento',scheduleEnd:'Fim do compartilhamento',hostCredential:'Criptografar, hospedar e iniciar',encryptedKeyNote:'A API Key só é descriptografada na chamada ao provedor; o banco guarda apenas texto AES-GCM cifrado.',hostedScheduler:'Agendador da plataforma',vaultStatus:'Estado do cofre de chaves',notHosted:'Nenhuma capacidade API hospedada',pauseContribution:'Pausar contribuição',resumeContribution:'Retomar contribuição',nodePaused:'Contribuição pausada',credentialHosted:'API Key criptografada e hospedada',consumerApiLabel:'API do usuário',consumerApiTitle:'Gere sua API para usar a capacidade compartilhada.',generateAccessKey:'Gerar API Key',consumerApiCopy:'Compatível com OpenAI Chat Completions. O segredo aparece uma única vez.',accessKeyCreated:'API Key criada. Salve agora',accessKeyCopied:'API Key copiada',activeKey:'Ativa',revokeAccessKey:'Revogar',revokedKey:'Revogada',hostKeyRequired:'Digite a API Key do provedor',scheduleSaved:'Horário e limite diário ativos',networkEligibleCopy:'A chave cifrada só é usada no horário escolhido; apenas tokens reais são liquidados em ACU.',contributeTitle:'Hospede capacidade API ociosa e deixe a plataforma agendar.',contributeCopy:'Escolha horário e limite diário e pause quando quiser. Liquidação só após solicitação real.',flowLocalKey:'Texto cifrado no cofre',flowLocalKeyCopy:'A API Key é enviada por HTTPS e criptografada com AES-GCM.',sharedStepOne:'Contribuidor define horário e limite',sharedStepOneCopy:'Usuários nunca veem a chave do provedor; o contribuidor pode pausar.',demoSchedule:'Política de horário ativa',timeShiftCopy:'Solicitações só são atribuídas no horário local e limite diário escolhidos.',poolModelHint:'Use o ID completo do pool como model.'});
 Object.assign(i18n.it, {providerApiKey:'API Key del provider',providerApiKeyPlaceholder:'Inviata solo tramite HTTPS e mai più mostrata dopo la cifratura',scheduleStart:'Inizio condivisione',scheduleEnd:'Fine condivisione',hostCredential:'Cifra, ospita e avvia',encryptedKeyNote:'La API Key viene decifrata solo durante la chiamata al provider; il database conserva solo testo AES-GCM cifrato.',hostedScheduler:'Pianificazione piattaforma',vaultStatus:'Stato cassaforte chiavi',notHosted:'Nessuna capacità API ospitata',pauseContribution:'Sospendi contributo',resumeContribution:'Riprendi contributo',nodePaused:'Contributo sospeso',credentialHosted:'API Key cifrata e ospitata',consumerApiLabel:'API utente',consumerApiTitle:'Genera la tua API per usare capacità condivisa.',generateAccessKey:'Genera API Key',consumerApiCopy:'Compatibile con OpenAI Chat Completions. Il segreto viene mostrato una sola volta.',accessKeyCreated:'API Key creata. Salvala ora',accessKeyCopied:'API Key copiata',activeKey:'Attiva',revokeAccessKey:'Revoca',revokedKey:'Revocata',hostKeyRequired:'Inserisci la API Key del provider',scheduleSaved:'Finestra e limite giornaliero attivi',networkEligibleCopy:'La chiave cifrata è usata solo nella finestra scelta; solo token reali vengono liquidati in ACU.',contributeTitle:'Ospita capacità API inutilizzata e lascia che la piattaforma la pianifichi.',contributeCopy:'Scegli finestra e limite giornaliero e sospendi quando vuoi. Liquidazione solo dopo richieste reali.',flowLocalKey:'Testo cifrato in cassaforte',flowLocalKeyCopy:'La API Key viene inviata via HTTPS e cifrata con AES-GCM.',sharedStepOne:'Il contributore imposta finestra e limite',sharedStepOneCopy:'Gli utenti non vedono mai la chiave del provider; il contributore può sospendere.',demoSchedule:'Regola oraria attiva',timeShiftCopy:'Le richieste vengono assegnate solo nella finestra locale e nel limite giornaliero scelti.',poolModelHint:'Usa l’ID completo del pool come model.'});
+Object.assign(i18n['zh-CN'], {contributorTimezone:'贡献者时区',timezoneAuto:'跟随当前设备',timezoneCurrent:'当前本地时间'});
+Object.assign(i18n['zh-TW'], {contributorTimezone:'貢獻者時區',timezoneAuto:'跟隨目前裝置',timezoneCurrent:'目前當地時間'});
+Object.assign(i18n.en, {contributorTimezone:'Contributor time zone',timezoneAuto:'Follow this device',timezoneCurrent:'Current local time'});
+Object.assign(i18n.ja, {contributorTimezone:'提供者のタイムゾーン',timezoneAuto:'このデバイスに従う',timezoneCurrent:'現在の現地時刻'});
+Object.assign(i18n.ko, {contributorTimezone:'기여자 시간대',timezoneAuto:'현재 기기 따르기',timezoneCurrent:'현지 시간'});
+Object.assign(i18n.de, {contributorTimezone:'Zeitzone des Anbieters',timezoneAuto:'Diesem Gerät folgen',timezoneCurrent:'Aktuelle Ortszeit'});
+Object.assign(i18n.fr, {contributorTimezone:'Fuseau du contributeur',timezoneAuto:'Suivre cet appareil',timezoneCurrent:'Heure locale actuelle'});
+Object.assign(i18n.es, {contributorTimezone:'Zona horaria del contribuidor',timezoneAuto:'Seguir este dispositivo',timezoneCurrent:'Hora local actual'});
+Object.assign(i18n.pt, {contributorTimezone:'Fuso do contribuidor',timezoneAuto:'Seguir este dispositivo',timezoneCurrent:'Hora local atual'});
+Object.assign(i18n.it, {contributorTimezone:'Fuso del contributore',timezoneAuto:'Segui questo dispositivo',timezoneCurrent:'Ora locale attuale'});
 Object.assign(i18n['zh-TW'], {authRegistered:'註冊成功',signupGiftType:'歷史試用贈送'});
 Object.assign(i18n.ja, {authRegistered:'登録が完了しました',signupGiftType:'過去のトライアル付与'});
 Object.assign(i18n.ko, {authRegistered:'가입이 완료되었습니다',signupGiftType:'과거 체험 지급'});
@@ -465,6 +477,7 @@ function applyLanguage(locale) {
   if (typeof renderReserveHealth === 'function') renderReserveHealth();
   if (typeof renderRateBoard === 'function') renderRateBoard();
   if (typeof renderConsumerModels === 'function') renderConsumerModels();
+  if (typeof updateTimezonePreview === 'function') updateTimezonePreview();
   if (typeof renderCompanyOverview === 'function') renderCompanyOverview();
   syncThemeControls();
 }
@@ -1038,7 +1051,8 @@ function renderLiveCapacity() {
       const start = `${String(Math.floor(credential.window_start / 60)).padStart(2, '0')}:${String(credential.window_start % 60).padStart(2, '0')}`;
       const end = `${String(Math.floor(credential.window_end / 60)).padStart(2, '0')}:${String(credential.window_end % 60).padStart(2, '0')}`;
       const schedule = credential.window_start === credential.window_end ? translate('scheduleAllDay') : `${translate('scheduleWindow')} ${start}–${end}`;
-      row.innerHTML = `<div><strong>${credential.model} · ${credential.provider}</strong><small>${schedule} · UTC${credential.timezone_offset >= 0 ? '+' : ''}${credential.timezone_offset / 60}</small></div><span>${formatTokens(credential.used_tokens)}/${formatTokens(credential.daily_cap)} token</span>`;
+      const zone = credential.timezone_name || `UTC${credential.timezone_offset >= 0 ? '+' : ''}${credential.timezone_offset / 60}`;
+      row.innerHTML = `<div><strong>${credential.model} · ${credential.provider}</strong><small>${schedule} · ${zone}</small></div><span>${formatTokens(credential.used_tokens)}/${formatTokens(credential.daily_cap)} token</span>`;
       timeShiftLiveList.append(row);
     });
   }
@@ -1218,6 +1232,25 @@ contributionScope?.addEventListener('change', () => {
   if (contributionScope.value === 'contract') showToast(translate('crossScopeLocked'));
 });
 const timeToMinutes = (value) => { const [hour, minute] = String(value || '00:00').split(':').map(Number); return hour * 60 + minute; };
+const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+function selectedTimezone() {
+  return contributionTimezone?.value && contributionTimezone.value !== 'auto' ? contributionTimezone.value : deviceTimezone;
+}
+
+function updateTimezonePreview() {
+  if (!contributionTimezone || !timezonePreview) return;
+  const zone = selectedTimezone();
+  try {
+    const localTime = new Intl.DateTimeFormat(currentLocale, { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
+    timezonePreview.textContent = `${zone} · ${translate('timezoneCurrent')} ${localTime}`;
+  } catch {
+    timezonePreview.textContent = zone;
+  }
+}
+
+contributionTimezone?.addEventListener('change', updateTimezonePreview);
+updateTimezonePreview();
 
 contributionForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -1249,7 +1282,7 @@ contributionForm?.addEventListener('submit', async (event) => {
   const submit = contributionForm.querySelector('button[type="submit"]');
   submit.disabled = true;
   try {
-    const credential = await apiRequest('/api/credentials', { method: 'POST', body: JSON.stringify({ provider: contributionProvider.value, model: contributionModel.value, plan, license, scope, api_key: apiKey, window_start: windowStart, window_end: windowEnd, timezone_offset: -new Date().getTimezoneOffset(), daily_cap: Number(cap) * 1000000 }) });
+    const credential = await apiRequest('/api/credentials', { method: 'POST', body: JSON.stringify({ provider: contributionProvider.value, model: contributionModel.value, plan, license, scope, api_key: apiKey, window_start: windowStart, window_end: windowEnd, timezone_offset: -new Date().getTimezoneOffset(), timezone_name: selectedTimezone(), daily_cap: Number(cap) * 1000000 }) });
     contributionApiKey.value = '';
     connectorCommand.removeAttribute('data-i18n');
     connectorCommand.textContent = `${translate('credentialHosted')} · ${credential.key_hint} · ${credential.pool}`;
