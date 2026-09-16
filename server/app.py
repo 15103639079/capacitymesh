@@ -17,7 +17,7 @@ from socketserver import ThreadingMixIn
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from urllib.parse import parse_qs, urlparse
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from dateutil import tz
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -203,11 +203,10 @@ def now():
 def local_clock(offset_minutes, timestamp=None, timezone_name=None):
     instant = timestamp or now()
     if timezone_name:
-        try:
-            value = datetime.fromtimestamp(instant, timezone.utc).astimezone(ZoneInfo(timezone_name))
+        zone = tz.gettz(timezone_name)
+        if zone is not None:
+            value = datetime.fromtimestamp(instant, timezone.utc).astimezone(zone)
             return value.strftime("%Y-%m-%d"), value.hour * 60 + value.minute
-        except ZoneInfoNotFoundError:
-            pass
     value = time.gmtime(instant + offset_minutes * 60)
     return time.strftime("%Y-%m-%d", value), value.tm_hour * 60 + value.tm_min
 
@@ -658,9 +657,7 @@ class CapacityMeshApp(object):
         end = int(body.get("window_end", 0))
         offset = int(body.get("timezone_offset", 0))
         timezone_name = str(body.get("timezone_name", "UTC")).strip() or "UTC"
-        try:
-            ZoneInfo(timezone_name)
-        except ZoneInfoNotFoundError:
+        if tz.gettz(timezone_name) is None:
             raise ApiError(400, "INVALID_TIMEZONE", "请选择有效的 IANA 时区")
         daily_cap = int(body.get("daily_cap", 0))
         if start < 0 or start > 1439 or end < 0 or end > 1439 or offset < -720 or offset > 840:
