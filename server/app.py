@@ -353,6 +353,7 @@ class Database(object):
                 window_end INTEGER NOT NULL,
                 timezone_offset INTEGER NOT NULL,
                 timezone_name TEXT NOT NULL DEFAULT 'UTC',
+                authorization_reference TEXT NOT NULL DEFAULT '',
                 daily_cap INTEGER NOT NULL,
                 used_date TEXT,
                 used_tokens INTEGER NOT NULL DEFAULT 0,
@@ -435,6 +436,8 @@ class Database(object):
         credential_columns = {row["name"] for row in connection.execute("PRAGMA table_info(hosted_credentials)").fetchall()}
         if "timezone_name" not in credential_columns:
             connection.execute("ALTER TABLE hosted_credentials ADD COLUMN timezone_name TEXT NOT NULL DEFAULT 'UTC'")
+        if "authorization_reference" not in credential_columns:
+            connection.execute("ALTER TABLE hosted_credentials ADD COLUMN authorization_reference TEXT NOT NULL DEFAULT ''")
         connection.execute(
             "UPDATE hosted_credentials SET timezone_name = '' WHERE timezone_name = 'UTC' AND timezone_offset != 0"
         )
@@ -677,11 +680,18 @@ class CapacityMeshApp(object):
         license_name = str(body.get("license", "")).strip()
         scope = str(body.get("scope", "")).strip()
         api_key = str(body.get("api_key", "")).strip()
+        authorization_reference = str(body.get("authorization_reference", "")).strip()
         config = self.provider_configs.get(provider)
         if not config or model not in config["models"] or not plan:
             raise ApiError(400, "UNSUPPORTED_PROVIDER_MODEL", "该供应商或模型暂不支持托管调度")
-        if license_name not in ("personal-api", "organization-authorized") or scope not in ("network", "workspace"):
+        if license_name not in ("personal-api", "personal-authorized", "organization-authorized") or scope not in ("network", "workspace"):
             raise ApiError(403, "LICENSE_NOT_SHAREABLE", "该容量许可证不允许共享调度")
+        if plan == "personal-plan":
+            raise ApiError(403, "LICENSE_NOT_SHAREABLE", "普通个人 Token Plan 只能作为私人容量；公共调度请选择供应商授权共享套餐")
+        if license_name == "personal-authorized" and plan != "authorized-plan":
+            raise ApiError(403, "AUTHORIZATION_REQUIRED", "授权许可与容量来源不匹配")
+        if plan == "authorized-plan" and (license_name != "personal-authorized" or len(authorization_reference) < 6):
+            raise ApiError(403, "AUTHORIZATION_REQUIRED", "授权共享套餐需要填写供应商授权或合同标识")
         if len(api_key) < 8 or len(api_key) > 512:
             raise ApiError(400, "INVALID_PROVIDER_KEY", "请输入有效的供应商 API Key")
         start = int(body.get("window_start", 0))
@@ -710,10 +720,10 @@ class CapacityMeshApp(object):
             connection.execute(
                 """INSERT INTO hosted_credentials
                    (id, node_id, user_id, key_ciphertext, protocol, base_url, api_model,
-                    window_start, window_end, timezone_offset, timezone_name, daily_cap,
+                    window_start, window_end, timezone_offset, timezone_name, authorization_reference, daily_cap,
                     used_date, used_tokens, status, last_used, created_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, 'active', NULL, ?)""",
-                (credential_id, node_id, user["id"], encrypted, config["protocol"], base_url, config["models"][model], start, end, offset, timezone_name, daily_cap, now()),
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, 'active', NULL, ?)""",
+                (credential_id, node_id, user["id"], encrypted, config["protocol"], base_url, config["models"][model], start, end, offset, timezone_name, authorization_reference, daily_cap, now()),
             )
             connection.execute("INSERT INTO secret_events VALUES (?, ?, ?, 'created', ?)", ("sec_" + uuid.uuid4().hex, user["id"], credential_id, now()))
             connection.commit()
@@ -729,6 +739,7 @@ class CapacityMeshApp(object):
         rows = connection.execute(
             """SELECT hosted_credentials.id, nodes.provider, nodes.model, nodes.plan, nodes.pool, nodes.license, nodes.scope,
                       hosted_credentials.window_start, hosted_credentials.window_end, hosted_credentials.timezone_offset, hosted_credentials.timezone_name,
+                      hosted_credentials.authorization_reference,
                       hosted_credentials.daily_cap, hosted_credentials.used_date, hosted_credentials.used_tokens,
                       hosted_credentials.status, hosted_credentials.last_used, hosted_credentials.created_at
                FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id

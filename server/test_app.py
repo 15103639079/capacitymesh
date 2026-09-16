@@ -343,6 +343,29 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         self.assertEqual(revoke_status, 200)
         self.assertEqual((rejected_status, rejected["error"]["code"]), (401, "INVALID_API_KEY"))
 
+    def test_personal_plan_requires_provider_authorization_for_public_routing(self):
+        contributor, _ = self.register("authorized-plan@example.com")
+        self.app.provider_configs = {
+            "Xiaomi MiMo": {"base_url": "https://unused.test/v1", "protocol": "openai", "models": {"MiMo-V2.5-Pro": "mimo-v2.5-pro"}}
+        }
+        base = {
+            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5-Pro", "scope": "network",
+            "api_key": "tp-authorized-plan-key", "window_start": 0, "window_end": 0,
+            "timezone_offset": 480, "daily_cap": 1000000,
+        }
+        private_status, private = contributor.call("POST", "/api/credentials", dict(base, plan="personal-plan", license="personal-api"))
+        self.assertEqual((private_status, private["error"]["code"]), (403, "LICENSE_NOT_SHAREABLE"))
+        missing_status, missing = contributor.call("POST", "/api/credentials", dict(base, plan="authorized-plan", license="personal-authorized"))
+        self.assertEqual((missing_status, missing["error"]["code"]), (403, "AUTHORIZATION_REQUIRED"))
+        allowed_status, allowed = contributor.call("POST", "/api/credentials", dict(
+            base, plan="authorized-plan", license="personal-authorized", authorization_reference="contract-2026-001"
+        ))
+        self.assertEqual((allowed_status, allowed["status"]), (201, "active"))
+        connection = self.app.db.connect()
+        stored = connection.execute("SELECT authorization_reference FROM hosted_credentials WHERE id = ?", (allowed["id"],)).fetchone()[0]
+        connection.close()
+        self.assertEqual(stored, "contract-2026-001")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
