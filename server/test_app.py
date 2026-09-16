@@ -345,6 +345,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
 
     def test_personal_plan_requires_provider_authorization_for_public_routing(self):
         contributor, _ = self.register("authorized-plan@example.com")
+        consumer, consumer_user = self.register("exclusive-consumer@example.com")
         self.app.provider_configs = {
             "Xiaomi MiMo": {"base_url": "https://unused.test/v1", "protocol": "openai", "models": {"MiMo-V2.5-Pro": "mimo-v2.5-pro"}}
         }
@@ -358,13 +359,23 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         missing_status, missing = contributor.call("POST", "/api/credentials", dict(base, plan="authorized-plan", license="personal-authorized"))
         self.assertEqual((missing_status, missing["error"]["code"]), (403, "AUTHORIZATION_REQUIRED"))
         allowed_status, allowed = contributor.call("POST", "/api/credentials", dict(
-            base, plan="authorized-plan", license="personal-authorized", authorization_reference="contract-2026-001"
+            base, plan="authorized-plan", license="personal-authorized", authorization_reference="contract-2026-001", sharing_mode="exclusive"
         ))
         self.assertEqual((allowed_status, allowed["status"]), (201, "active"))
         connection = self.app.db.connect()
-        stored = connection.execute("SELECT authorization_reference FROM hosted_credentials WHERE id = ?", (allowed["id"],)).fetchone()[0]
+        stored = connection.execute("SELECT authorization_reference, sharing_mode FROM hosted_credentials WHERE id = ?", (allowed["id"],)).fetchone()
         connection.close()
-        self.assertEqual(stored, "contract-2026-001")
+        self.assertEqual((stored["authorization_reference"], stored["sharing_mode"]), ("contract-2026-001", "exclusive"))
+
+        self.seed_pool(consumer_user["id"], allowed["pool"], 100000)
+        first = self.app.create_inference(consumer_user, {"pool": allowed["pool"], "prompt": "first", "max_tokens": 32}, "exclusive-first")
+        connection = self.app.db.connect()
+        connection.execute("UPDATE inference_requests SET status = 'running', node_id = ? WHERE id = ?", (allowed["node_id"], first["id"]))
+        connection.commit()
+        connection.close()
+        second = self.app.create_inference(consumer_user, {"pool": allowed["pool"], "prompt": "second", "max_tokens": 32}, "exclusive-second")
+        credential, node = self.app.claim_hosted(second["id"])
+        self.assertEqual((credential, node), (None, None))
 
 
 if __name__ == "__main__":

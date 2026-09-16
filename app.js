@@ -296,6 +296,8 @@ Object.assign(i18n.es, {accountOwnerType:'Titular de la cuenta',ownerPersonal:'D
 Object.assign(i18n.pt, {accountOwnerType:'Titular da conta',ownerPersonal:'Desenvolvedor individual',ownerOrganization:'Empresa / organização',planPersonalSubscription:'Token Plan pessoal',planTeamSubscription:'Token Plan de equipe / assentos',scopeNetwork:'Rede pública de compensação',scopePrivate:'Somente este usuário',networkEligible:'Elegível para compensação pública',networkEligibleCopy:'A chave permanece local e apenas tokens verificados são liquidados em ACU.',personalPlanRestricted:'Somente uso pessoal',personalPlanRestrictedCopy:'As regras do provedor proíbem compartilhamento ou proxy; não gera ACU público.',personalApiHint:'APIs pessoais por uso e saldos pré-pagos podem ser executados localmente no escopo autorizado.',personalSubscriptionHint:'O Token Plan pessoal é apenas registrado e lembrado, sem roteamento público sem autorização.',restrictedPlanNotice:'Conector privado gerado; sem compensação pública',nodePrivate:'Nó privado',contributeTitle:'Pessoas e equipes transformam capacidade API ociosa em inferência futura.',contributeCopy:'O nó local atende solicitações reais e liquida tokens verificados em ACU.',sharedUsageTitle:'Como outras pessoas usam sua capacidade API ociosa',sharedStepOne:'Autorizar roteamento público no nó pessoal',sharedStepOneCopy:'A API Key permanece local e nunca fica visível a outros usuários.'});
 Object.assign(i18n.it, {accountOwnerType:'Titolare account',ownerPersonal:'Sviluppatore individuale',ownerOrganization:'Azienda / organizzazione',planPersonalSubscription:'Token Plan personale',planTeamSubscription:'Token Plan team / posti',scopeNetwork:'Rete pubblica di compensazione',scopePrivate:'Solo questo utente',networkEligible:'Idoneo alla compensazione pubblica',networkEligibleCopy:'La chiave resta locale e solo i token verificati vengono liquidati in ACU.',personalPlanRestricted:'Solo uso personale',personalPlanRestrictedCopy:'Le regole del provider vietano condivisione o proxy; non genera ACU pubblici.',personalApiHint:'API personali a consumo e saldi prepagati possono essere eseguiti localmente entro l’ambito autorizzato.',personalSubscriptionHint:'Il Token Plan personale viene solo registrato e ricordato, senza routing pubblico non autorizzato.',restrictedPlanNotice:'Connettore privato creato; nessuna compensazione pubblica',nodePrivate:'Nodo privato',contributeTitle:'Persone e team trasformano capacità API inutilizzata in inferenza futura.',contributeCopy:'Il nodo locale serve richieste reali e liquida i token verificati in ACU.',sharedUsageTitle:'Come altri usano la tua capacità API inutilizzata',sharedStepOne:'Autorizza il routing pubblico del nodo personale',sharedStepOneCopy:'La API Key resta locale e non è mai visibile agli altri utenti.'});
 Object.assign(i18n['zh-CN'], {capacityReference:'账单项目 / 授权或合同标识'});
+Object.assign(i18n['zh-CN'], {sharingMode:'调度模式',sharingExclusive:'B2B 单客户独占',sharingShared:'公共并发池'});
+Object.assign(i18n.en, {sharingMode:'Scheduling mode',sharingExclusive:'B2B single-client exclusive',sharingShared:'Shared concurrent pool'});
 Object.assign(i18n.en, {planAuthorizedSubscription:'Provider-authorized shared plan',authorizedSubscriptionHint:'After authorization verification, this capacity enters the public pool. Calls are routed automatically and verified token usage settles into ACU.',authorizationReferenceRequired:'Enter a provider authorization or contract reference of at least 6 characters.',capacityReference:'Billing project / authorization or contract reference'});
 Object.assign(i18n['zh-TW'], {planAuthorizedSubscription:'供應商授權共享套餐',authorizedSubscriptionHint:'授權驗證後進入公共池；平台會自動路由並按真實 token 結算 ACU。',authorizationReferenceRequired:'請填寫至少 6 位的供應商授權或合約標識。'});
 Object.assign(i18n.ja, {planAuthorizedSubscription:'プロバイダー認可共有プラン',authorizedSubscriptionHint:'認可確認後に公開プールへ参加し、自動ルーティングと実 token の ACU 精算を行います。',authorizationReferenceRequired:'6文字以上の認可・契約番号を入力してください。'});
@@ -691,6 +693,7 @@ const contributionPlans = {
   OpenAI: ['prepaid', 'billing', 'reserved', 'partner']
 };
 const contributionPlan = document.querySelector('#contribution-plan');
+const contributionSharingMode = document.querySelector('#contribution-sharing-mode');
 const contributionOwner = document.querySelector('#contribution-owner');
 const contributionPlanHint = document.querySelector('#contribution-plan-hint');
 const contributionReference = document.querySelector('#contribution-reference');
@@ -1272,6 +1275,7 @@ contributionForm?.addEventListener('submit', async (event) => {
   const windowValue = document.querySelector('#contribution-window').value;
   const cap = document.querySelector('#contribution-cap').value;
   const plan = contributionPlan?.value || 'billing';
+  const sharingMode = contributionSharingMode?.value || 'exclusive';
   const reference = contributionReference?.value.trim() || 'unlabeled-capacity';
   const scope = contributionScope?.value || 'workspace';
   const owner = contributionOwner?.value || 'organization';
@@ -1302,7 +1306,7 @@ contributionForm?.addEventListener('submit', async (event) => {
   const submit = contributionForm.querySelector('button[type="submit"]');
   submit.disabled = true;
   try {
-    const credential = await apiRequest('/api/credentials', { method: 'POST', body: JSON.stringify({ provider: contributionProvider.value, model: contributionModel.value, plan, license, scope, api_key: apiKey, authorization_reference: currentContributionIsAuthorized() ? reference : '', window_start: windowStart, window_end: windowEnd, timezone_offset: -new Date().getTimezoneOffset(), timezone_name: selectedTimezone(), daily_cap: Number(cap) * 1000000 }) });
+    const credential = await apiRequest('/api/credentials', { method: 'POST', body: JSON.stringify({ provider: contributionProvider.value, model: contributionModel.value, plan, license, scope, api_key: apiKey, authorization_reference: currentContributionIsAuthorized() ? reference : '', sharing_mode: sharingMode, window_start: windowStart, window_end: windowEnd, timezone_offset: -new Date().getTimezoneOffset(), timezone_name: selectedTimezone(), daily_cap: Number(cap) * 1000000 }) });
     contributionApiKey.value = '';
     connectorCommand.removeAttribute('data-i18n');
     connectorCommand.textContent = `${translate('credentialHosted')} · ${credential.key_hint} · ${credential.pool}`;
