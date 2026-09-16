@@ -895,6 +895,7 @@ function updateConsumerApiExample() {
   if (!consumerApiExample) return;
   const pool = consumerModelSelect?.value || 'MODEL_POOL_ID';
   consumerApiExample.textContent = `curl https://8-210-123-2.sslip.io/v1/chat/completions \\\n+  -H "Authorization: Bearer cm_YOUR_KEY" \\\n+  -H "Content-Type: application/json" \\\n+  -d '{"model":"${pool}","messages":[{"role":"user","content":"你好"}],"stream":false}'`;
+  consumerApiExample.textContent = consumerApiExample.textContent.replace(/\n\+/g, '\n');
 }
 
 function renderConsumerModels() {
