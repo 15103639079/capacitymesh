@@ -662,14 +662,15 @@ function renderRouteResult(notify = true) {
 routerButton?.addEventListener('click', () => renderRouteResult(true));
 
 const contributionModels = {
-  'Alibaba Cloud': ['Qwen3-Max', 'Qwen3-Flash'],
+  'Alibaba Cloud': ['Qwen3.8 Max', 'Qwen3.8 Flash', 'Qwen3.7 Plus', 'Qwen3.7 Flash', 'Qwen3.6 Plus', 'Qwen3.5 Plus', 'Qwen3 Coder Plus', 'Qwen3-Max', 'Qwen3-Flash'],
   'Xiaomi MiMo': ['MiMo-V2.5-Pro', 'MiMo-V2.5'],
-  Google: ['Gemini 1.5 Flash'],
-  Anthropic: ['Claude 3.5 Sonnet'],
-  Mistral: ['Mistral Large'],
-  Cohere: ['Command R+'],
-  OpenAI: ['GPT-4o mini', 'GPT-4o']
+  Google: ['Gemini 3.8 Flash', 'Gemini 3.7 Flash', 'Gemini 3.6 Flash', 'Gemini 3.5 Flash', 'Gemini 3.5 Flash-Lite', 'Gemini 3.1 Pro Preview', 'Gemini 2.5 Pro', 'Gemini 2.5 Flash', 'Gemini 2.5 Flash-Lite', 'Gemini 1.5 Flash'],
+  Anthropic: ['Claude Fable 5.1', 'Claude Opus 5', 'Claude Sonnet 5', 'Claude Opus 4.6', 'Claude Sonnet 4.6', 'Claude Haiku 4.5', 'Claude 3.5 Sonnet'],
+  Mistral: ['Mistral Medium 3.5', 'Mistral Large 3', 'Mistral Small 4', 'Ministral 3 14B', 'Ministral 3 8B', 'Ministral 3 3B', 'Mistral Large'],
+  Cohere: ['Command A+', 'Command A', 'Command A Reasoning', 'Command R7B', 'Command R+', 'Command R'],
+  OpenAI: ['GPT-4.1', 'GPT-4.1 mini', 'GPT-4.1 nano', 'GPT-4o', 'GPT-4o mini', 'o3', 'o3-mini']
 };
+let hostedModelCatalog = {};
 const contributionPlans = {
   'Alibaba Cloud': ['prepaid', 'billing', 'reserved'],
   'Xiaomi MiMo': ['prepaid', 'billing'],
@@ -1088,6 +1089,8 @@ async function syncServerState() {
   modelRates = rates.rates || [];
   modelCatalog = rates.catalog || [];
   planCatalog = rates.plans || [];
+  hostedModelCatalog = rates.hosted_models || {};
+  syncContributionModels();
   contributionWeights = Object.fromEntries(modelRates.map((rate) => [rate.model, rate.acu_per_basis / rate.token_basis]));
   const latestNode = hostedCredentials[0];
   if (latestNode) {
@@ -1126,8 +1129,9 @@ function hydrateContributionForm() {
 function syncContributionModels() {
   if (!contributionProvider || !contributionModel) return;
   const selected = contributionModel.value;
-  contributionModel.innerHTML = contributionModels[contributionProvider.value].map((name) => `<option>${name}</option>`).join('');
-  if (contributionModels[contributionProvider.value].includes(selected)) contributionModel.value = selected;
+  const catalog = hostedModelCatalog[contributionProvider.value] || (contributionModels[contributionProvider.value] || []).map((name) => ({ name, api_model: '' }));
+  contributionModel.innerHTML = catalog.map(({ name, api_model: apiModel }) => `<option value="${name}">${name}${apiModel ? ` · ${apiModel}` : ''}</option>`).join('');
+  if (catalog.some(({ name }) => name === selected)) contributionModel.value = selected;
   syncContributionPlan();
 }
 

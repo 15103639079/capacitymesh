@@ -184,13 +184,41 @@ PLAN_CATALOG = [
     },
 ]
 PROVIDER_CONFIGS = {
-    "Alibaba Cloud": {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "protocol": "openai", "models": {"Qwen3-Max": "qwen3-max", "Qwen3-Flash": "qwen3-flash"}},
+    "Alibaba Cloud": {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "protocol": "openai", "models": {
+        "Qwen3.8 Max": "qwen3.8-max", "Qwen3.8 Flash": "qwen3.8-flash",
+        "Qwen3.7 Plus": "qwen3.7-plus", "Qwen3.7 Flash": "qwen3.7-flash",
+        "Qwen3.6 Plus": "qwen3.6-plus", "Qwen3.5 Plus": "qwen3.5-plus",
+        "Qwen3 Coder Plus": "qwen3-coder-plus", "Qwen3-Max": "qwen3-max", "Qwen3-Flash": "qwen3-flash",
+    }},
     "Xiaomi MiMo": {"base_url": "https://api.xiaomimimo.com/v1", "protocol": "openai", "models": {"MiMo-V2.5-Pro": "mimo-v2.5-pro", "MiMo-V2.5": "mimo-v2.5"}},
-    "Google": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "protocol": "openai", "models": {"Gemini 1.5 Flash": "gemini-1.5-flash"}},
-    "Anthropic": {"base_url": "https://api.anthropic.com/v1", "protocol": "anthropic", "models": {"Claude 3.5 Sonnet": "claude-3-5-sonnet-latest"}},
-    "Mistral": {"base_url": "https://api.mistral.ai/v1", "protocol": "openai", "models": {"Mistral Large": "mistral-large-latest"}},
-    "Cohere": {"base_url": "https://api.cohere.com/compatibility/v1", "protocol": "openai", "models": {"Command R+": "command-r-plus"}},
-    "OpenAI": {"base_url": "https://api.openai.com/v1", "protocol": "openai", "models": {"GPT-4o mini": "gpt-4o-mini", "GPT-4o": "gpt-4o"}},
+    "Google": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "protocol": "openai", "models": {
+        "Gemini 3.8 Flash": "gemini-3.8-flash", "Gemini 3.7 Flash": "gemini-3.7-flash",
+        "Gemini 3.6 Flash": "gemini-3.6-flash", "Gemini 3.5 Flash": "gemini-3.5-flash",
+        "Gemini 3.5 Flash-Lite": "gemini-3.5-flash-lite", "Gemini 3.1 Pro Preview": "gemini-3.1-pro-preview",
+        "Gemini 2.5 Pro": "gemini-2.5-pro", "Gemini 2.5 Flash": "gemini-2.5-flash",
+        "Gemini 2.5 Flash-Lite": "gemini-2.5-flash-lite", "Gemini 1.5 Flash": "gemini-1.5-flash",
+    }},
+    "Anthropic": {"base_url": "https://api.anthropic.com/v1", "protocol": "anthropic", "models": {
+        "Claude Fable 5.1": "claude-fable-5-1", "Claude Opus 5": "claude-opus-5",
+        "Claude Sonnet 5": "claude-sonnet-5", "Claude Opus 4.6": "claude-opus-4-6",
+        "Claude Sonnet 4.6": "claude-sonnet-4-6", "Claude Haiku 4.5": "claude-haiku-4-5-20251001",
+        "Claude 3.5 Sonnet": "claude-3-5-sonnet-latest",
+    }},
+    "Mistral": {"base_url": "https://api.mistral.ai/v1", "protocol": "openai", "models": {
+        "Mistral Medium 3.5": "mistral-medium-3-5", "Mistral Large 3": "mistral-large-3",
+        "Mistral Small 4": "mistral-small-4", "Ministral 3 14B": "ministral-3-14b",
+        "Ministral 3 8B": "ministral-3-8b", "Ministral 3 3B": "ministral-3-3b",
+        "Mistral Large": "mistral-large-latest",
+    }},
+    "Cohere": {"base_url": "https://api.cohere.com/compatibility/v1", "protocol": "openai", "models": {
+        "Command A+": "command-a-plus-05-2026", "Command A": "command-a-03-2025",
+        "Command A Reasoning": "command-a-reasoning-08-2025", "Command R7B": "command-r7b-12-2024",
+        "Command R+": "command-r-plus-08-2024", "Command R": "command-r-08-2024",
+    }},
+    "OpenAI": {"base_url": "https://api.openai.com/v1", "protocol": "openai", "models": {
+        "GPT-4.1": "gpt-4.1", "GPT-4.1 mini": "gpt-4.1-mini", "GPT-4.1 nano": "gpt-4.1-nano",
+        "GPT-4o": "gpt-4o", "GPT-4o mini": "gpt-4o-mini", "o3": "o3", "o3-mini": "o3-mini",
+    }},
 }
 MIMO_PAYG_URL = "https://api.xiaomimimo.com/v1"
 MIMO_TOKEN_PLAN_URL = "https://token-plan-cn.xiaomimimo.com/v1"
@@ -820,6 +848,10 @@ class CapacityMeshApp(object):
             "non_monetary": True,
             "rounding": "ceil",
             "rates": sorted(rates, key=lambda item: (item["provider"], item["model"])),
+            "hosted_models": {
+                provider: [{"name": name, "api_model": api_model} for name, api_model in config["models"].items()]
+                for provider, config in self.provider_configs.items()
+            },
             "catalog": sorted(catalog, key=lambda item: (item["provider"], item["model"])),
             "plans": PLAN_CATALOG,
             "catalog_methodology": {

@@ -149,6 +149,9 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         rates_status, rates = ApiClient(self.base_url).call("GET", "/api/rates")
         by_model = {item["model"]: item for item in rates["rates"]}
         self.assertEqual((rates_status, rates["version"], rates["non_monetary"], len(rates["rates"])), (200, RATE_VERSION, True, 10))
+        self.assertEqual(rates["hosted_models"]["Alibaba Cloud"][0], {"name": "Qwen3.8 Max", "api_model": "qwen3.8-max"})
+        self.assertEqual(len(rates["hosted_models"]["Google"]), 10)
+        self.assertIn({"name": "Claude Sonnet 5", "api_model": "claude-sonnet-5"}, rates["hosted_models"]["Anthropic"])
         self.assertEqual((rates["catalog_version"], len(rates["catalog"]), len(rates["plans"]), rates["catalog_methodology"]["settlement_unchanged"]), (RATE_VERSION, 71, 7, True))
         catalog = {item["api_model"]: item for item in rates["catalog"]}
         self.assertEqual(catalog["gpt-5.6-sol"]["reference_acu_per_thousand"], 8000)
