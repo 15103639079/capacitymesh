@@ -35,6 +35,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
     def test_named_timezone_handles_dst_and_cross_midnight(self):
         self.assertEqual(local_clock(0, 1710052200, "America/New_York"), ("2024-03-10", 90))
         self.assertEqual(local_clock(0, 1710055800, "America/New_York"), ("2024-03-10", 210))
+        self.assertEqual(local_clock(480, 1710052200, ""), ("2024-03-10", 870))
         self.assertTrue(schedule_allows(22 * 60, 6 * 60, 23 * 60))
         self.assertTrue(schedule_allows(22 * 60, 6 * 60, 2 * 60))
         self.assertFalse(schedule_allows(22 * 60, 6 * 60, 12 * 60))

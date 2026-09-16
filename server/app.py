@@ -407,6 +407,9 @@ class Database(object):
         credential_columns = {row["name"] for row in connection.execute("PRAGMA table_info(hosted_credentials)").fetchall()}
         if "timezone_name" not in credential_columns:
             connection.execute("ALTER TABLE hosted_credentials ADD COLUMN timezone_name TEXT NOT NULL DEFAULT 'UTC'")
+        connection.execute(
+            "UPDATE hosted_credentials SET timezone_name = '' WHERE timezone_name = 'UTC' AND timezone_offset != 0"
+        )
         for model, weight in MODEL_WEIGHT_PER_MILLE.items():
             connection.execute(
                 "UPDATE inference_requests SET rate_per_mille = ?, rate_version = 'pre-versioned' WHERE rate_version = 'legacy' AND pool LIKE ?",
