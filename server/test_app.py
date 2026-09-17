@@ -149,6 +149,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         rates_status, rates = ApiClient(self.base_url).call("GET", "/api/rates")
         by_model = {item["model"]: item for item in rates["rates"]}
         self.assertEqual((rates_status, rates["version"], rates["non_monetary"], len(rates["rates"])), (200, RATE_VERSION, True, 10))
+        self.assertEqual(rates["balance_scope"], "universal")
         self.assertEqual(rates["hosted_models"]["Alibaba Cloud"][0], {"name": "Qwen3.8 Max", "api_model": "qwen3.8-max"})
         self.assertEqual(len(rates["hosted_models"]["Google"]), 10)
         self.assertIn({"name": "Claude Sonnet 5", "api_model": "claude-sonnet-5"}, rates["hosted_models"]["Anthropic"])
@@ -161,11 +162,20 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         self.assertEqual(catalog["gemini-3.8-flash"]["reference_acu_per_thousand"], 1500)
         self.assertEqual(rates["plans"][0]["eligibility"], "restricted")
         self.assertEqual((by_model["Mistral Large"]["acu_per_basis"], by_model["Command R+"]["acu_per_basis"]), (900, 700))
-        client, _ = self.register("guard@example.com")
+        client, user = self.register("guard@example.com")
         bad_status, bad = client.call("POST", "/api/inference", {"pool": "x/y/prepaid", "prompt": "x"})
         self.assertEqual((bad_status, bad["error"]["code"]), (400, "IDEMPOTENCY_KEY_REQUIRED"))
         poor_status, poor = client.call("POST", "/api/inference", {"pool": "x/y/prepaid", "prompt": "x"}, {"Idempotency-Key": "poor"})
         self.assertEqual((poor_status, poor["error"]["code"]), (402, "INSUFFICIENT_ACU"))
+        self.seed_pool(user["id"], "provider-a/model-a/prepaid", 10000)
+        universal_status, universal = client.call("POST", "/api/inference", {
+            "pool": "provider-b/model-b/prepaid", "prompt": "spend universal ACU", "max_tokens": 32,
+        }, {"Idempotency-Key": "universal-spend"})
+        self.assertEqual(universal_status, 202)
+        _, universal_ledger = client.call("GET", "/api/ledger")
+        self.assertEqual(universal_ledger["balances"][0]["pool"], "acu/universal")
+        self.assertEqual(universal_ledger["balance_scope"], "universal")
+        self.assertLess(universal_ledger["balance"], 10000)
         anon_status, anon = ApiClient(self.base_url).call("GET", "/api/ledger")
         self.assertEqual((anon_status, anon["error"]["code"]), (401, "AUTH_REQUIRED"))
         logout_status, _ = client.call("POST", "/api/auth/logout")
@@ -180,7 +190,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         registered = grant_app.register({"email": "gift@example.com", "password": "correct-horse-123"})
         user = registered["user"]
         first = grant_app.ledger(user)
-        self.assertEqual(first["balances"], [{"pool": pool, "balance": 70000000}])
+        self.assertEqual(first["balances"], [{"pool": "acu/universal", "balance": 70000000}])
         self.assertEqual(first["entries"][0]["kind"], "signup_grant")
 
         CapacityMeshApp(grant_db, master_key=b"g" * 32, signup_grant_pool=pool, signup_grant_credits=70000000)

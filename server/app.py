@@ -35,6 +35,7 @@ PERSONAL_PLAN_SANDBOX = os.environ.get("CAPACITYMESH_PERSONAL_PLAN_SANDBOX", "1"
 MAX_COMPLETION_TOKENS = 8192
 RATE_VERSION = "2026-09-15"
 CATALOG_VERSION = "2026-09-15"
+UNIVERSAL_ACU_ACCOUNT = "acu/universal"
 CATALOG_FX_TO_USD = {"USD": 1.0, "CNY": 0.14}
 MODEL_WEIGHT_PER_MILLE = {
     "Qwen3-Flash": 350,
@@ -456,10 +457,10 @@ class Database(object):
         connection.commit()
         connection.close()
 
-    def balance(self, connection, user_id, pool):
+    def balance(self, connection, user_id, pool=None):
         row = connection.execute(
-            "SELECT COALESCE(SUM(credits), 0) AS balance FROM ledger_entries WHERE user_id = ? AND pool = ?",
-            (user_id, pool),
+            "SELECT COALESCE(SUM(credits), 0) AS balance FROM ledger_entries WHERE user_id = ?",
+            (user_id,),
         ).fetchone()
         return int(row["balance"])
 
@@ -500,10 +501,12 @@ class CapacityMeshApp(object):
             connection.execute("BEGIN IMMEDIATE")
             rows = connection.execute(
                 """SELECT hosted_credentials.id, hosted_credentials.node_id, hosted_credentials.key_ciphertext,
-                          hosted_credentials.base_url, nodes.provider
+                          hosted_credentials.protocol, hosted_credentials.base_url, nodes.provider
                    FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id"""
             ).fetchall()
             for row in rows:
+                if row["protocol"] == "sandbox":
+                    continue
                 try:
                     api_key = self.cipher.decrypt(row["key_ciphertext"], row["id"])
                     base_url = self.provider_base_url(row["provider"], api_key, row["base_url"])
@@ -827,10 +830,11 @@ class CapacityMeshApp(object):
     def available_pools(self, user):
         connection = self.db.connect()
         grouped = self.capacity_pools(connection)
+        universal_balance = self.db.balance(connection, user["id"])
         for item in grouped.values():
-            item["balance"] = self.db.balance(connection, user["id"], item["id"])
+            item["balance"] = universal_balance
         connection.close()
-        return {"pools": list(grouped.values())}
+        return {"balance_scope": "universal", "balance": universal_balance, "pools": list(grouped.values())}
 
     def model_rates(self):
         rates = []
@@ -869,6 +873,7 @@ class CapacityMeshApp(object):
             "version": RATE_VERSION,
             "catalog_version": CATALOG_VERSION,
             "unit": "ACU",
+            "balance_scope": "universal",
             "source": "platform_settlement_weight",
             "non_monetary": True,
             "rounding": "ceil",
@@ -1071,8 +1076,8 @@ class CapacityMeshApp(object):
             if existing:
                 connection.rollback()
                 return dict(existing)
-            if self.db.balance(connection, user["id"], pool) < reserved:
-                raise ApiError(402, "INSUFFICIENT_ACU", "该容量池 ACU 余额不足")
+            if self.db.balance(connection, user["id"]) < reserved:
+                raise ApiError(402, "INSUFFICIENT_ACU", "通用 ACU 余额不足")
             connection.execute(
                 """INSERT INTO inference_requests
                    (id, requester_id, pool, prompt, max_tokens, reserved_credits, status, idempotency_key,
@@ -1384,12 +1389,9 @@ class CapacityMeshApp(object):
             """,
             (user["id"],),
         ).fetchall()
-        balances = connection.execute(
-            "SELECT pool, COALESCE(SUM(credits), 0) AS balance FROM ledger_entries WHERE user_id = ? GROUP BY pool",
-            (user["id"],),
-        ).fetchall()
+        universal_balance = self.db.balance(connection, user["id"])
         connection.close()
-        return {"balances": [dict(row) for row in balances], "entries": [dict(row) for row in rows]}
+        return {"balance_scope": "universal", "balance": universal_balance, "balances": [{"pool": UNIVERSAL_ACU_ACCOUNT, "balance": universal_balance}], "entries": [dict(row) for row in rows]}
 
     def poll_node(self, node):
         connection = self.db.connect()
