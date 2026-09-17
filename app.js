@@ -298,8 +298,10 @@ Object.assign(i18n.it, {accountOwnerType:'Titolare account',ownerPersonal:'Svilu
 Object.assign(i18n['zh-CN'], {capacityReference:'账单项目 / 授权或合同标识'});
 Object.assign(i18n['zh-CN'], {sharingMode:'调度模式',sharingExclusive:'路由通道（模型套餐选择这个）',sharingShared:'公共并发池'});
 Object.assign(i18n['zh-CN'], {sandboxPlanHint:'实验沙盒：可测试公共池、自动路由、通道锁和 ACU 结算；不会提交或调用真实个人套餐密钥。',sandboxKeyNotNeeded:'实验沙盒不需要真实 API Key'});
+Object.assign(i18n['zh-CN'], {sandboxEligible:'实验公共池已启用',sandboxEligibleCopy:'请求只在沙盒通道内路由，使用模拟 token 计量和独立 ACU，不连接供应商。',sandboxStart:'创建沙盒通道并开始测试',sandboxKeyNote:'不提交、不保存、不调用个人套餐 API Key；沙盒结果会明确标记。'});
 Object.assign(i18n.en, {sharingMode:'Scheduling mode',sharingExclusive:'Routing channel (choose for model plans)',sharingShared:'Shared concurrent pool'});
 Object.assign(i18n.en, {sandboxPlanHint:'Experiment sandbox: test public pooling, routing, channel locks, and ACU settlement without submitting or calling a real personal-plan key.',sandboxKeyNotNeeded:'No real API key is needed in the experiment sandbox'});
+Object.assign(i18n.en, {sandboxEligible:'Experiment public pool enabled',sandboxEligibleCopy:'Requests stay inside the sandbox channel with simulated token metering and isolated ACU; no provider is called.',sandboxStart:'Create sandbox channel and start testing',sandboxKeyNote:'No personal-plan API key is submitted, stored, or called. Sandbox results are explicitly marked.'});
 Object.assign(i18n.en, {planAuthorizedSubscription:'Provider-authorized shared plan',authorizedSubscriptionHint:'After authorization verification, this capacity enters the public pool. Calls are routed automatically and verified token usage settles into ACU.',authorizationReferenceRequired:'Enter a provider authorization or contract reference of at least 6 characters.',capacityReference:'Billing project / authorization or contract reference'});
 Object.assign(i18n['zh-TW'], {planAuthorizedSubscription:'供應商授權共享套餐',authorizedSubscriptionHint:'授權驗證後進入公共池；平台會自動路由並按真實 token 結算 ACU。',authorizationReferenceRequired:'請填寫至少 6 位的供應商授權或合約標識。'});
 Object.assign(i18n.ja, {planAuthorizedSubscription:'プロバイダー認可共有プラン',authorizedSubscriptionHint:'認可確認後に公開プールへ参加し、自動ルーティングと実 token の ACU 精算を行います。',authorizationReferenceRequired:'6文字以上の認可・契約番号を入力してください。'});
@@ -704,6 +706,8 @@ const contributionPoolId = document.querySelector('#contribution-pool-id');
 const contributionEligibility = document.querySelector('#contribution-eligibility');
 const eligibilityTitle = document.querySelector('#eligibility-title');
 const eligibilityCopy = document.querySelector('#eligibility-copy');
+const contributionSubmitCopy = document.querySelector('#contribution-submit-copy');
+const contributionKeyNote = document.querySelector('#contribution-key-note');
 const poolKey = (provider, model, plan) => `${String(provider).toLowerCase().replace(/\s+/g, '-')}/${String(model).toLowerCase().replace(/\s+/g, '-')}/${plan}`;
 const currentContributionIsSandbox = () => contributionPlan?.value === 'personal-plan';
 const currentContributionIsRestricted = () => false;
@@ -722,8 +726,10 @@ function syncContributionScope() {
   contributionScope.innerHTML = scopes.map(([value, key]) => `<option value="${value}">${translate(key)}</option>`).join('');
   contributionScope.value = !restricted && isPersonal && wasRestricted ? 'network' : scopes.some(([value]) => value === previous) ? previous : scopes[0][0];
   if (contributionEligibility) contributionEligibility.dataset.state = restricted ? 'restricted' : 'eligible';
-  if (eligibilityTitle) eligibilityTitle.textContent = translate(restricted ? 'personalPlanRestricted' : 'networkEligible');
-  if (eligibilityCopy) eligibilityCopy.textContent = translate(restricted ? 'personalPlanRestrictedCopy' : 'networkEligibleCopy');
+  if (eligibilityTitle) eligibilityTitle.textContent = translate(currentContributionIsSandbox() ? 'sandboxEligible' : restricted ? 'personalPlanRestricted' : 'networkEligible');
+  if (eligibilityCopy) eligibilityCopy.textContent = translate(currentContributionIsSandbox() ? 'sandboxEligibleCopy' : restricted ? 'personalPlanRestrictedCopy' : 'networkEligibleCopy');
+  if (contributionSubmitCopy) contributionSubmitCopy.textContent = translate(currentContributionIsSandbox() ? 'sandboxStart' : 'hostCredential');
+  if (contributionKeyNote) contributionKeyNote.textContent = translate(currentContributionIsSandbox() ? 'sandboxKeyNote' : 'encryptedKeyNote');
   if (simulateUsageButton) simulateUsageButton.disabled = !contributionReady || restricted;
 }
 function syncContributionPlan() {
