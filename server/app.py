@@ -782,7 +782,7 @@ class CapacityMeshApp(object):
 
     def list_access_keys(self, user):
         connection = self.db.connect()
-        rows = connection.execute("SELECT id, prefix, name, status, last_used, created_at FROM access_keys WHERE user_id = ? ORDER BY created_at DESC", (user["id"],)).fetchall()
+        rows = connection.execute("SELECT id, prefix, name, status, last_used, created_at FROM access_keys WHERE user_id = ? AND status = 'active' ORDER BY created_at DESC", (user["id"],)).fetchall()
         connection.close()
         return {"keys": [dict(row) for row in rows]}
 

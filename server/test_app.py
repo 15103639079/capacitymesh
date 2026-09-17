@@ -342,6 +342,8 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             {"Authorization": "Bearer " + access["api_key"]})
         self.assertEqual(revoke_status, 200)
         self.assertEqual((rejected_status, rejected["error"]["code"]), (401, "INVALID_API_KEY"))
+        keys_status, remaining_keys = consumer.call("GET", "/api/access-keys")
+        self.assertEqual((keys_status, remaining_keys["keys"]), (200, []))
 
     def test_personal_plan_requires_provider_authorization_for_public_routing(self):
         contributor, _ = self.register("authorized-plan@example.com")
