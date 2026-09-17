@@ -297,7 +297,9 @@ Object.assign(i18n.pt, {accountOwnerType:'Titular da conta',ownerPersonal:'Desen
 Object.assign(i18n.it, {accountOwnerType:'Titolare account',ownerPersonal:'Sviluppatore individuale',ownerOrganization:'Azienda / organizzazione',planPersonalSubscription:'Token Plan personale',planTeamSubscription:'Token Plan team / posti',scopeNetwork:'Rete pubblica di compensazione',scopePrivate:'Solo questo utente',networkEligible:'Idoneo alla compensazione pubblica',networkEligibleCopy:'La chiave resta locale e solo i token verificati vengono liquidati in ACU.',personalPlanRestricted:'Solo uso personale',personalPlanRestrictedCopy:'Le regole del provider vietano condivisione o proxy; non genera ACU pubblici.',personalApiHint:'API personali a consumo e saldi prepagati possono essere eseguiti localmente entro l’ambito autorizzato.',personalSubscriptionHint:'Il Token Plan personale viene solo registrato e ricordato, senza routing pubblico non autorizzato.',restrictedPlanNotice:'Connettore privato creato; nessuna compensazione pubblica',nodePrivate:'Nodo privato',contributeTitle:'Persone e team trasformano capacità API inutilizzata in inferenza futura.',contributeCopy:'Il nodo locale serve richieste reali e liquida i token verificati in ACU.',sharedUsageTitle:'Come altri usano la tua capacità API inutilizzata',sharedStepOne:'Autorizza il routing pubblico del nodo personale',sharedStepOneCopy:'La API Key resta locale e non è mai visibile agli altri utenti.'});
 Object.assign(i18n['zh-CN'], {capacityReference:'账单项目 / 授权或合同标识'});
 Object.assign(i18n['zh-CN'], {sharingMode:'调度模式',sharingExclusive:'路由通道（模型套餐选择这个）',sharingShared:'公共并发池'});
+Object.assign(i18n['zh-CN'], {sandboxPlanHint:'实验沙盒：可测试公共池、自动路由、通道锁和 ACU 结算；不会提交或调用真实个人套餐密钥。',sandboxKeyNotNeeded:'实验沙盒不需要真实 API Key'});
 Object.assign(i18n.en, {sharingMode:'Scheduling mode',sharingExclusive:'Routing channel (choose for model plans)',sharingShared:'Shared concurrent pool'});
+Object.assign(i18n.en, {sandboxPlanHint:'Experiment sandbox: test public pooling, routing, channel locks, and ACU settlement without submitting or calling a real personal-plan key.',sandboxKeyNotNeeded:'No real API key is needed in the experiment sandbox'});
 Object.assign(i18n.en, {planAuthorizedSubscription:'Provider-authorized shared plan',authorizedSubscriptionHint:'After authorization verification, this capacity enters the public pool. Calls are routed automatically and verified token usage settles into ACU.',authorizationReferenceRequired:'Enter a provider authorization or contract reference of at least 6 characters.',capacityReference:'Billing project / authorization or contract reference'});
 Object.assign(i18n['zh-TW'], {planAuthorizedSubscription:'供應商授權共享套餐',authorizedSubscriptionHint:'授權驗證後進入公共池；平台會自動路由並按真實 token 結算 ACU。',authorizationReferenceRequired:'請填寫至少 6 位的供應商授權或合約標識。'});
 Object.assign(i18n.ja, {planAuthorizedSubscription:'プロバイダー認可共有プラン',authorizedSubscriptionHint:'認可確認後に公開プールへ参加し、自動ルーティングと実 token の ACU 精算を行います。',authorizationReferenceRequired:'6文字以上の認可・契約番号を入力してください。'});
@@ -703,7 +705,8 @@ const contributionEligibility = document.querySelector('#contribution-eligibilit
 const eligibilityTitle = document.querySelector('#eligibility-title');
 const eligibilityCopy = document.querySelector('#eligibility-copy');
 const poolKey = (provider, model, plan) => `${String(provider).toLowerCase().replace(/\s+/g, '-')}/${String(model).toLowerCase().replace(/\s+/g, '-')}/${plan}`;
-const currentContributionIsRestricted = () => contributionOwner?.value === 'personal' && contributionPlan?.value === 'personal-plan';
+const currentContributionIsSandbox = () => contributionPlan?.value === 'personal-plan';
+const currentContributionIsRestricted = () => false;
 const currentContributionIsAuthorized = () => contributionPlan?.value === 'authorized-plan';
 function syncContributionScope() {
   if (!contributionScope) return;
@@ -735,7 +738,11 @@ function syncContributionPlan() {
   const labels = { prepaid: 'planPrepaid', billing: 'planBilling', reserved: 'planReserved', partner: 'planPartner', 'personal-plan': 'planPersonalSubscription', 'authorized-plan': 'planAuthorizedSubscription', 'team-plan': 'planTeamSubscription' };
   contributionPlan.innerHTML = plans.map((type) => `<option value="${type}">${translate(labels[type])}</option>`).join('');
   contributionPlan.value = plans.includes(current) ? current : plans[0];
-  if (contributionPlanHint) contributionPlanHint.textContent = translate(currentContributionIsRestricted() ? 'personalSubscriptionHint' : currentContributionIsAuthorized() ? 'authorizedSubscriptionHint' : isPersonal ? 'personalApiHint' : contributionProvider.value === 'Xiaomi MiMo' ? 'providerNoteMimo' : contributionProvider.value === 'Alibaba Cloud' ? 'providerNoteAlibaba' : 'planHint');
+  if (contributionApiKey) {
+    contributionApiKey.disabled = currentContributionIsSandbox();
+    contributionApiKey.placeholder = currentContributionIsSandbox() ? translate('sandboxKeyNotNeeded') : translate('providerApiKeyPlaceholder');
+  }
+  if (contributionPlanHint) contributionPlanHint.textContent = translate(currentContributionIsSandbox() ? 'sandboxPlanHint' : currentContributionIsAuthorized() ? 'authorizedSubscriptionHint' : isPersonal ? 'personalApiHint' : contributionProvider.value === 'Xiaomi MiMo' ? 'providerNoteMimo' : contributionProvider.value === 'Alibaba Cloud' ? 'providerNoteAlibaba' : 'planHint');
   syncContributionScope();
   if (contributionPoolId) contributionPoolId.textContent = poolKey(contributionProvider.value, contributionModel.value, contributionPlan.value);
 }
@@ -1280,7 +1287,7 @@ contributionForm?.addEventListener('submit', async (event) => {
   const scope = contributionScope?.value || 'workspace';
   const owner = contributionOwner?.value || 'organization';
   const eligibleForClearing = !currentContributionIsRestricted() && scope !== 'private' && scope !== 'contract';
-  const license = eligibleForClearing ? (currentContributionIsAuthorized() ? 'personal-authorized' : owner === 'personal' ? 'personal-api' : 'organization-authorized') : 'personal-restricted';
+  const license = currentContributionIsSandbox() ? 'sandbox-only' : eligibleForClearing ? (currentContributionIsAuthorized() ? 'personal-authorized' : owner === 'personal' ? 'personal-api' : 'organization-authorized') : 'personal-restricted';
   if (!eligibleForClearing) {
     contributionReady = false;
     connectorCommand.textContent = translate('restrictedPlanNotice');
@@ -1298,7 +1305,7 @@ contributionForm?.addEventListener('submit', async (event) => {
     contributionReference?.focus();
     return;
   }
-  const apiKey = contributionApiKey?.value.trim();
+  const apiKey = currentContributionIsSandbox() ? 'sandbox-only' : contributionApiKey?.value.trim();
   if (!apiKey) { showToast(translate('hostKeyRequired')); contributionApiKey?.focus(); return; }
   const always = windowValue === 'always';
   const windowStart = always ? 0 : timeToMinutes(document.querySelector('#contribution-start').value);

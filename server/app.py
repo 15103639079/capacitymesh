@@ -31,6 +31,7 @@ MASTER_KEY_FILE = os.environ.get("CAPACITYMESH_MASTER_KEY_FILE", "")
 PLATFORM_OWNER_EMAIL = os.environ.get("CAPACITYMESH_OWNER_EMAIL", "").strip().lower()
 SIGNUP_GRANT_POOL = os.environ.get("CAPACITYMESH_SIGNUP_GRANT_POOL", "xiaomi-mimo/mimo-v2.5-pro/prepaid")
 SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "0"))
+PERSONAL_PLAN_SANDBOX = os.environ.get("CAPACITYMESH_PERSONAL_PLAN_SANDBOX", "1") == "1"
 MAX_COMPLETION_TOKENS = 8192
 RATE_VERSION = "2026-09-15"
 CATALOG_VERSION = "2026-09-15"
@@ -685,21 +686,26 @@ class CapacityMeshApp(object):
         api_key = str(body.get("api_key", "")).strip()
         authorization_reference = str(body.get("authorization_reference", "")).strip()
         sharing_mode = str(body.get("sharing_mode", "exclusive")).strip()
+        sandbox = plan == "personal-plan" and PERSONAL_PLAN_SANDBOX
         config = self.provider_configs.get(provider)
         if not config or model not in config["models"] or not plan:
             raise ApiError(400, "UNSUPPORTED_PROVIDER_MODEL", "该供应商或模型暂不支持托管调度")
-        if license_name not in ("personal-api", "personal-authorized", "organization-authorized") or scope not in ("network", "workspace"):
+        if license_name not in ("personal-api", "personal-authorized", "organization-authorized", "sandbox-only") or scope not in ("network", "workspace"):
             raise ApiError(403, "LICENSE_NOT_SHAREABLE", "该容量许可证不允许共享调度")
-        if plan == "personal-plan":
+        if plan == "personal-plan" and not sandbox:
             raise ApiError(403, "LICENSE_NOT_SHAREABLE", "普通个人 Token Plan 只能作为私人容量；公共调度请选择供应商授权共享套餐")
+        if sandbox and license_name != "sandbox-only":
+            raise ApiError(403, "SANDBOX_LICENSE_REQUIRED", "个人 Token Plan 实验只能使用沙盒通道")
         if license_name == "personal-authorized" and plan != "authorized-plan":
             raise ApiError(403, "AUTHORIZATION_REQUIRED", "授权许可与容量来源不匹配")
         if plan == "authorized-plan" and (license_name != "personal-authorized" or len(authorization_reference) < 6):
             raise ApiError(403, "AUTHORIZATION_REQUIRED", "授权共享套餐需要填写供应商授权或合同标识")
         if sharing_mode not in ("shared", "exclusive"):
             raise ApiError(400, "INVALID_SHARING_MODE", "调度模式无效")
-        if len(api_key) < 8 or len(api_key) > 512:
+        if not sandbox and (len(api_key) < 8 or len(api_key) > 512):
             raise ApiError(400, "INVALID_PROVIDER_KEY", "请输入有效的供应商 API Key")
+        if sandbox:
+            api_key = "sandbox-only"
         start = int(body.get("window_start", 0))
         end = int(body.get("window_end", 0))
         offset = int(body.get("timezone_offset", 0))
@@ -714,7 +720,8 @@ class CapacityMeshApp(object):
         credential_id = "cred_" + uuid.uuid4().hex
         node_id = "nod_" + uuid.uuid4().hex
         pool = "%s/%s/%s" % (slug(provider), slug(model), slug(plan))
-        base_url = self.provider_base_url(provider, api_key, config["base_url"])
+        base_url = "" if sandbox else self.provider_base_url(provider, api_key, config["base_url"])
+        protocol = "sandbox" if sandbox else config["protocol"]
         encrypted = self.cipher.encrypt(api_key, credential_id)
         connection = self.db.connect()
         try:
@@ -729,7 +736,7 @@ class CapacityMeshApp(object):
                     window_start, window_end, timezone_offset, timezone_name, authorization_reference, sharing_mode, daily_cap,
                     used_date, used_tokens, status, last_used, created_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, 'active', NULL, ?)""",
-                (credential_id, node_id, user["id"], encrypted, config["protocol"], base_url, config["models"][model], start, end, offset, timezone_name, authorization_reference, sharing_mode, daily_cap, now()),
+                (credential_id, node_id, user["id"], encrypted, protocol, base_url, config["models"][model], start, end, offset, timezone_name, authorization_reference, sharing_mode, daily_cap, now()),
             )
             connection.execute("INSERT INTO secret_events VALUES (?, ?, ?, 'created', ?)", ("sec_" + uuid.uuid4().hex, user["id"], credential_id, now()))
             connection.commit()
@@ -738,7 +745,7 @@ class CapacityMeshApp(object):
             raise
         finally:
             connection.close()
-        return {"id": credential_id, "node_id": node_id, "pool": pool, "status": "active", "key_hint": api_key[:3] + "…" + api_key[-4:]}
+        return {"id": credential_id, "node_id": node_id, "pool": pool, "status": "active", "key_hint": "sandbox" if sandbox else api_key[:3] + "…" + api_key[-4:]}
 
     def list_hosted_credentials(self, user):
         connection = self.db.connect()
@@ -1152,6 +1159,15 @@ class CapacityMeshApp(object):
             connection.close()
 
     def call_provider(self, credential, prompt, max_tokens, request_payload=None):
+        if credential["protocol"] == "sandbox":
+            input_tokens = max(1, estimate_input_tokens(prompt, request_payload))
+            output_tokens = min(max_tokens, 24)
+            return ({
+                "id": "sandbox_" + uuid.uuid4().hex, "object": "chat.completion", "model": credential["api_model"],
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": "CapacityMesh 实验沙盒已完成本次路由。"}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": input_tokens, "completion_tokens": output_tokens, "total_tokens": input_tokens + output_tokens},
+                "capacitymesh_sandbox": True,
+            }, input_tokens, output_tokens)
         api_key = self.cipher.decrypt(credential["key_ciphertext"], credential["id"])
         base_url = self.provider_base_url(credential["provider"], api_key, credential["base_url"])
         if credential["protocol"] == "anthropic":

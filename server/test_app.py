@@ -345,7 +345,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         keys_status, remaining_keys = consumer.call("GET", "/api/access-keys")
         self.assertEqual((keys_status, remaining_keys["keys"]), (200, []))
 
-    def test_personal_plan_requires_provider_authorization_for_public_routing(self):
+    def test_personal_plan_sandbox_and_authorized_public_routing(self):
         contributor, _ = self.register("authorized-plan@example.com")
         consumer, consumer_user = self.register("exclusive-consumer@example.com")
         self.app.provider_configs = {
@@ -356,8 +356,14 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             "api_key": "tp-authorized-plan-key", "window_start": 0, "window_end": 0,
             "timezone_offset": 480, "daily_cap": 1000000,
         }
-        private_status, private = contributor.call("POST", "/api/credentials", dict(base, plan="personal-plan", license="personal-api"))
-        self.assertEqual((private_status, private["error"]["code"]), (403, "LICENSE_NOT_SHAREABLE"))
+        sandbox_status, sandbox = contributor.call("POST", "/api/credentials", dict(base, plan="personal-plan", license="sandbox-only", api_key=""))
+        self.assertEqual((sandbox_status, sandbox["status"]), (201, "active"))
+        connection = self.app.db.connect()
+        sandbox_credential = connection.execute("SELECT * FROM hosted_credentials WHERE id = ?", (sandbox["id"],)).fetchone()
+        connection.close()
+        sandbox_result, sandbox_input, sandbox_output = self.app.call_provider(sandbox_credential, "sandbox ping", 32)
+        self.assertTrue(sandbox_result["capacitymesh_sandbox"])
+        self.assertGreater(sandbox_input + sandbox_output, 0)
         missing_status, missing = contributor.call("POST", "/api/credentials", dict(base, plan="authorized-plan", license="personal-authorized"))
         self.assertEqual((missing_status, missing["error"]["code"]), (403, "AUTHORIZATION_REQUIRED"))
         allowed_status, allowed = contributor.call("POST", "/api/credentials", dict(
