@@ -499,10 +499,24 @@ class CapacityMeshApp(object):
         connection = self.db.connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
+            invalid_rows = connection.execute(
+                "SELECT id, key_ciphertext FROM hosted_credentials WHERE status = 'invalid'"
+            ).fetchall()
+            for invalid in invalid_rows:
+                try:
+                    already_retired = self.cipher.decrypt(invalid["key_ciphertext"], invalid["id"]) == "retired"
+                except Exception:
+                    already_retired = False
+                if not already_retired:
+                    connection.execute(
+                        "UPDATE hosted_credentials SET key_ciphertext = ? WHERE id = ?",
+                        (self.cipher.encrypt("retired", invalid["id"]), invalid["id"]),
+                    )
             rows = connection.execute(
                 """SELECT hosted_credentials.id, hosted_credentials.node_id, hosted_credentials.key_ciphertext,
                           hosted_credentials.protocol, hosted_credentials.base_url, nodes.provider
-                   FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id"""
+                   FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id
+                   WHERE hosted_credentials.status != 'invalid'"""
             ).fetchall()
             for row in rows:
                 if row["protocol"] == "sandbox":
@@ -514,7 +528,8 @@ class CapacityMeshApp(object):
                 except ApiError as error:
                     if error.code != "INVALID_PROVIDER_KEY":
                         raise
-                    connection.execute("UPDATE hosted_credentials SET status = 'invalid' WHERE id = ?", (row["id"],))
+                    retired = self.cipher.encrypt("retired", row["id"])
+                    connection.execute("UPDATE hosted_credentials SET status = 'invalid', key_ciphertext = ? WHERE id = ?", (retired, row["id"]))
                     connection.execute("UPDATE nodes SET status = 'invalid' WHERE id = ?", (row["node_id"],))
             connection.commit()
         except Exception:
@@ -760,7 +775,8 @@ class CapacityMeshApp(object):
                       hosted_credentials.daily_cap, hosted_credentials.used_date, hosted_credentials.used_tokens,
                       hosted_credentials.status, hosted_credentials.last_used, hosted_credentials.created_at
                FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id
-               WHERE hosted_credentials.user_id = ? ORDER BY hosted_credentials.created_at DESC""",
+               WHERE hosted_credentials.user_id = ? AND hosted_credentials.status IN ('active', 'paused')
+               ORDER BY hosted_credentials.created_at DESC""",
             (user["id"],),
         ).fetchall()
         connection.close()
@@ -1220,8 +1236,8 @@ class CapacityMeshApp(object):
             day, _ = local_clock(hosted["timezone_offset"], timezone_name=hosted["timezone_name"])
             used = hosted["used_tokens"] if hosted["used_date"] == day else 0
             connection.execute(
-                "UPDATE hosted_credentials SET status = 'invalid', used_date = ?, used_tokens = ? WHERE id = ?",
-                (day, max(0, used - request["capacity_reserved_tokens"]), hosted["id"]),
+                "UPDATE hosted_credentials SET status = 'invalid', key_ciphertext = ?, used_date = ?, used_tokens = ? WHERE id = ?",
+                (self.cipher.encrypt("retired", hosted["id"]), day, max(0, used - request["capacity_reserved_tokens"]), hosted["id"]),
             )
             connection.execute("UPDATE nodes SET status = 'invalid' WHERE id = ?", (node["id"],))
             connection.execute(
