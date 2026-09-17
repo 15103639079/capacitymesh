@@ -364,6 +364,11 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             base, plan="authorized-plan", license="personal-authorized", authorization_reference="contract-2026-001"
         ))
         self.assertEqual((allowed_status, allowed["status"]), (201, "active"))
+        second_status, second_channel = contributor.call("POST", "/api/credentials", dict(
+            base, plan="authorized-plan", license="personal-authorized", api_key="tp-second-authorized-key",
+            authorization_reference="contract-2026-002"
+        ))
+        self.assertEqual((second_status, second_channel["status"]), (201, "active"))
         connection = self.app.db.connect()
         stored = connection.execute("SELECT authorization_reference, sharing_mode FROM hosted_credentials WHERE id = ?", (allowed["id"],)).fetchone()
         connection.close()
@@ -377,6 +382,9 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         connection.close()
         second = self.app.create_inference(consumer_user, {"pool": allowed["pool"], "prompt": "second", "max_tokens": 32}, "exclusive-second")
         credential, node = self.app.claim_hosted(second["id"])
+        self.assertEqual(node["id"], second_channel["node_id"])
+        third = self.app.create_inference(consumer_user, {"pool": allowed["pool"], "prompt": "third", "max_tokens": 32}, "exclusive-third")
+        credential, node = self.app.claim_hosted(third["id"])
         self.assertEqual((credential, node), (None, None))
 
 

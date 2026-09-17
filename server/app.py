@@ -1108,16 +1108,6 @@ class CapacityMeshApp(object):
             if not request:
                 connection.rollback()
                 return None, None
-            exclusive_pool_busy = connection.execute(
-                """SELECT 1 FROM inference_requests
-                   JOIN hosted_credentials ON hosted_credentials.node_id = inference_requests.node_id
-                   WHERE inference_requests.pool = ? AND inference_requests.status = 'running'
-                     AND hosted_credentials.sharing_mode = 'exclusive' LIMIT 1""",
-                (request["pool"],),
-            ).fetchone()
-            if exclusive_pool_busy:
-                connection.rollback()
-                return None, None
             rows = connection.execute(
                 """SELECT hosted_credentials.*, nodes.provider, nodes.model, nodes.plan, nodes.pool,
                           nodes.license, nodes.scope, nodes.token_hash, nodes.created_at AS node_created_at
