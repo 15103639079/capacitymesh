@@ -359,7 +359,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         missing_status, missing = contributor.call("POST", "/api/credentials", dict(base, plan="authorized-plan", license="personal-authorized"))
         self.assertEqual((missing_status, missing["error"]["code"]), (403, "AUTHORIZATION_REQUIRED"))
         allowed_status, allowed = contributor.call("POST", "/api/credentials", dict(
-            base, plan="authorized-plan", license="personal-authorized", authorization_reference="contract-2026-001", sharing_mode="exclusive"
+            base, plan="authorized-plan", license="personal-authorized", authorization_reference="contract-2026-001"
         ))
         self.assertEqual((allowed_status, allowed["status"]), (201, "active"))
         connection = self.app.db.connect()

@@ -354,7 +354,7 @@ class Database(object):
                 timezone_offset INTEGER NOT NULL,
                 timezone_name TEXT NOT NULL DEFAULT 'UTC',
                 authorization_reference TEXT NOT NULL DEFAULT '',
-                sharing_mode TEXT NOT NULL DEFAULT 'shared',
+                sharing_mode TEXT NOT NULL DEFAULT 'exclusive',
                 daily_cap INTEGER NOT NULL,
                 used_date TEXT,
                 used_tokens INTEGER NOT NULL DEFAULT 0,
@@ -440,7 +440,7 @@ class Database(object):
         if "authorization_reference" not in credential_columns:
             connection.execute("ALTER TABLE hosted_credentials ADD COLUMN authorization_reference TEXT NOT NULL DEFAULT ''")
         if "sharing_mode" not in credential_columns:
-            connection.execute("ALTER TABLE hosted_credentials ADD COLUMN sharing_mode TEXT NOT NULL DEFAULT 'shared'")
+            connection.execute("ALTER TABLE hosted_credentials ADD COLUMN sharing_mode TEXT NOT NULL DEFAULT 'exclusive'")
         connection.execute(
             "UPDATE hosted_credentials SET timezone_name = '' WHERE timezone_name = 'UTC' AND timezone_offset != 0"
         )
@@ -684,7 +684,7 @@ class CapacityMeshApp(object):
         scope = str(body.get("scope", "")).strip()
         api_key = str(body.get("api_key", "")).strip()
         authorization_reference = str(body.get("authorization_reference", "")).strip()
-        sharing_mode = str(body.get("sharing_mode", "shared")).strip()
+        sharing_mode = str(body.get("sharing_mode", "exclusive")).strip()
         config = self.provider_configs.get(provider)
         if not config or model not in config["models"] or not plan:
             raise ApiError(400, "UNSUPPORTED_PROVIDER_MODEL", "该供应商或模型暂不支持托管调度")
