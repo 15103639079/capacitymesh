@@ -7,7 +7,8 @@
     <title>CapacityMesh · AI 容量清算网络</title>
     <script>if(location.protocol==='file:'){const view=new URLSearchParams(location.search).get('view');location.replace('https://8-210-123-2.sslip.io/'+(view?`?view=${encodeURIComponent(view)}`:''))}</script>
     <script>try{const m=localStorage.getItem('capacitymesh:theme')||'system';const d=m==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m;document.documentElement.dataset.theme=d;document.documentElement.dataset.themeMode=m}catch{document.documentElement.dataset.theme='dark';document.documentElement.dataset.themeMode='system'}</script>
-    <link rel="stylesheet" href="styles.css?v=20260918-2" />
+    <link rel="stylesheet" href="styles.css?v=20260919-2" />
+    <link rel="stylesheet" href="responsive-polish.css?v=20260919-4" />
   </head>
   <body>
     <div class="app-shell">
@@ -18,15 +19,6 @@
             <p class="brand-name">CapacityMesh</p>
             <p class="brand-caption" data-i18n="brandCaption">AI 容量清算网络</p>
           </div>
-        </div>
-
-        <div class="workspace-switcher">
-          <div class="workspace-avatar">AC</div>
-          <div class="workspace-copy">
-            <span class="eyebrow" data-i18n="currentWorkspace">当前工作区</span>
-            <strong id="workspace-label">CapacityMesh</strong>
-          </div>
-          <i data-lucide="chevrons-up-down" aria-hidden="true"></i>
         </div>
 
         <nav class="nav-group" aria-label="工作区">
@@ -124,7 +116,7 @@
             <aside class="guardrail-card"><div class="guardrail-head"><div class="shield-icon"><i data-lucide="shield-check"></i></div><div><p class="section-kicker" data-i18n="guardrailsLabel">防护规则</p><h2 data-i18n="safety">安全边界</h2></div></div><p data-i18n="safetyCopy">每次调用都经过额度校验与审计，只能严格使用匹配的模型容量池。</p><div class="guardrail-list"><span><i data-lucide="check"></i> <span data-i18n="noPasswords">不托管模型账号密码</span></span><span><i data-lucide="check"></i> <span data-i18n="encryptedKeyNote">API Key 使用 AES-GCM 加密保存</span></span><span><i data-lucide="check"></i> <span data-i18n="pauseContribution">贡献者可随时暂停</span></span></div><button class="button button-outline" data-view-target="settings"><span data-i18n="viewRules">查看规则设置</span> <i data-lucide="arrow-up-right"></i></button></aside>
           </section>
 
-          <section class="compliance-note"><i data-lucide="info"></i><div><strong data-i18n="complianceTitle">关于合规使用</strong><p data-i18n="complianceCopy">CapacityMesh 只调度明确授权的 API 容量，不绕过供应商的账户、速率、地域或周期限制。ACU 是不可转让、不可提现的站内服务使用权。</p></div><button class="icon-button" aria-label="关闭提示"><i data-lucide="x"></i></button></section>
+          <section class="compliance-note"><i data-lucide="info"></i><div><strong data-i18n="complianceTitle">关于合规使用</strong><p data-i18n="complianceCopy">CapacityMesh 只调度明确授权的 API 容量，不绕过供应商的账户、速率、地域或周期限制。ACU 仅支持站内账户转账，不可提现或转售。</p></div><button class="icon-button" aria-label="关闭提示"><i data-lucide="x"></i></button></section>
         </div>
 
         <div class="reserve-view" id="view-pools" hidden>
@@ -135,7 +127,7 @@
             <p class="reserve-health-copy" data-i18n="reserveHealthCopy">按供应商 / 模型 / 套餐独立计算。当前覆盖率基于活跃节点配置上限与已结算真实用量，尚未完成供应商账单对账。</p>
             <div class="reserve-health-summary"><article><span data-i18n="outstandingAcu">未兑付 ACU</span><strong id="reserve-outstanding">—</strong></article><article><span data-i18n="redeemableAcu">当前可兑付 ACU</span><strong id="reserve-redeemable">—</strong></article><article><span data-i18n="verifiedEarnedAcu">已验证贡献入账</span><strong id="reserve-verified">—</strong></article><article><span data-i18n="promotionalIssuedAcu">累计试用赠送</span><strong id="reserve-promotional">—</strong></article></div>
             <div class="reserve-pool-table" id="reserve-pool-table"></div>
-            <p class="reserve-boundary" data-i18n="acuClosedLoop">ACU 是全模型通用、不可转账、不可提现的持久化模型调用权；容量仍按模型池独立核验。</p>
+            <p class="reserve-boundary" data-i18n="acuClosedLoop">ACU 可在站内账户之间转账，但不可提现、不可转售、不可公开交易；容量仍按模型池独立核验。</p>
           </section>
           <section class="rate-card">
             <div class="rate-head"><div><p class="section-kicker" data-i18n="rateBoardLabel">ACU RATE BOARD</p><h3 data-i18n="rateBoardTitle">Token / ACU 模型换算率</h3></div><span id="rate-version">—</span></div>
@@ -155,6 +147,34 @@
         <div class="full-ledger-view" id="view-ledger" hidden>
           <section class="ledger-intro"><div><p class="section-kicker" data-i18n="usageLedgerLabel">ACU 账户</p><h2 data-i18n="ledgerTitle">把已验证的 Token 使用价值，保存成长期调用权。</h2><p data-i18n="ledgerCopy">ACU 全模型通用、长期有效；每次获得、预占、消费和释放都写入只追加账本。</p></div><div class="ledger-integrity"><i data-lucide="shield-check"></i><span><strong data-i18n="ledgerIntegrity">服务端账本</strong><small data-i18n="localPersistence">只追加 · 可审计</small></span></div></section>
           <section class="acu-account-card"><div><span data-i18n="availableAcu">可用 ACU 余额</span><strong id="ledger-balance">0</strong><small>ACU</small></div><p data-i18n="acuAccountCopy">它不是现金或投资品，只能在 CapacityMesh 兑换模型推理服务。</p><div class="acu-account-tags"><span data-i18n="durableAcu">长期有效</span><span data-i18n="universalAcu">全模型通用</span><span data-i18n="auditableAcu">逐笔可审计</span></div></section>
+          <section class="transfer-panel">
+            <div class="transfer-copy">
+              <p class="section-kicker" data-i18n="transferKicker">站内转账</p>
+              <h3 data-i18n="transferTitle">按 UID、手机号或邮箱转 ACU。</h3>
+              <p data-i18n="transferCopy">转账写入站内哈希链账本，只能用于平台模型服务，不支持提现、转售或公开交易。</p>
+              <div class="transfer-badges" aria-label="转账规则">
+                <span><i data-lucide="fingerprint"></i><em data-i18n="transferBadgeUid">UID / 手机 / 邮箱</em></span>
+                <span><i data-lucide="link-2"></i><em data-i18n="transferBadgeChain">哈希链留痕</em></span>
+                <span><i data-lucide="shield-check"></i><em data-i18n="transferBadgeInternal">仅站内 ACU</em></span>
+              </div>
+            </div>
+            <form id="transfer-form" class="transfer-form-card">
+              <label class="transfer-field transfer-field-recipient">
+                <span data-i18n="transferRecipient">收款账户</span>
+                <input id="transfer-recipient" autocomplete="off" spellcheck="false" placeholder="CM... / +86... / user@example.com" />
+              </label>
+              <label class="transfer-field transfer-field-amount">
+                <span data-i18n="transferAmount">数量</span>
+                <input id="transfer-amount" type="number" min="1" step="1" placeholder="100" />
+              </label>
+              <label class="transfer-field transfer-field-memo">
+                <span data-i18n="transferMemo">备注</span>
+                <input id="transfer-memo" maxlength="200" placeholder="可选" />
+              </label>
+              <p class="transfer-error" id="transfer-error" role="alert" hidden></p>
+              <button class="button button-accent transfer-submit" type="submit"><i data-lucide="send"></i><span data-i18n="transferSubmit">确认转账</span></button>
+            </form>
+          </section>
           <section class="acu-flow"><article><b>01</b><span data-i18n="flowContribute">真实贡献</span></article><i data-lucide="arrow-right"></i><article><b>02</b><span data-i18n="flowSettle">核验结算</span></article><i data-lucide="arrow-right"></i><article><b>03</b><span data-i18n="flowStore">存入通用 ACU</span></article><i data-lucide="arrow-right"></i><article><b>04</b><span data-i18n="flowRedeem">兑换模型调用</span></article></section>
           <section class="ledger-summary four"><article><span data-i18n="verifiedContribution">已验证贡献</span><strong id="ledger-verified">0</strong><small>ACU</small></article><article><span data-i18n="promotionalAcu">注册与试用赠送</span><strong id="ledger-promotional">0</strong><small>ACU</small></article><article><span data-i18n="totalSpent">累计消费</span><strong id="ledger-spent">0</strong><small>ACU</small></article><article><span data-i18n="reservedAcu">请求预占</span><strong id="ledger-reserved">0</strong><small>ACU</small></article></section>
           <section class="ledger-table-card"><div class="ledger-toolbar"><div><p class="section-kicker" data-i18n="auditTrail">审计轨迹</p><h3 data-i18n="allTransactions">全部流水</h3></div><label><span data-i18n="filterTransactions">筛选</span><select id="ledger-filter"><option value="all" data-i18n="filterAll">全部</option><option value="credit" data-i18n="filterEarned">存入</option><option value="debit" data-i18n="filterSpent">消费</option></select></label></div><div class="ledger-table" id="ledger-table"><div class="ledger-table-row ledger-table-head"><span data-i18n="transactionId">流水号</span><span data-i18n="transactionType">类型</span><span data-i18n="model">模型</span><span data-i18n="actualUsage">实际用量</span><span data-i18n="creditChange">积分变动</span><span data-i18n="transactionTime">时间</span></div><div class="ledger-table-empty" id="ledger-table-empty"><i data-lucide="scroll-text"></i><strong data-i18n="ledgerEmpty">还没有账本记录</strong><span data-i18n="ledgerEmptyCopy">先贡献一笔已验证用量，或使用 ACU 完成请求。</span></div></div></section>
@@ -231,8 +251,34 @@
     <div class="modal-backdrop" id="modal-backdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close icon-button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button><p class="section-kicker" id="modal-kicker">CAPACITYMESH</p><h2 id="modal-title" data-i18n="modalHowTitle">三步让额度流动起来</h2><p id="modal-copy" data-i18n="modalHowCopy">接入已授权 API、设定真实时段与上限、完成请求后按真实 token 结算。</p><div class="modal-success" id="modal-success"><div class="success-mark"><i data-lucide="route"></i></div><h3 data-i18n="flowTitle">额度如何流动</h3><p data-i18n="flowCopy">授权 API → 实时容量池 → 使用者请求 → 可追溯账本。</p><button class="button button-dark" data-close-modal data-i18n="startUsing">开始使用</button></div></div></div>
 
     <div class="toast" id="toast" role="status"><i data-lucide="check-circle-2"></i><span data-i18n="operationComplete">操作已完成</span></div>
-    <div class="auth-backdrop" id="auth-backdrop" hidden><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><div class="auth-mobile-handle" aria-hidden="true"></div><button class="modal-close icon-button" data-auth-close type="button" aria-label="关闭"><i data-lucide="x"></i></button><p class="section-kicker" data-i18n="authKicker">CAPACITYMESH ACCOUNT</p><h2 id="auth-title" data-i18n="authLoginTitle">登录 CapacityMesh</h2><p class="auth-copy" data-i18n="authCopy">使用邮箱保存你的工作区、ACU 账本和节点设置。</p><div class="auth-tabs" role="tablist"><button type="button" class="active" data-auth-mode="login" data-i18n="authLogin">登录</button><button type="button" data-auth-mode="register" data-i18n="authRegister">注册</button></div><form id="auth-form"><label><span data-i18n="authEmail">邮箱</span><input id="auth-email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="email" required placeholder="you@example.com" /></label><label><span data-i18n="authPassword">密码</span><input id="auth-password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required placeholder="至少 10 位" /></label><label id="auth-confirm-field" hidden><span data-i18n="authConfirm">确认密码</span><input id="auth-confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" /></label><label class="auth-show-password"><input id="auth-show-password" type="checkbox" /><span data-i18n="authShowPassword">显示密码</span></label><p class="auth-error" id="auth-error" role="alert" hidden></p><button class="button button-accent" type="submit" id="auth-submit" data-i18n="authLogin">登录</button></form><div class="auth-session" id="auth-session" hidden><div class="auth-session-icon"><i data-lucide="shield-check"></i></div><strong id="auth-session-email"></strong><span data-i18n="authSessionCopy">此设备已保存登录状态</span><button class="button button-outline" id="auth-logout" type="button" data-i18n="authLogout">退出登录</button></div><p class="auth-note" data-i18n="serverAccountNote">账户使用 HTTPS 服务端会话；密码不会保存在浏览器本地。</p></section></div>
-    <script defer src="app.js?v=20260918-4"></script>
+    <div class="auth-backdrop" id="auth-backdrop" hidden><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title"><div class="auth-mobile-handle" aria-hidden="true"></div><button class="modal-close icon-button" data-auth-close type="button" aria-label="关闭"><i data-lucide="x"></i></button><p class="section-kicker" data-i18n="authKicker">CAPACITYMESH ACCOUNT</p><h2 id="auth-title" data-i18n="authLoginTitle">登录 CapacityMesh</h2><p class="auth-copy" data-i18n="authCopy">使用邮箱保存你的工作区、ACU 账本和节点设置。</p><div class="auth-tabs" role="tablist"><button type="button" class="active" data-auth-mode="login" data-i18n="authLogin">登录</button><button type="button" data-auth-mode="register" data-i18n="authRegister">注册</button></div><form id="auth-form"><label><span data-i18n="authEmail">邮箱</span><input id="auth-email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="email" required placeholder="you@example.com" /></label><label id="auth-phone-field" hidden><span data-i18n="authPhone">手机号</span><input id="auth-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+8613811112222" /></label><label><span data-i18n="authPassword">密码</span><input id="auth-password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required placeholder="至少 10 位" /></label><label id="auth-confirm-field" hidden><span data-i18n="authConfirm">确认密码</span><input id="auth-confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" /></label><label class="auth-show-password"><input id="auth-show-password" type="checkbox" /><span data-i18n="authShowPassword">显示密码</span></label><p class="auth-error" id="auth-error" role="alert" hidden></p><button class="button button-accent" type="submit" id="auth-submit" data-i18n="authLogin">登录</button></form><div class="auth-session" id="auth-session" hidden><div class="auth-session-icon"><i data-lucide="shield-check"></i></div><strong id="auth-session-email"></strong><span data-i18n="authSessionCopy">此设备已保存登录状态</span><button class="button button-outline" id="auth-logout" type="button" data-i18n="authLogout">退出登录</button></div><p class="auth-note" data-i18n="serverAccountNote">账户使用 HTTPS 服务端会话；密码不会保存在浏览器本地。</p></section></div>
+    <div class="profile-backdrop" id="profile-backdrop" hidden>
+      <section class="profile-card" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+        <button class="modal-close icon-button" data-profile-close type="button" aria-label="关闭"><i data-lucide="x"></i></button>
+        <div class="profile-hero">
+          <button class="profile-avatar-edit" id="profile-avatar-button" type="button" aria-label="更换头像">
+            <span id="profile-avatar-preview"></span>
+            <i data-lucide="camera"></i>
+          </button>
+          <div>
+            <p class="section-kicker" data-i18n="profileKicker">个人主页</p>
+            <h2 id="profile-title" data-i18n="profileTitle">账户资料</h2>
+            <p id="profile-subtitle">—</p>
+          </div>
+        </div>
+        <form id="profile-form" class="profile-form">
+          <input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+          <label><span data-i18n="profileName">显示名称</span><input id="profile-name" maxlength="40" placeholder="你的名字" /></label>
+          <label><span data-i18n="profileUid">公开 UID</span><input id="profile-uid" disabled /></label>
+          <label><span data-i18n="profileEmail">邮箱</span><input id="profile-email" disabled /></label>
+          <div class="profile-color-row" id="profile-color-row" aria-label="选择头像颜色"></div>
+          <p class="profile-error" id="profile-error" role="alert" hidden></p>
+          <button class="button button-accent" type="submit"><i data-lucide="save"></i><span data-i18n="profileSave">保存资料</span></button>
+          <button class="button button-outline profile-logout-button" id="profile-logout" type="button"><i data-lucide="log-out"></i><span>切换账号 / 退出登录</span></button>
+        </form>
+      </section>
+    </div>
+    <script defer src="app.js?v=20260919-6"></script>
     <script async src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" onload="window.lucide?.createIcons()"></script>
   </body>
 </html>

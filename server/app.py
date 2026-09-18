@@ -31,11 +31,12 @@ MASTER_KEY_FILE = os.environ.get("CAPACITYMESH_MASTER_KEY_FILE", "")
 PLATFORM_OWNER_EMAIL = os.environ.get("CAPACITYMESH_OWNER_EMAIL", "").strip().lower()
 SIGNUP_GRANT_POOL = os.environ.get("CAPACITYMESH_SIGNUP_GRANT_POOL", "xiaomi-mimo/mimo-v2.5-pro/prepaid")
 SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "0"))
-PERSONAL_PLAN_SANDBOX = os.environ.get("CAPACITYMESH_PERSONAL_PLAN_SANDBOX", "1") == "1"
+PERSONAL_PLAN_SANDBOX = os.environ.get("CAPACITYMESH_PERSONAL_PLAN_SANDBOX", "0") == "1"
 MAX_COMPLETION_TOKENS = 8192
 RATE_VERSION = "2026-09-15"
 CATALOG_VERSION = "2026-09-15"
 UNIVERSAL_ACU_ACCOUNT = "acu/universal"
+PUBLIC_UID_PREFIX = "CM"
 CATALOG_FX_TO_USD = {"USD": 1.0, "CNY": 0.14}
 MODEL_WEIGHT_PER_MILLE = {
     "Qwen3-Flash": 350,
@@ -224,6 +225,7 @@ PROVIDER_CONFIGS = {
 }
 MIMO_PAYG_URL = "https://api.xiaomimimo.com/v1"
 MIMO_TOKEN_PLAN_URL = "https://token-plan-cn.xiaomimimo.com/v1"
+ALIBABA_TOKEN_PLAN_URL = "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
 
 
 def now():
@@ -251,6 +253,25 @@ def schedule_allows(start, end, minute):
 
 def token_hash(value):
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def new_public_uid():
+    return PUBLIC_UID_PREFIX + uuid.uuid4().hex[:10].upper()
+
+
+def normalize_phone(value):
+    phone = str(value or "").strip().replace(" ", "").replace("-", "")
+    if not phone:
+        return ""
+    digits = phone[1:] if phone.startswith("+") else phone
+    if not digits.isdigit() or len(digits) < 6 or len(digits) > 20:
+        raise ApiError(400, "INVALID_PHONE", "手机号格式不正确")
+    return phone
+
+
+def transfer_hash(payload):
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 def slug(value):
@@ -320,7 +341,12 @@ class Database(object):
             PRAGMA journal_mode = WAL;
             CREATE TABLE IF NOT EXISTS users (
                 id TEXT PRIMARY KEY,
+                public_uid TEXT UNIQUE,
                 email TEXT NOT NULL UNIQUE,
+                phone TEXT UNIQUE,
+                display_name TEXT NOT NULL DEFAULT '',
+                avatar_color TEXT NOT NULL DEFAULT '',
+                avatar_data TEXT NOT NULL DEFAULT '',
                 password_hash TEXT NOT NULL,
                 created_at INTEGER NOT NULL
             );
@@ -421,7 +447,21 @@ class Database(object):
                 receipt_id TEXT REFERENCES receipts(id),
                 created_at INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS user_transfers (
+                id TEXT PRIMARY KEY,
+                sender_id TEXT NOT NULL REFERENCES users(id),
+                recipient_id TEXT NOT NULL REFERENCES users(id),
+                sender_entry_id TEXT NOT NULL REFERENCES ledger_entries(id),
+                recipient_entry_id TEXT NOT NULL REFERENCES ledger_entries(id),
+                amount INTEGER NOT NULL CHECK(amount > 0),
+                memo TEXT NOT NULL DEFAULT '',
+                previous_hash TEXT NOT NULL,
+                tx_hash TEXT NOT NULL UNIQUE,
+                created_at INTEGER NOT NULL
+            );
             CREATE INDEX IF NOT EXISTS ledger_user_pool ON ledger_entries(user_id, pool, created_at);
+            CREATE INDEX IF NOT EXISTS transfers_sender ON user_transfers(sender_id, created_at);
+            CREATE INDEX IF NOT EXISTS transfers_recipient ON user_transfers(recipient_id, created_at);
             CREATE INDEX IF NOT EXISTS request_queue ON inference_requests(status, pool, created_at);
             CREATE INDEX IF NOT EXISTS hosted_pool_status ON hosted_credentials(status, node_id);
             CREATE INDEX IF NOT EXISTS access_key_hash ON access_keys(token_hash, status);
@@ -452,8 +492,27 @@ class Database(object):
                 (weight, "%/" + slug(model) + "/%"),
             )
         user_columns = {row["name"] for row in connection.execute("PRAGMA table_info(users)").fetchall()}
+        if "public_uid" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN public_uid TEXT")
+        if "phone" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN phone TEXT")
+        if "display_name" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN display_name TEXT NOT NULL DEFAULT ''")
+        if "avatar_color" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN avatar_color TEXT NOT NULL DEFAULT ''")
+        if "avatar_data" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN avatar_data TEXT NOT NULL DEFAULT ''")
         if "role" not in user_columns:
             connection.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'member'")
+        for row in connection.execute("SELECT id FROM users WHERE public_uid IS NULL OR public_uid = ''").fetchall():
+            while True:
+                public_uid = new_public_uid()
+                exists = connection.execute("SELECT 1 FROM users WHERE public_uid = ?", (public_uid,)).fetchone()
+                if not exists:
+                    break
+            connection.execute("UPDATE users SET public_uid = ? WHERE id = ?", (public_uid, row["id"]))
+        connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_public_uid_unique ON users(public_uid)")
+        connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_phone_unique ON users(phone) WHERE phone IS NOT NULL AND phone != ''")
         connection.commit()
         connection.close()
 
@@ -493,6 +552,8 @@ class CapacityMeshApp(object):
             if api_key.startswith("sk-"):
                 return MIMO_PAYG_URL
             raise ApiError(400, "INVALID_PROVIDER_KEY", "MiMo 按量 API 需要 sk- Key，Token Plan 需要 tp- Key")
+        if provider == "Alibaba Cloud" and api_key.startswith("sk-sp-"):
+            return ALIBABA_TOKEN_PLAN_URL
         return default_url
 
     def normalize_hosted_credentials(self):
@@ -570,6 +631,19 @@ class CapacityMeshApp(object):
         finally:
             connection.close()
 
+    def user_payload(self, row):
+        email = row["email"]
+        return {
+            "id": row["id"],
+            "uid": row["public_uid"],
+            "email": email,
+            "phone": row["phone"] or "",
+            "role": row["role"],
+            "display_name": row["display_name"] or email.split("@")[0],
+            "avatar_color": row["avatar_color"] or "",
+            "avatar_data": row["avatar_data"] or "",
+        }
+
     def session_user(self, headers):
         raw = headers.get("Cookie", "")
         jar = cookies.SimpleCookie()
@@ -617,22 +691,29 @@ class CapacityMeshApp(object):
 
     def register(self, body):
         email = str(body.get("email", "")).strip().lower()
+        phone = normalize_phone(body.get("phone", ""))
         password = str(body.get("password", ""))
         if len(email) > 254 or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
             raise ApiError(400, "INVALID_EMAIL", "邮箱格式不正确")
         if len(password) < 10 or len(password) > 128:
             raise ApiError(400, "WEAK_PASSWORD", "密码需要 10–128 位")
         user_id = "usr_" + uuid.uuid4().hex
+        public_uid = new_public_uid()
         connection = self.db.connect()
         try:
             role = "platform_owner" if self.owner_email and email == self.owner_email else "member"
             connection.execute(
-                "INSERT INTO users (id, email, password_hash, created_at, role) VALUES (?, ?, ?, ?, ?)",
-                (user_id, email, password_encode(password), now(), role),
+                "INSERT INTO users (id, public_uid, email, phone, password_hash, created_at, role) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (user_id, public_uid, email, phone or None, password_encode(password), now(), role),
             )
             self.grant_signup_credit(connection, user_id)
             connection.commit()
-        except sqlite3.IntegrityError:
+        except sqlite3.IntegrityError as error:
+            message = str(error).lower()
+            if "phone" in message:
+                raise ApiError(409, "PHONE_EXISTS", "该手机号已注册")
+            if "public_uid" in message:
+                raise ApiError(409, "UID_EXISTS", "UID 生成冲突，请重试")
             raise ApiError(409, "EMAIL_EXISTS", "该邮箱已注册")
         finally:
             connection.close()
@@ -649,7 +730,29 @@ class CapacityMeshApp(object):
         connection.execute("INSERT INTO sessions VALUES (?, ?, ?)", (token_hash(raw_token), row["id"], now() + SESSION_TTL))
         connection.commit()
         connection.close()
-        return {"user": {"id": row["id"], "email": row["email"], "role": row["role"]}, "session_token": raw_token}
+        return {"user": self.user_payload(row), "session_token": raw_token}
+
+    def update_profile(self, user, body):
+        display_name = str(body.get("display_name", "")).strip()
+        avatar_color = str(body.get("avatar_color", "")).strip()
+        avatar_data = str(body.get("avatar_data", "")).strip()
+        if len(display_name) > 40:
+            raise ApiError(400, "DISPLAY_NAME_TOO_LONG", "昵称不能超过 40 个字符")
+        if avatar_color and not re.match(r"^#[0-9a-fA-F]{6}$", avatar_color):
+            raise ApiError(400, "INVALID_AVATAR_COLOR", "头像颜色格式不正确")
+        if avatar_data and (len(avatar_data) > 300000 or not re.match(r"^data:image/(png|jpeg|jpg|webp);base64,", avatar_data)):
+            raise ApiError(400, "INVALID_AVATAR", "头像图片格式不正确或过大")
+        connection = self.db.connect()
+        try:
+            connection.execute(
+                "UPDATE users SET display_name = ?, avatar_color = ?, avatar_data = ? WHERE id = ?",
+                (display_name, avatar_color, avatar_data, user["id"]),
+            )
+            connection.commit()
+            row = connection.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+            return {"user": self.user_payload(row)}
+        finally:
+            connection.close()
 
     def delete_session(self, headers):
         jar = cookies.SimpleCookie()
@@ -710,8 +813,6 @@ class CapacityMeshApp(object):
             raise ApiError(400, "UNSUPPORTED_PROVIDER_MODEL", "该供应商或模型暂不支持托管调度")
         if license_name not in ("personal-api", "personal-authorized", "organization-authorized", "sandbox-only") or scope not in ("network", "workspace"):
             raise ApiError(403, "LICENSE_NOT_SHAREABLE", "该容量许可证不允许共享调度")
-        if plan == "personal-plan" and not sandbox:
-            raise ApiError(403, "LICENSE_NOT_SHAREABLE", "普通个人 Token Plan 只能作为私人容量；公共调度请选择供应商授权共享套餐")
         if sandbox and license_name != "sandbox-only":
             raise ApiError(403, "SANDBOX_LICENSE_REQUIRED", "个人 Token Plan 实验只能使用沙盒通道")
         if license_name == "personal-authorized" and plan != "authorized-plan":
@@ -1399,9 +1500,24 @@ class CapacityMeshApp(object):
             """
             SELECT ledger_entries.id, ledger_entries.pool, ledger_entries.kind, ledger_entries.credits,
                    ledger_entries.request_id, ledger_entries.receipt_id, ledger_entries.created_at,
-                   COALESCE(receipts.input_tokens + receipts.output_tokens, 0) AS tokens
+                   COALESCE(receipts.input_tokens, 0) AS input_tokens,
+                   COALESCE(receipts.output_tokens, 0) AS output_tokens,
+                   COALESCE(receipts.input_tokens + receipts.output_tokens, 0) AS tokens,
+                   transfers.id AS transfer_id,
+                   transfers.memo AS transfer_memo,
+                   transfers.tx_hash AS transfer_hash,
+                   transfers.previous_hash AS transfer_previous_hash,
+                   sender.public_uid AS transfer_sender_uid,
+                   sender.email AS transfer_sender_email,
+                   recipient.public_uid AS transfer_recipient_uid,
+                   recipient.email AS transfer_recipient_email
             FROM ledger_entries
             LEFT JOIN receipts ON receipts.id = ledger_entries.receipt_id
+            LEFT JOIN user_transfers transfers
+                ON transfers.sender_entry_id = ledger_entries.id
+                OR transfers.recipient_entry_id = ledger_entries.id
+            LEFT JOIN users sender ON sender.id = transfers.sender_id
+            LEFT JOIN users recipient ON recipient.id = transfers.recipient_id
             WHERE ledger_entries.user_id = ?
             ORDER BY ledger_entries.created_at DESC LIMIT 200
             """,
@@ -1414,6 +1530,8 @@ class CapacityMeshApp(object):
                    COALESCE(SUM(CASE WHEN kind = 'credit' AND credits > 0 THEN credits ELSE 0 END), 0) AS verified_earned,
                    COALESCE(SUM(CASE WHEN kind IN ('signup_grant', 'pilot_credit') AND credits > 0 THEN credits ELSE 0 END), 0) AS promotional,
                    COALESCE(-SUM(CASE WHEN kind = 'debit' AND credits < 0 THEN credits ELSE 0 END), 0) AS spent,
+                   COALESCE(-SUM(CASE WHEN kind = 'transfer_out' AND credits < 0 THEN credits ELSE 0 END), 0) AS transferred_out,
+                   COALESCE(SUM(CASE WHEN kind = 'transfer_in' AND credits > 0 THEN credits ELSE 0 END), 0) AS transferred_in,
                    COALESCE(-SUM(CASE WHEN kind IN ('hold', 'release') THEN credits ELSE 0 END), 0) AS reserved
                FROM ledger_entries WHERE user_id = ?""",
             (user["id"],),
@@ -1422,6 +1540,170 @@ class CapacityMeshApp(object):
         universal_balance = summary["balance"]
         connection.close()
         return {"balance_scope": "universal", "balance": universal_balance, "summary": summary, "balances": [{"pool": UNIVERSAL_ACU_ACCOUNT, "balance": universal_balance}], "entries": [dict(row) for row in rows]}
+
+    def resolve_transfer_recipient(self, connection, identifier):
+        raw = str(identifier or "").strip()
+        if not raw:
+            raise ApiError(400, "RECIPIENT_REQUIRED", "请填写收款人 UID、手机号或邮箱")
+        if "@" in raw:
+            row = connection.execute("SELECT * FROM users WHERE lower(email) = ?", (raw.lower(),)).fetchone()
+        elif raw.lower().startswith("usr_"):
+            row = connection.execute("SELECT * FROM users WHERE id = ?", (raw,)).fetchone()
+        elif raw.upper().startswith(PUBLIC_UID_PREFIX):
+            row = connection.execute("SELECT * FROM users WHERE upper(public_uid) = ?", (raw.upper(),)).fetchone()
+        else:
+            row = connection.execute("SELECT * FROM users WHERE phone = ?", (normalize_phone(raw),)).fetchone()
+        if not row:
+            raise ApiError(404, "RECIPIENT_NOT_FOUND", "收款账号不存在")
+        return row
+
+    def transfer_credits(self, user, body):
+        recipient_identifier = body.get("recipient", body.get("recipient_id", ""))
+        try:
+            amount = int(body.get("amount", 0))
+        except (TypeError, ValueError):
+            raise ApiError(400, "INVALID_AMOUNT", "转账数量必须是整数")
+        memo = str(body.get("memo", "")).strip()
+        if amount <= 0 or amount > 1_000_000_000:
+            raise ApiError(400, "INVALID_AMOUNT", "转账数量必须在 1 到 1,000,000,000 ACU 之间")
+        if len(memo) > 200:
+            raise ApiError(400, "MEMO_TOO_LONG", "备注不能超过 200 字")
+
+        connection = self.db.connect()
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            sender = connection.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+            recipient = self.resolve_transfer_recipient(connection, recipient_identifier)
+            if recipient["id"] == sender["id"]:
+                raise ApiError(400, "SELF_TRANSFER", "不能给自己转账")
+            if self.db.balance(connection, sender["id"]) < amount:
+                raise ApiError(409, "INSUFFICIENT_BALANCE", "ACU 余额不足")
+
+            created_at = now()
+            transfer_id = "trf_" + uuid.uuid4().hex
+            sender_entry_id = "led_" + uuid.uuid4().hex
+            recipient_entry_id = "led_" + uuid.uuid4().hex
+            previous = connection.execute(
+                "SELECT tx_hash FROM user_transfers ORDER BY rowid DESC LIMIT 1"
+            ).fetchone()
+            previous_hash = previous["tx_hash"] if previous else "GENESIS"
+            tx_hash = transfer_hash({
+                "id": transfer_id,
+                "sender_id": sender["id"],
+                "recipient_id": recipient["id"],
+                "amount": amount,
+                "memo": memo,
+                "created_at": created_at,
+                "previous_hash": previous_hash,
+            })
+            connection.executemany(
+                "INSERT INTO ledger_entries VALUES (?, ?, ?, ?, ?, NULL, NULL, ?)",
+                [
+                    (sender_entry_id, sender["id"], UNIVERSAL_ACU_ACCOUNT, "transfer_out", -amount, created_at),
+                    (recipient_entry_id, recipient["id"], UNIVERSAL_ACU_ACCOUNT, "transfer_in", amount, created_at),
+                ],
+            )
+            connection.execute(
+                """
+                INSERT INTO user_transfers (
+                    id, sender_id, recipient_id, sender_entry_id, recipient_entry_id,
+                    amount, memo, previous_hash, tx_hash, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    transfer_id,
+                    sender["id"],
+                    recipient["id"],
+                    sender_entry_id,
+                    recipient_entry_id,
+                    amount,
+                    memo,
+                    previous_hash,
+                    tx_hash,
+                    created_at,
+                ),
+            )
+            sender_balance = self.db.balance(connection, sender["id"])
+            recipient_balance = self.db.balance(connection, recipient["id"])
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+        return {
+            "id": transfer_id,
+            "amount": amount,
+            "memo": memo,
+            "sender": {"id": sender["id"], "uid": sender["public_uid"], "email": sender["email"]},
+            "recipient": {"id": recipient["id"], "uid": recipient["public_uid"], "email": recipient["email"], "phone": recipient["phone"] or ""},
+            "sender_balance": sender_balance,
+            "recipient_balance": recipient_balance,
+            "previous_hash": previous_hash,
+            "tx_hash": tx_hash,
+            "created_at": created_at,
+            "network": "capacitymesh_internal_hash_chain",
+        }
+
+    def transfer_chain(self, user):
+        connection = self.db.connect()
+        try:
+            rows = connection.execute(
+                """
+                SELECT transfers.*,
+                       sender.public_uid AS sender_uid,
+                       sender.email AS sender_email,
+                       recipient.public_uid AS recipient_uid,
+                       recipient.email AS recipient_email
+                FROM user_transfers transfers
+                JOIN users sender ON sender.id = transfers.sender_id
+                JOIN users recipient ON recipient.id = transfers.recipient_id
+                WHERE transfers.sender_id = ? OR transfers.recipient_id = ?
+                ORDER BY transfers.rowid ASC
+                """,
+                (user["id"], user["id"]),
+            ).fetchall()
+            all_rows = connection.execute("SELECT * FROM user_transfers ORDER BY rowid ASC").fetchall()
+        finally:
+            connection.close()
+
+        previous_hash = "GENESIS"
+        valid_by_id = {}
+        for row in all_rows:
+            expected_hash = transfer_hash({
+                "id": row["id"],
+                "sender_id": row["sender_id"],
+                "recipient_id": row["recipient_id"],
+                "amount": row["amount"],
+                "memo": row["memo"],
+                "created_at": row["created_at"],
+                "previous_hash": row["previous_hash"],
+            })
+            valid_by_id[row["id"]] = row["previous_hash"] == previous_hash and row["tx_hash"] == expected_hash
+            previous_hash = row["tx_hash"]
+
+        chain = []
+        for row in rows:
+            direction = "out" if row["sender_id"] == user["id"] else "in"
+            chain.append({
+                "id": row["id"],
+                "direction": direction,
+                "amount": int(row["amount"]),
+                "memo": row["memo"],
+                "previous_hash": row["previous_hash"],
+                "tx_hash": row["tx_hash"],
+                "created_at": row["created_at"],
+                "chain_valid": bool(valid_by_id.get(row["id"])),
+                "sender": {"uid": row["sender_uid"], "email": row["sender_email"]},
+                "recipient": {"uid": row["recipient_uid"], "email": row["recipient_email"]},
+            })
+        return {
+            "network": "capacitymesh_internal_hash_chain",
+            "decentralized_ready": True,
+            "settlement_scope": "internal_acu_only",
+            "chain_valid": all(item["chain_valid"] for item in chain),
+            "transfers": chain,
+        }
 
     def poll_node(self, node):
         connection = self.db.connect()
@@ -1635,7 +1917,9 @@ class Handler(BaseHTTPRequestHandler):
             return 200, app.delete_session(self.headers), {"Set-Cookie": "cm_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"}
         if self.command == "GET" and path == "/api/auth/me":
             user = app.session_user(self.headers)
-            return 200, {"user": {"id": user["id"], "email": user["email"], "role": user["role"]}}, {}
+            return 200, {"user": app.user_payload(user)}, {}
+        if self.command == "POST" and path == "/api/profile":
+            return 200, app.update_profile(app.session_user(self.headers), body), {}
         if self.command == "POST" and path == "/api/nodes/enroll":
             return 201, app.enroll_node(app.session_user(self.headers), body), {}
         if self.command == "GET" and path == "/api/nodes":
@@ -1668,6 +1952,10 @@ class Handler(BaseHTTPRequestHandler):
             return 200, app.fail_node(app.node_auth(self.headers), body), {}
         if self.command == "GET" and path == "/api/ledger":
             return 200, app.ledger(app.session_user(self.headers)), {}
+        if self.command == "GET" and path == "/api/transfers/chain":
+            return 200, app.transfer_chain(app.session_user(self.headers)), {}
+        if self.command == "POST" and path == "/api/transfers":
+            return 201, app.transfer_credits(app.session_user(self.headers), body), {}
         if self.command == "POST" and path == "/api/inference":
             key = self.headers.get("Idempotency-Key", "").strip()
             if not key:
