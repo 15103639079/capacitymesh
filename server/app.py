@@ -33,22 +33,56 @@ SIGNUP_GRANT_POOL = os.environ.get("CAPACITYMESH_SIGNUP_GRANT_POOL", "xiaomi-mim
 SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "0"))
 PERSONAL_PLAN_SANDBOX = os.environ.get("CAPACITYMESH_PERSONAL_PLAN_SANDBOX", "0") == "1"
 MAX_COMPLETION_TOKENS = 8192
-RATE_VERSION = "2026-09-15"
-CATALOG_VERSION = "2026-09-15"
+RATE_VERSION = "2026-09-19"
+CATALOG_VERSION = "2026-09-19"
 UNIVERSAL_ACU_ACCOUNT = "acu/universal"
 PUBLIC_UID_PREFIX = "CM"
 CATALOG_FX_TO_USD = {"USD": 1.0, "CNY": 0.14}
+# ACU 结算权重：每 1,000 token 兑换的 ACU。按「模型能力强度 + 大众认可度」分档，
+# 越强的模型贡献/兑付的 ACU 越多，避免不同模型 1:1 互换造成的不公平。
+# 档位：S+ 顶流旗舰(3000) > S 旗舰(2400-2500) > A+ 高端(1800-2200) > A 主流(1100-1800)
+#       > B 标准(800-1500) > C 轻量(500-900) > D 经济(300-600) > E 超轻(250-450)
 MODEL_WEIGHT_PER_MILLE = {
-    "Qwen3-Flash": 350,
-    "Qwen3-Max": 1200,
-    "MiMo-V2.5": 700,
-    "MiMo-V2.5-Pro": 1100,
-    "Gemini 1.5 Flash": 450,
-    "Claude 3.5 Sonnet": 1600,
-    "GPT-4o mini": 600,
-    "GPT-4o": 1800,
-    "Mistral Large": 900,
-    "Command R+": 700,
+    # S+ 顶流旗舰
+    "GPT-5.6 Cyber": 3200, "GPT-6 Astra": 3000, "Claude Fable 5.1": 3000,
+    # S 旗舰
+    "Claude Opus 5": 2500, "Grok 4.6": 2500, "Doubao Seed Evolving": 2500,
+    "Claude Opus 4.8": 2400, "Claude Opus 4.7": 2400, "Claude Opus 4.6": 2400,
+    "Gemini 3.1 Pro Preview": 2200,
+    # A+ 高端
+    "GPT-5.6 Sol": 2200, "Qwen3.8 Max": 2000, "Grok 4.5": 2000,
+    "Claude Sonnet 5": 1900, "Qwen3.7 Max": 1900,
+    "GPT-4o": 1800, "Claude Sonnet 4.6": 1800, "Claude Sonnet 4.5": 1800,
+    "DeepSeek V4 Pro": 1800, "GLM-5.2": 1800, "Kimi K3": 1800, "Doubao Seed 2.1 Pro": 1800,
+    "Gemini 2.5 Pro": 1800,
+    # A 主流
+    "GPT-5.6 Terra": 1600, "MiniMax M2.7 Highspeed": 1600,
+    "Mistral Medium 3.5": 1500, "Command A+": 1500, "Grok Build 0.1": 1500,
+    "Grok 4.20 Reasoning": 1500,
+    "Command A Reasoning": 1400, "Kimi K2.6": 1400, "MiniMax M2.5 Highspeed": 1400,
+    "Grok 4.20 Multi-Agent": 1400,
+    "MiniMax M2.7": 1300, "Grok 4.3": 1300,
+    "Qwen3-Max": 1200, "GLM-5 Turbo": 1200, "Doubao Seed 2.1 Turbo": 1200,
+    "M2-her": 1200, "Grok 4.20 Non-Reasoning": 1200,
+    "MiMo-V2.5-Pro": 1100, "Mistral Large 3": 1100, "MiniMax M2.5": 1100,
+    "Command A": 1100, "Kimi K2.5": 1100,
+    # B 标准
+    "Claude Haiku 4.5": 1000, "Qwen3 Coder Plus": 1000,
+    "Gemini 2.5 Flash": 900, "GLM-4.7": 900, "Mistral Large": 900, "Codestral": 900,
+    "Qwen3.7 Plus": 800, "Qwen3.6 Plus": 800, "Command A Translate": 800,
+    "DeepSeek V4 Flash Vision Exp": 800, "Gemini 3.8 Flash": 800,
+    "Gemini 3.7 Flash": 750, "Qwen3.5 Plus": 750,
+    "MiMo-V2.5": 700, "Command R+": 700, "Command R": 700, "Mistral Small 4": 700,
+    "Gemini 3.6 Flash": 700, "DeepSeek V4 Flash": 700,
+    # C 轻量
+    "GPT-4o mini": 600, "Gemini 3.5 Flash": 600, "Doubao Seed 2.0 Lite": 600,
+    "Qwen3 Coder Flash": 500, "Ministral 3 14B": 500, "Command R7B": 500,
+    "GPT-5.6 Luna": 500,
+    "Gemini 2.5 Flash-Lite": 450, "Qwen3.8 Flash": 450,
+    "Qwen3.7 Flash": 400,
+    "Qwen3-Flash": 350, "Ministral 3 8B": 350, "Gemini 3.5 Flash-Lite": 350,
+    "Gemini 3.1 Flash-Lite": 300, "Gemini 1.5 Flash": 300,
+    "Ministral 3 3B": 250,
 }
 # 官方价格参考目录：只收录可用输入/输出 token 统一比较的文本、推理和代码模型。
 # reference_acu 由接口按 75% 输入 + 25% 输出成本指数计算，不会自动成为结算价。
