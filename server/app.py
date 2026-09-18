@@ -911,16 +911,10 @@ class CapacityMeshApp(object):
     def reserve_health(self, user):
         connection = self.db.connect()
         capacity = self.capacity_pools(connection)
-        liabilities = {
-            row["pool"]: int(row["outstanding_acu"])
-            for row in connection.execute(
-                """SELECT pool, COALESCE(SUM(CASE WHEN balance > 0 THEN balance ELSE 0 END), 0) AS outstanding_acu
-                   FROM (
-                       SELECT user_id, pool, SUM(credits) AS balance
-                       FROM ledger_entries GROUP BY user_id, pool
-                   ) GROUP BY pool"""
-            ).fetchall()
-        }
+        liability_row = connection.execute(
+            """SELECT COALESCE(SUM(CASE WHEN balance > 0 THEN balance ELSE 0 END), 0) AS outstanding_acu
+               FROM (SELECT user_id, SUM(credits) AS balance FROM ledger_entries GROUP BY user_id)"""
+        ).fetchone()
         pending = {
             row["pool"]: int(row["pending_acu"])
             for row in connection.execute(
@@ -945,16 +939,14 @@ class CapacityMeshApp(object):
                    FROM nodes GROUP BY pool"""
             ).fetchall()
         }
-        pool_ids = sorted(set(capacity) | set(liabilities) | set(pending) | set(issuance))
+        pool_ids = sorted(set(capacity) | set(pending) | set(issuance))
         pools = []
         for pool_id in pool_ids:
             available = capacity.get(pool_id, {})
             meta = metadata.get(pool_id, {})
-            outstanding = liabilities.get(pool_id, 0) + pending.get(pool_id, 0)
             model = available.get("model") or meta.get("model") or ""
             weight = MODEL_WEIGHT_PER_MILLE.get(model, 1000)
             redeemable = int(available.get("available_tokens", 0)) * weight // 1000
-            coverage_bps = redeemable * 10000 // outstanding if outstanding > 0 else None
             issued = issuance.get(pool_id, {})
             pools.append({
                 "id": pool_id,
@@ -964,21 +956,31 @@ class CapacityMeshApp(object):
                 "available_nodes": int(available.get("available_nodes", 0)),
                 "available_tokens": int(available.get("available_tokens", 0)),
                 "redeemable_acu": redeemable,
-                "outstanding_acu": outstanding,
                 "pending_acu": pending.get(pool_id, 0),
-                "coverage_bps": coverage_bps,
                 "verified_earned_acu": int(issued.get("verified_earned_acu", 0)),
                 "promotional_issued_acu": int(issued.get("promotional_issued_acu", 0)),
                 "pilot_issued_acu": int(issued.get("pilot_issued_acu", 0)),
             })
+        outstanding = int(liability_row["outstanding_acu"]) + sum(pending.values())
+        redeemable = sum(item["redeemable_acu"] for item in pools)
+        verified = sum(item["verified_earned_acu"] for item in pools)
+        promotional = sum(item["promotional_issued_acu"] + item["pilot_issued_acu"] for item in pools)
         connection.close()
         return {
             "as_of": now(),
             "unit": "ACU",
-            "reserve_basis": "configured_active_capacity",
+            "reserve_basis": "network_wide_universal_acu",
+            "liability_scope": "universal",
             "provider_reconciled": False,
             "transferable": False,
             "cash_redeemable": False,
+            "summary": {
+                "outstanding_acu": outstanding,
+                "redeemable_acu": redeemable,
+                "coverage_bps": redeemable * 10000 // outstanding if outstanding > 0 else None,
+                "verified_earned_acu": verified,
+                "promotional_issued_acu": promotional,
+            },
             "pools": pools,
         }
 
@@ -997,15 +999,15 @@ class CapacityMeshApp(object):
                        WHERE kind = 'signup_grant' AND credits > 0 AND user_id <> ?
                        GROUP BY user_id, pool
                    ), spent AS (
-                       SELECT user_id, pool, -SUM(credits) AS spent
+                       SELECT user_id, -SUM(credits) AS spent
                        FROM ledger_entries
                        WHERE kind = 'debit' AND credits < 0
-                       GROUP BY user_id, pool
+                       GROUP BY user_id
                    )
                    SELECT promo.pool, SUM(promo.issued) AS issued,
                           SUM(CASE WHEN promo.issued > COALESCE(spent.spent, 0)
                               THEN promo.issued - COALESCE(spent.spent, 0) ELSE 0 END) AS outstanding
-                   FROM promo LEFT JOIN spent ON spent.user_id = promo.user_id AND spent.pool = promo.pool
+                   FROM promo LEFT JOIN spent ON spent.user_id = promo.user_id
                    GROUP BY promo.pool""",
                 (owner_id,),
             ).fetchall()
@@ -1405,9 +1407,21 @@ class CapacityMeshApp(object):
             """,
             (user["id"],),
         ).fetchall()
-        universal_balance = self.db.balance(connection, user["id"])
+        summary_row = connection.execute(
+            """SELECT
+                   COALESCE(SUM(credits), 0) AS balance,
+                   COALESCE(SUM(CASE WHEN kind IN ('credit', 'signup_grant', 'pilot_credit') AND credits > 0 THEN credits ELSE 0 END), 0) AS earned,
+                   COALESCE(SUM(CASE WHEN kind = 'credit' AND credits > 0 THEN credits ELSE 0 END), 0) AS verified_earned,
+                   COALESCE(SUM(CASE WHEN kind IN ('signup_grant', 'pilot_credit') AND credits > 0 THEN credits ELSE 0 END), 0) AS promotional,
+                   COALESCE(-SUM(CASE WHEN kind = 'debit' AND credits < 0 THEN credits ELSE 0 END), 0) AS spent,
+                   COALESCE(-SUM(CASE WHEN kind IN ('hold', 'release') THEN credits ELSE 0 END), 0) AS reserved
+               FROM ledger_entries WHERE user_id = ?""",
+            (user["id"],),
+        ).fetchone()
+        summary = {key: int(summary_row[key]) for key in summary_row.keys()}
+        universal_balance = summary["balance"]
         connection.close()
-        return {"balance_scope": "universal", "balance": universal_balance, "balances": [{"pool": UNIVERSAL_ACU_ACCOUNT, "balance": universal_balance}], "entries": [dict(row) for row in rows]}
+        return {"balance_scope": "universal", "balance": universal_balance, "summary": summary, "balances": [{"pool": UNIVERSAL_ACU_ACCOUNT, "balance": universal_balance}], "entries": [dict(row) for row in rows]}
 
     def poll_node(self, node):
         connection = self.db.connect()

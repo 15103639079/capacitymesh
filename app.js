@@ -35,7 +35,10 @@ const topbarAcuBalance = document.querySelector('#topbar-acu-balance');
 const ledgerTable = document.querySelector('#ledger-table');
 const ledgerFilter = document.querySelector('#ledger-filter');
 const ledgerEarned = document.querySelector('#ledger-earned');
+const ledgerVerified = document.querySelector('#ledger-verified');
+const ledgerPromotional = document.querySelector('#ledger-promotional');
 const ledgerSpent = document.querySelector('#ledger-spent');
+const ledgerReserved = document.querySelector('#ledger-reserved');
 const ledgerBalance = document.querySelector('#ledger-balance');
 const routePrompt = document.querySelector('#route-prompt');
 const pauseCredentialButton = document.querySelector('#pause-credential');
@@ -477,6 +480,26 @@ Object.assign(i18n.es, {sharedStepTwoCopy:'La capacidad solo se enruta al fondo 
 Object.assign(i18n.pt, {sharedStepTwoCopy:'A capacidade vai apenas ao pool do modelo correspondente; o pagamento usa ACU universal.',sharedStepThreeCopy:'O servidor verifica tokens e recibos e desconta ACU universal pela taxa do modelo.'});
 Object.assign(i18n.it, {sharedStepTwoCopy:'La capacità va solo al pool del modello corrispondente; il pagamento usa ACU universali.',sharedStepThreeCopy:'Il server verifica token e ricevuta, poi addebita ACU universali al tasso del modello.'});
 Object.assign(i18n['zh-CN'], {myAcuBalance:'ACU 余额'}); Object.assign(i18n['zh-TW'], {myAcuBalance:'ACU 餘額'}); Object.assign(i18n.en, {myAcuBalance:'ACU balance'}); Object.assign(i18n.ja, {myAcuBalance:'ACU 残高'}); Object.assign(i18n.ko, {myAcuBalance:'ACU 잔액'}); Object.assign(i18n.de, {myAcuBalance:'ACU-Guthaben'}); Object.assign(i18n.fr, {myAcuBalance:'Solde ACU'}); Object.assign(i18n.es, {myAcuBalance:'Saldo ACU'}); Object.assign(i18n.pt, {myAcuBalance:'Saldo ACU'}); Object.assign(i18n.it, {myAcuBalance:'Saldo ACU'});
+Object.assign(i18n['zh-CN'], {navLedger:'ACU 账户',usageLedgerLabel:'ACU 账户',ledgerTitle:'把已验证的 Token 使用价值，保存成长期调用权。',ledgerCopy:'ACU 全模型通用、长期有效；每次获得、预占、消费和释放都写入只追加账本。',ledgerIntegrity:'服务端账本',localPersistence:'只追加 · 可审计',availableAcu:'可用 ACU 余额',acuAccountCopy:'它不是现金或投资品，只能在 CapacityMesh 兑换模型推理服务。',durableAcu:'长期有效',universalAcu:'全模型通用',auditableAcu:'逐笔可审计',flowContribute:'真实贡献',flowSettle:'核验结算',flowStore:'存入通用 ACU',flowRedeem:'兑换模型调用',verifiedContribution:'已验证贡献',promotionalAcu:'注册与试用赠送',reservedAcu:'请求预占',acuClosedLoop:'ACU 是全模型通用、不可转账、不可提现的持久化模型调用权；容量仍按模型池独立核验。'});
+Object.assign(i18n['zh-TW'], {navLedger:'ACU 帳戶',usageLedgerLabel:'ACU 帳戶',ledgerTitle:'把已驗證的 Token 使用價值保存為長期調用權。',ledgerCopy:'ACU 全模型通用且長期有效；每次獲得、預佔、消費與釋放都寫入只追加帳本。',ledgerIntegrity:'服務端帳本',localPersistence:'只追加 · 可稽核',availableAcu:'可用 ACU 餘額',acuAccountCopy:'它不是現金或投資品，只能兌換 CapacityMesh 模型推理服務。',durableAcu:'長期有效',universalAcu:'全模型通用',auditableAcu:'逐筆可稽核',flowContribute:'真實貢獻',flowSettle:'核驗結算',flowStore:'存入通用 ACU',flowRedeem:'兌換模型調用',verifiedContribution:'已驗證貢獻',promotionalAcu:'註冊與試用贈送',reservedAcu:'請求預佔',acuClosedLoop:'ACU 全模型通用、不可轉帳、不可提現；容量仍按模型池獨立核驗。'});
+Object.assign(i18n.en, {navLedger:'ACU account',usageLedgerLabel:'ACU ACCOUNT',ledgerTitle:'Preserve verified token usage as durable inference rights.',ledgerCopy:'ACU works across models and does not expire; every earn, hold, spend, and release is appended to the ledger.',ledgerIntegrity:'Server ledger',localPersistence:'Append-only · auditable',availableAcu:'Available ACU balance',acuAccountCopy:'Not cash or an investment; ACU only redeems CapacityMesh inference services.',durableAcu:'Durable',universalAcu:'Works across models',auditableAcu:'Auditable entries',flowContribute:'Verified contribution',flowSettle:'Usage settlement',flowStore:'Universal ACU balance',flowRedeem:'Inference redemption',verifiedContribution:'Verified contribution',promotionalAcu:'Signup and trial grants',reservedAcu:'Request holds',acuClosedLoop:'ACU is a universal, non-transferable, non-withdrawable inference right; capacity remains verified by model pool.'});
+Object.assign(i18n.ja, {navLedger:'ACU アカウント',usageLedgerLabel:'ACU アカウント',availableAcu:'利用可能 ACU',durableAcu:'長期有効',universalAcu:'全モデル共通',auditableAcu:'明細監査可能',flowContribute:'実利用の提供',flowSettle:'検証・精算',flowStore:'共通 ACU に保存',flowRedeem:'モデル利用に交換',verifiedContribution:'検証済み提供',promotionalAcu:'登録・試用付与',reservedAcu:'リクエスト予約'});
+Object.assign(i18n.ko, {navLedger:'ACU 계정',usageLedgerLabel:'ACU 계정',availableAcu:'사용 가능 ACU',durableAcu:'장기 유효',universalAcu:'모든 모델 공통',auditableAcu:'항목별 감사',flowContribute:'실제 기여',flowSettle:'검증 정산',flowStore:'통합 ACU 저장',flowRedeem:'모델 호출 교환',verifiedContribution:'검증된 기여',promotionalAcu:'가입·체험 지급',reservedAcu:'요청 예약'});
+Object.assign(i18n.de, {navLedger:'ACU-Konto',usageLedgerLabel:'ACU-KONTO',availableAcu:'Verfügbares ACU-Guthaben',durableAcu:'Dauerhaft',universalAcu:'Modellübergreifend',auditableAcu:'Einzeln prüfbar',flowContribute:'Verifizierter Beitrag',flowSettle:'Prüfung und Abrechnung',flowStore:'Universelle ACU',flowRedeem:'Modellaufruf',verifiedContribution:'Verifizierte Beiträge',promotionalAcu:'Start- und Testgutschriften',reservedAcu:'Reservierte Anfragen'});
+Object.assign(i18n.fr, {navLedger:'Compte ACU',usageLedgerLabel:'COMPTE ACU',availableAcu:'Solde ACU disponible',durableAcu:'Durable',universalAcu:'Tous modèles',auditableAcu:'Chaque écriture auditée',flowContribute:'Contribution vérifiée',flowSettle:'Vérification',flowStore:'Solde ACU universel',flowRedeem:'Appel de modèle',verifiedContribution:'Contribution vérifiée',promotionalAcu:'Crédits inscription et essai',reservedAcu:'Réservations'});
+Object.assign(i18n.es, {navLedger:'Cuenta ACU',usageLedgerLabel:'CUENTA ACU',availableAcu:'Saldo ACU disponible',durableAcu:'Duradero',universalAcu:'Todos los modelos',auditableAcu:'Cada asiento auditable',flowContribute:'Contribución verificada',flowSettle:'Verificación',flowStore:'Saldo ACU universal',flowRedeem:'Uso de modelos',verifiedContribution:'Contribución verificada',promotionalAcu:'Bonos de registro y prueba',reservedAcu:'Reservas de solicitudes'});
+Object.assign(i18n.pt, {navLedger:'Conta ACU',usageLedgerLabel:'CONTA ACU',availableAcu:'Saldo ACU disponível',durableAcu:'Duradouro',universalAcu:'Todos os modelos',auditableAcu:'Cada lançamento auditável',flowContribute:'Contribuição verificada',flowSettle:'Verificação',flowStore:'Saldo ACU universal',flowRedeem:'Uso de modelos',verifiedContribution:'Contribuição verificada',promotionalAcu:'Bônus de cadastro e teste',reservedAcu:'Reservas de solicitações'});
+Object.assign(i18n.it, {navLedger:'Conto ACU',usageLedgerLabel:'CONTO ACU',availableAcu:'Saldo ACU disponibile',durableAcu:'Durevole',universalAcu:'Tutti i modelli',auditableAcu:'Ogni voce verificabile',flowContribute:'Contributo verificato',flowSettle:'Verifica',flowStore:'Saldo ACU universale',flowRedeem:'Uso dei modelli',verifiedContribution:'Contributo verificato',promotionalAcu:'Bonus registrazione e prova',reservedAcu:'Prenotazioni richieste'});
+Object.assign(i18n['zh-CN'], {reserveHealthCopy:'通用 ACU 按全网活跃容量计算总体覆盖，同时逐模型池披露可用供给；尚未完成供应商账单自动对账。',promotionCoverage:'赠送 ACU 储备覆盖',companyReserveCopy:'注册赠送先消耗；剩余通用 ACU 负债由公司账户接入的活跃 API 容量承担，并逐模型披露供给。',poolModelHint:'model 填完整容量池 ID；容量严格匹配模型池，支付统一使用通用 ACU。'});
+Object.assign(i18n['zh-TW'], {reserveHealthCopy:'通用 ACU 依全網活躍容量計算總體覆蓋，並逐模型池揭露可用供給；尚未完成供應商帳單自動對帳。',promotionCoverage:'贈送 ACU 儲備覆蓋',companyReserveCopy:'註冊贈送優先消耗；剩餘通用 ACU 負債由公司帳戶的活躍 API 容量承擔。',poolModelHint:'model 填完整容量池 ID；容量配對模型池，支付使用通用 ACU。'});
+Object.assign(i18n.en, {reserveHealthCopy:'Universal ACU coverage uses all live network capacity while disclosing supply by model pool; automated provider-bill reconciliation is not connected yet.',promotionCoverage:'Promotional ACU reserve coverage',companyReserveCopy:'Signup grants are spent first. Remaining universal ACU liability is backed by live API capacity connected to the company account.',poolModelHint:'Use the full capacity-pool ID as model. Capacity stays model-matched; payment uses universal ACU.'});
+Object.assign(i18n.ja, {reserveHealthCopy:'共通 ACU の全体カバー率を全稼働容量で計算し、モデル別供給も開示します。請求書の自動照合は未接続です。',acuClosedLoop:'ACU は全モデル共通で、譲渡・出金不可の永続的な推理利用権です。容量はモデル別に検証します。',poolModelHint:'model には完全な容量プール ID を指定します。支払いは共通 ACU です。'});
+Object.assign(i18n.ko, {reserveHealthCopy:'통합 ACU 전체 커버리지는 모든 활성 용량으로 계산하고 모델 풀별 공급을 함께 공개합니다.',acuClosedLoop:'ACU는 모든 모델에서 사용되며 양도·출금할 수 없는 지속형 추론 이용권입니다.',poolModelHint:'model에는 전체 용량 풀 ID를 사용하고 결제는 통합 ACU로 합니다.'});
+Object.assign(i18n.de, {reserveHealthCopy:'Die Gesamtdeckung universeller ACU nutzt alle aktiven Kapazitäten und weist das Angebot je Modellpool aus.',acuClosedLoop:'ACU ist ein dauerhaftes, modellübergreifendes, nicht übertragbares und nicht auszahlbares Nutzungsrecht.',poolModelHint:'Als model die vollständige Pool-ID verwenden; bezahlt wird mit universellen ACU.'});
+Object.assign(i18n.fr, {reserveHealthCopy:'La couverture globale des ACU universels utilise toute la capacité active et détaille l’offre par pool de modèle.',acuClosedLoop:'ACU est un droit d’inférence durable, tous modèles, non transférable et non encaissable.',poolModelHint:'Utilisez l’ID complet du pool comme model ; le paiement emploie les ACU universels.'});
+Object.assign(i18n.es, {reserveHealthCopy:'La cobertura global de ACU universales usa toda la capacidad activa y muestra la oferta por fondo de modelo.',acuClosedLoop:'ACU es un derecho de inferencia duradero, para todos los modelos, no transferible ni canjeable por dinero.',poolModelHint:'Usa el ID completo del fondo como model; el pago usa ACU universales.'});
+Object.assign(i18n.pt, {reserveHealthCopy:'A cobertura global do ACU universal usa toda a capacidade ativa e mostra a oferta por pool de modelo.',acuClosedLoop:'ACU é um direito de inferência duradouro, válido em todos os modelos, intransferível e não sacável.',poolModelHint:'Use o ID completo do pool como model; o pagamento usa ACU universal.'});
+Object.assign(i18n.it, {reserveHealthCopy:'La copertura globale degli ACU universali usa tutta la capacità attiva e mostra l’offerta per pool di modello.',acuClosedLoop:'ACU è un diritto di inferenza durevole, valido per tutti i modelli, non trasferibile né monetizzabile.',poolModelHint:'Usa l’ID completo del pool come model; il pagamento usa ACU universali.'});
 
 Object.assign(i18n['zh-CN'], {catalogScope:'目录范围',popularModels:'主流模型',allModels:'全部模型',callModel:'调用模型',loadingModels:'正在读取可用容量池…',noCallableModels:'暂无可调用模型',noCallableModelsCopy:'当前没有处于可调度时段的活跃节点。',callablePoolCount:'个当前可调用容量池'});
 Object.assign(i18n['zh-TW'], {catalogScope:'目錄範圍',popularModels:'主流模型',allModels:'全部模型',callModel:'呼叫模型',loadingModels:'正在讀取可用容量池…',noCallableModels:'暫無可呼叫模型',noCallableModelsCopy:'目前沒有處於可調度時段的活躍節點。',callablePoolCount:'個目前可呼叫容量池'});
@@ -798,12 +821,14 @@ let contributionReady = ledgerState.node.ready;
 let contributionTokens = 0;
 let contributionCredits = 0;
 const ledgerEntries = ledgerState.entries;
+let serverLedgerSummary = null;
 let receiptEntries = ledgerEntries.filter((entry) => entry.type === 'credit');
 
 function ledgerTotals() {
+  if (productionMode && serverLedgerSummary) return serverLedgerSummary;
   const earned = ledgerEntries.filter((entry) => entry.type === 'credit').reduce((sum, entry) => sum + entry.credits, 0);
   const spent = ledgerEntries.filter((entry) => entry.type === 'debit').reduce((sum, entry) => sum + entry.credits, 0);
-  return { earned, spent, balance: earned - spent };
+  return { earned, verified_earned: earned, promotional: 0, spent, reserved: 0, balance: earned - spent };
 }
 
 function persistLedger() {
@@ -819,14 +844,14 @@ function formatTokens(value) {
 
 function renderReserveHealth() {
   const pools = reserveHealth?.pools || [];
-  const total = (field) => pools.reduce((sum, pool) => sum + Number(pool[field] || 0), 0);
+  const summary = reserveHealth?.summary || {};
   if (reserveHealthTime) reserveHealthTime.textContent = reserveHealth?.as_of
     ? new Intl.DateTimeFormat(currentLocale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(reserveHealth.as_of * 1000))
     : '—';
-  if (reserveOutstanding) reserveOutstanding.textContent = pools.length ? `${formatTokens(total('outstanding_acu'))} ACU` : '—';
-  if (reserveRedeemable) reserveRedeemable.textContent = pools.length ? `${formatTokens(total('redeemable_acu'))} ACU` : '—';
-  if (reserveVerified) reserveVerified.textContent = pools.length ? `${formatTokens(total('verified_earned_acu'))} ACU` : '—';
-  if (reservePromotional) reservePromotional.textContent = pools.length ? `${formatTokens(total('promotional_issued_acu'))} ACU` : '—';
+  if (reserveOutstanding) reserveOutstanding.textContent = pools.length ? `${formatTokens(summary.outstanding_acu)} ACU` : '—';
+  if (reserveRedeemable) reserveRedeemable.textContent = pools.length ? `${formatTokens(summary.redeemable_acu)} ACU` : '—';
+  if (reserveVerified) reserveVerified.textContent = pools.length ? `${formatTokens(summary.verified_earned_acu)} ACU` : '—';
+  if (reservePromotional) reservePromotional.textContent = pools.length ? `${formatTokens(summary.promotional_issued_acu)} ACU` : '—';
   if (!reservePoolTable) return;
   reservePoolTable.replaceChildren();
   if (!pools.length) {
@@ -851,14 +876,11 @@ function renderReserveHealth() {
       const amount = document.createElement('b'); amount.textContent = value;
       cell.append(key, amount); return cell;
     };
-    const coverage = pool.coverage_bps === null
-      ? '—'
-      : `${(Number(pool.coverage_bps) / 100).toLocaleString(currentLocale, { maximumFractionDigits: 2 })}%`;
     row.append(
       identity,
       stat(translate('activeReserve'), `${formatTokens(pool.redeemable_acu)} ACU`),
-      stat(translate('acuLiability'), `${formatTokens(pool.outstanding_acu)} ACU`),
-      stat(translate('coverageRatio'), coverage)
+      stat(translate('verifiedContribution'), `${formatTokens(pool.verified_earned_acu)} ACU`),
+      stat(translate('liveNodes'), String(pool.available_nodes || 0))
     );
     reservePoolTable.append(row);
   });
@@ -1127,6 +1149,7 @@ async function syncServerState() {
       credits: Math.abs(Number(entry.credits || 0)),
       createdAt: new Date(Number(entry.created_at) * 1000).toISOString()
     })));
+  serverLedgerSummary = ledger.summary || { balance: Number(ledger.balance || 0), earned: 0, verified_earned: 0, promotional: 0, spent: 0, reserved: 0 };
   receiptEntries = ledgerEntries.filter((entry) => entry.type === 'credit' && entry.tokens > 0);
   hostedCredentials = credentials.credentials || [];
   accessKeys = (keys.keys || []).filter((key) => key.status === 'active');
@@ -1246,7 +1269,10 @@ function renderLedgerState() {
   if (topbarAcuBalance) topbarAcuBalance.textContent = currentUser ? totals.balance.toLocaleString(currentLocale) : '—';
   if (overviewCreditBalance) overviewCreditBalance.textContent = `${totals.balance.toLocaleString(currentLocale)} ACU`;
   if (ledgerEarned) ledgerEarned.textContent = totals.earned.toLocaleString(currentLocale);
+  if (ledgerVerified) ledgerVerified.textContent = totals.verified_earned.toLocaleString(currentLocale);
+  if (ledgerPromotional) ledgerPromotional.textContent = totals.promotional.toLocaleString(currentLocale);
   if (ledgerSpent) ledgerSpent.textContent = totals.spent.toLocaleString(currentLocale);
+  if (ledgerReserved) ledgerReserved.textContent = totals.reserved.toLocaleString(currentLocale);
   if (ledgerBalance) ledgerBalance.textContent = totals.balance.toLocaleString(currentLocale);
   if (!ledgerTable) return;
   ledgerTable.querySelectorAll('.ledger-table-row:not(.ledger-table-head)').forEach((row) => row.remove());
@@ -1503,6 +1529,7 @@ document.addEventListener('click', async (event) => {
     try { await apiRequest('/api/auth/logout', { method: 'POST', body: '{}' }); } catch { /* 过期会话也应允许本地退出 */ }
     rememberUser(null);
     ledgerEntries.splice(0, ledgerEntries.length);
+    serverLedgerSummary = null;
     receiptEntries = [];
     hostedCredentials = [];
     accessKeys = [];

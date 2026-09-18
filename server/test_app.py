@@ -191,6 +191,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         user = registered["user"]
         first = grant_app.ledger(user)
         self.assertEqual(first["balances"], [{"pool": "acu/universal", "balance": 70000000}])
+        self.assertEqual(first["summary"], {"balance": 70000000, "earned": 70000000, "verified_earned": 0, "promotional": 70000000, "spent": 0, "reserved": 0})
         self.assertEqual(first["entries"][0]["kind"], "signup_grant")
 
         CapacityMeshApp(grant_db, master_key=b"g" * 32, signup_grant_pool=pool, signup_grant_credits=70000000)
@@ -272,12 +273,10 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         reserve_status, reserve = consumer.call("GET", "/api/reserve-health")
         reserve_pool = next(item for item in reserve["pools"] if item["id"] == credential["pool"])
         self.assertEqual(reserve_status, 200)
-        self.assertEqual((reserve["reserve_basis"], reserve["provider_reconciled"]), ("configured_active_capacity", False))
+        self.assertEqual((reserve["reserve_basis"], reserve["liability_scope"], reserve["provider_reconciled"]), ("network_wide_universal_acu", "universal", False))
         self.assertEqual((reserve["transferable"], reserve["cash_redeemable"]), (False, False))
-        self.assertEqual(
-            (reserve_pool["redeemable_acu"], reserve_pool["outstanding_acu"], reserve_pool["coverage_bps"]),
-            (2200000, 200000, 110000),
-        )
+        self.assertEqual(reserve_pool["redeemable_acu"], 2200000)
+        self.assertEqual((reserve["summary"]["redeemable_acu"], reserve["summary"]["outstanding_acu"], reserve["summary"]["coverage_bps"]), (2200000, 200000, 110000))
         self.assertEqual((reserve_pool["verified_earned_acu"], reserve_pool["promotional_issued_acu"], reserve_pool["pilot_issued_acu"]), (0, 0, 200000))
         provider_calls = {"count": 0}
         forwarded_payloads = []
