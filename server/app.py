@@ -189,38 +189,66 @@ PLAN_CATALOG = [
 PROVIDER_CONFIGS = {
     "Alibaba Cloud": {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "protocol": "openai", "models": {
         "Qwen3.8 Max": "qwen3.8-max", "Qwen3.8 Flash": "qwen3.8-flash",
-        "Qwen3.7 Plus": "qwen3.7-plus", "Qwen3.7 Flash": "qwen3.7-flash",
+        "Qwen3.7 Max": "qwen3.7-max", "Qwen3.7 Plus": "qwen3.7-plus", "Qwen3.7 Flash": "qwen3.7-flash",
         "Qwen3.6 Plus": "qwen3.6-plus", "Qwen3.5 Plus": "qwen3.5-plus",
-        "Qwen3 Coder Plus": "qwen3-coder-plus", "Qwen3-Max": "qwen3-max", "Qwen3-Flash": "qwen3-flash",
+        "Qwen3 Coder Plus": "qwen3-coder-plus", "Qwen3 Coder Flash": "qwen3-coder-flash",
+        "Qwen3-Max": "qwen3-max", "Qwen3-Flash": "qwen3-flash",
     }},
     "Xiaomi MiMo": {"base_url": "https://api.xiaomimimo.com/v1", "protocol": "openai", "models": {"MiMo-V2.5-Pro": "mimo-v2.5-pro", "MiMo-V2.5": "mimo-v2.5"}},
     "Google": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "protocol": "openai", "models": {
         "Gemini 3.8 Flash": "gemini-3.8-flash", "Gemini 3.7 Flash": "gemini-3.7-flash",
         "Gemini 3.6 Flash": "gemini-3.6-flash", "Gemini 3.5 Flash": "gemini-3.5-flash",
-        "Gemini 3.5 Flash-Lite": "gemini-3.5-flash-lite", "Gemini 3.1 Pro Preview": "gemini-3.1-pro-preview",
+        "Gemini 3.5 Flash-Lite": "gemini-3.5-flash-lite", "Gemini 3.1 Flash-Lite": "gemini-3.1-flash-lite",
+        "Gemini 3.1 Pro Preview": "gemini-3.1-pro-preview",
         "Gemini 2.5 Pro": "gemini-2.5-pro", "Gemini 2.5 Flash": "gemini-2.5-flash",
         "Gemini 2.5 Flash-Lite": "gemini-2.5-flash-lite", "Gemini 1.5 Flash": "gemini-1.5-flash",
     }},
     "Anthropic": {"base_url": "https://api.anthropic.com/v1", "protocol": "anthropic", "models": {
         "Claude Fable 5.1": "claude-fable-5-1", "Claude Opus 5": "claude-opus-5",
-        "Claude Sonnet 5": "claude-sonnet-5", "Claude Opus 4.6": "claude-opus-4-6",
-        "Claude Sonnet 4.6": "claude-sonnet-4-6", "Claude Haiku 4.5": "claude-haiku-4-5-20251001",
-        "Claude 3.5 Sonnet": "claude-3-5-sonnet-latest",
+        "Claude Opus 4.8": "claude-opus-4-8", "Claude Opus 4.7": "claude-opus-4-7",
+        "Claude Opus 4.6": "claude-opus-4-6", "Claude Sonnet 5": "claude-sonnet-5",
+        "Claude Sonnet 4.6": "claude-sonnet-4-6", "Claude Sonnet 4.5": "claude-sonnet-4-5",
+        "Claude Haiku 4.5": "claude-haiku-4-5-20251001",
     }},
     "Mistral": {"base_url": "https://api.mistral.ai/v1", "protocol": "openai", "models": {
         "Mistral Medium 3.5": "mistral-medium-3-5", "Mistral Large 3": "mistral-large-3",
         "Mistral Small 4": "mistral-small-4", "Ministral 3 14B": "ministral-3-14b",
         "Ministral 3 8B": "ministral-3-8b", "Ministral 3 3B": "ministral-3-3b",
-        "Mistral Large": "mistral-large-latest",
+        "Codestral": "codestral", "Mistral Large": "mistral-large-latest",
     }},
     "Cohere": {"base_url": "https://api.cohere.com/compatibility/v1", "protocol": "openai", "models": {
         "Command A+": "command-a-plus-05-2026", "Command A": "command-a-03-2025",
-        "Command A Reasoning": "command-a-reasoning-08-2025", "Command R7B": "command-r7b-12-2024",
+        "Command A Reasoning": "command-a-reasoning-08-2025", "Command A Translate": "command-a-translate-08-2025",
+        "Command R7B": "command-r7b-12-2024",
         "Command R+": "command-r-plus-08-2024", "Command R": "command-r-08-2024",
     }},
     "OpenAI": {"base_url": "https://api.openai.com/v1", "protocol": "openai", "models": {
-        "GPT-4.1": "gpt-4.1", "GPT-4.1 mini": "gpt-4.1-mini", "GPT-4.1 nano": "gpt-4.1-nano",
-        "GPT-4o": "gpt-4o", "GPT-4o mini": "gpt-4o-mini", "o3": "o3", "o3-mini": "o3-mini",
+        "GPT-6 Astra": "gpt-6-astra", "GPT-5.6 Sol": "gpt-5.6-sol", "GPT-5.6 Terra": "gpt-5.6-terra",
+        "GPT-5.6 Luna": "gpt-5.6-luna", "GPT-5.6 Cyber": "gpt-5.6-cyber", "GPT-4o": "gpt-4o", "GPT-4o mini": "gpt-4o-mini",
+    }},
+    "DeepSeek": {"base_url": "https://api.deepseek.com/v1", "protocol": "openai", "models": {
+        "DeepSeek V4 Flash": "deepseek-v4-flash", "DeepSeek V4 Pro": "deepseek-v4-pro",
+        "DeepSeek V4 Flash Vision Exp": "deepseek-v4-flash-vision-exp",
+    }},
+    "MiniMax": {"base_url": "https://api.minimax.chat/v1", "protocol": "openai", "models": {
+        "MiniMax M2.7": "MiniMax-M2.7", "MiniMax M2.7 Highspeed": "MiniMax-M2.7-highspeed",
+        "MiniMax M2.5": "MiniMax-M2.5", "MiniMax M2.5 Highspeed": "MiniMax-M2.5-highspeed",
+        "M2-her": "M2-her",
+    }},
+    "xAI": {"base_url": "https://api.x.ai/v1", "protocol": "openai", "models": {
+        "Grok 4.6": "grok-4.6", "Grok Build 0.1": "grok-build-0.1", "Grok 4.5": "grok-4.5",
+        "Grok 4.3": "grok-4.3", "Grok 4.20 Multi-Agent": "grok-4.20-multi-agent-0309",
+        "Grok 4.20 Reasoning": "grok-4.20-0309-reasoning", "Grok 4.20 Non-Reasoning": "grok-4.20-0309-non-reasoning",
+    }},
+    "Zhipu AI": {"base_url": "https://open.bigmodel.cn/api/paas/v4", "protocol": "openai", "models": {
+        "GLM-5.2": "glm-5.2", "GLM-5 Turbo": "glm-5-turbo", "GLM-4.7": "glm-4.7",
+    }},
+    "Moonshot AI": {"base_url": "https://api.moonshot.cn/v1", "protocol": "openai", "models": {
+        "Kimi K3": "kimi-k3", "Kimi K2.6": "kimi-k2.6", "Kimi K2.5": "kimi-k2.5",
+    }},
+    "Volcano Ark": {"base_url": "https://ark.cn-beijing.volces.com/api/v3", "protocol": "openai", "models": {
+        "Doubao Seed Evolving": "doubao-seed-evolving", "Doubao Seed 2.1 Pro": "doubao-seed-2.1-pro",
+        "Doubao Seed 2.1 Turbo": "doubao-seed-2.1-turbo", "Doubao Seed 2.0 Lite": "doubao-seed-2-0-lite",
     }},
 }
 MIMO_PAYG_URL = "https://api.xiaomimimo.com/v1"

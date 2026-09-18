@@ -733,13 +733,19 @@ function renderRouteResult(notify = true) {
 routerButton?.addEventListener('click', () => renderRouteResult(true));
 
 const contributionModels = {
-  'Alibaba Cloud': ['Qwen3.8 Max', 'Qwen3.8 Flash', 'Qwen3.7 Plus', 'Qwen3.7 Flash', 'Qwen3.6 Plus', 'Qwen3.5 Plus', 'Qwen3 Coder Plus', 'Qwen3-Max', 'Qwen3-Flash'],
+  'Alibaba Cloud': ['Qwen3.8 Max', 'Qwen3.8 Flash', 'Qwen3.7 Max', 'Qwen3.7 Plus', 'Qwen3.7 Flash', 'Qwen3.6 Plus', 'Qwen3.5 Plus', 'Qwen3 Coder Plus', 'Qwen3 Coder Flash', 'Qwen3-Max', 'Qwen3-Flash'],
   'Xiaomi MiMo': ['MiMo-V2.5-Pro', 'MiMo-V2.5'],
-  Google: ['Gemini 3.8 Flash', 'Gemini 3.7 Flash', 'Gemini 3.6 Flash', 'Gemini 3.5 Flash', 'Gemini 3.5 Flash-Lite', 'Gemini 3.1 Pro Preview', 'Gemini 2.5 Pro', 'Gemini 2.5 Flash', 'Gemini 2.5 Flash-Lite', 'Gemini 1.5 Flash'],
-  Anthropic: ['Claude Fable 5.1', 'Claude Opus 5', 'Claude Sonnet 5', 'Claude Opus 4.6', 'Claude Sonnet 4.6', 'Claude Haiku 4.5', 'Claude 3.5 Sonnet'],
-  Mistral: ['Mistral Medium 3.5', 'Mistral Large 3', 'Mistral Small 4', 'Ministral 3 14B', 'Ministral 3 8B', 'Ministral 3 3B', 'Mistral Large'],
-  Cohere: ['Command A+', 'Command A', 'Command A Reasoning', 'Command R7B', 'Command R+', 'Command R'],
-  OpenAI: ['GPT-4.1', 'GPT-4.1 mini', 'GPT-4.1 nano', 'GPT-4o', 'GPT-4o mini', 'o3', 'o3-mini']
+  Google: ['Gemini 3.8 Flash', 'Gemini 3.7 Flash', 'Gemini 3.6 Flash', 'Gemini 3.5 Flash', 'Gemini 3.5 Flash-Lite', 'Gemini 3.1 Flash-Lite', 'Gemini 3.1 Pro Preview', 'Gemini 2.5 Pro', 'Gemini 2.5 Flash', 'Gemini 2.5 Flash-Lite', 'Gemini 1.5 Flash'],
+  Anthropic: ['Claude Fable 5.1', 'Claude Opus 5', 'Claude Opus 4.8', 'Claude Opus 4.7', 'Claude Opus 4.6', 'Claude Sonnet 5', 'Claude Sonnet 4.6', 'Claude Sonnet 4.5', 'Claude Haiku 4.5'],
+  Mistral: ['Mistral Medium 3.5', 'Mistral Large 3', 'Mistral Small 4', 'Ministral 3 14B', 'Ministral 3 8B', 'Ministral 3 3B', 'Codestral', 'Mistral Large'],
+  Cohere: ['Command A+', 'Command A', 'Command A Reasoning', 'Command A Translate', 'Command R7B', 'Command R+', 'Command R'],
+  OpenAI: ['GPT-6 Astra', 'GPT-5.6 Sol', 'GPT-5.6 Terra', 'GPT-5.6 Luna', 'GPT-5.6 Cyber', 'GPT-4o', 'GPT-4o mini'],
+  DeepSeek: ['DeepSeek V4 Flash', 'DeepSeek V4 Pro', 'DeepSeek V4 Flash Vision Exp'],
+  MiniMax: ['MiniMax M2.7', 'MiniMax M2.7 Highspeed', 'MiniMax M2.5', 'MiniMax M2.5 Highspeed', 'M2-her'],
+  xAI: ['Grok 4.6', 'Grok Build 0.1', 'Grok 4.5', 'Grok 4.3', 'Grok 4.20 Multi-Agent', 'Grok 4.20 Reasoning', 'Grok 4.20 Non-Reasoning'],
+  'Zhipu AI': ['GLM-5.2', 'GLM-5 Turbo', 'GLM-4.7'],
+  'Moonshot AI': ['Kimi K3', 'Kimi K2.6', 'Kimi K2.5'],
+  'Volcano Ark': ['Doubao Seed Evolving', 'Doubao Seed 2.1 Pro', 'Doubao Seed 2.1 Turbo', 'Doubao Seed 2.0 Lite']
 };
 let hostedModelCatalog = {};
 const contributionPlans = {
@@ -749,7 +755,13 @@ const contributionPlans = {
   Anthropic: ['billing', 'reserved'],
   Mistral: ['billing', 'reserved'],
   Cohere: ['billing', 'reserved'],
-  OpenAI: ['prepaid', 'billing', 'reserved', 'partner']
+  OpenAI: ['prepaid', 'billing', 'reserved', 'partner'],
+  DeepSeek: ['prepaid', 'billing'],
+  MiniMax: ['prepaid', 'billing', 'reserved'],
+  xAI: ['prepaid', 'billing'],
+  'Zhipu AI': ['prepaid', 'billing'],
+  'Moonshot AI': ['prepaid', 'billing'],
+  'Volcano Ark': ['prepaid', 'billing', 'reserved']
 };
 const contributionPlan = document.querySelector('#contribution-plan');
 const contributionSharingMode = document.querySelector('#contribution-sharing-mode');
