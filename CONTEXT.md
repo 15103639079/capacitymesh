@@ -29,6 +29,39 @@ CapacityMesh 是面向个人开发者、企业与组织的 AI 容量清算网络
 7. 所有金额、token 与 ACU 计算在服务端使用整数最小单位，禁止浮点记账。
 8. 每笔兑付请求必须保存创建时的换算率与版本，完成结算时禁止改用新版比率。
 
+## 容量来源与调度路由
+
+贡献节点必须声明容量来源（容量来源类型），服务端据此决定许可证与路由目标：
+
+| 来源类型 | 含义 | 许可证 | 可否进公共清算池 |
+| --- | --- | --- | --- |
+| prepaid | 官方 API 预付余额 | personal-api / organization-authorized | 是 |
+| billing | 官方 API 后付费账户 | personal-api / organization-authorized | 是 |
+| personal-plan | 个人 Token Plan 套餐（阿里百炼 / 小米 MiMo） | personal-api | 是 |
+| authorized-plan | 供应商授权共享套餐（需授权/合同标识） | personal-authorized | 是 |
+| team-plan | 团队 Token Plan / 席位套餐 | organization-authorized | 企业工作区内 |
+
+### 供应商端点自动路由
+
+按 API Key 前缀自动选择供应商端点，密钥全程加密托管、永不回显明文：
+
+- 阿里百炼：`sk-sp-` → Token Plan 专属端点 `token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`；其它 Key → `dashscope.aliyuncs.com/compatible-mode/v1`。
+- 小米 MiMo：`tp-` → `token-plan-cn.xiaomimimo.com/v1`；`sk-` → `api.xiaomimimo.com/v1`。
+
+### 调度模式（sharing_mode）
+
+- 路由通道（exclusive）：同一节点同时只承接一个请求（通道锁），适配个人 Token Plan 的限流窗口。
+- 公共并发池（shared）：允许同一节点并发承接多个请求。
+
+### 调度范围（scope）
+
+- network（平台公共清算池）：他人发起调用时平台自动匹配节点，密钥不对使用者显示，仅对真实 token 结算 ACU。
+- workspace（企业工作区）/ private（仅本人节点）：不进入公共池。
+
+### 实验沙盒
+
+沙盒通道（`sandbox-only` 许可证）默认关闭（`CAPACITYMESH_PERSONAL_PLAN_SANDBOX=0`）。沙盒仅用于测试公共池、自动路由、通道锁与 ACU 结算，使用模拟 token 计量，不提交、不保存、不调用真实密钥。
+
 ## 首发边界
 
 - 客户：拥有可授权官方 API 容量的个人开发者、AI 创业公司、代理商和开发团队。
