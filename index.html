@@ -203,15 +203,15 @@
           </section>
 
           <div class="contribute-grid">
-            <form class="contribution-setup" id="contribution-form">
+            <form class="contribution-setup" id="contribution-form" autocomplete="off">
               <div class="panel-title"><div><p class="section-kicker" data-i18n="nodeSetup">节点设置</p><h3 data-i18n="configureContribution">连接容量来源</h3></div><i data-lucide="sliders-horizontal"></i></div>
               <label class="contribution-field"><span data-i18n="accountOwnerType">账户主体</span><select id="contribution-owner"><option value="personal" data-i18n="ownerPersonal">个人开发者</option><option value="organization" data-i18n="ownerOrganization">企业 / 组织</option></select></label>
               <label class="contribution-field"><span data-i18n="apiProvider">API 供应商</span><select id="contribution-provider"><option>Alibaba Cloud</option><option>Xiaomi MiMo</option><option>Google</option><option>Anthropic</option><option>Mistral</option><option>Cohere</option><option>OpenAI</option><option>DeepSeek</option><option>MiniMax</option><option>xAI</option><option>Zhipu AI</option><option>Moonshot AI</option><option>Volcano Ark</option></select></label>
               <label class="contribution-field"><span data-i18n="model">Model 模型</span><select id="contribution-model"><option value="Qwen3.8 Max">Qwen3.8 Max · qwen3.8-max</option></select></label>
               <label class="contribution-field"><span data-i18n="planType">容量来源类型</span><select id="contribution-plan"></select></label>
               <label class="contribution-field"><span data-i18n="sharingMode">调度模式</span><select id="contribution-sharing-mode"><option value="exclusive" data-i18n="sharingExclusive">路由通道（模型套餐选择这个）</option><option value="shared" data-i18n="sharingShared">公共并发池</option></select></label>
-              <label class="contribution-field"><span data-i18n="capacityReference">账单项目 / 授权或合同标识</span><input id="contribution-reference" type="text" maxlength="64" placeholder="例如：provider-auth-2026-001" /></label>
-              <label class="contribution-field"><span data-i18n="providerApiKey">供应商 API Key</span><input id="contribution-api-key" type="password" minlength="8" maxlength="512" autocomplete="off" data-i18n-placeholder="providerApiKeyPlaceholder" placeholder="仅通过 HTTPS 提交，加密后不再回显" /></label>
+              <label class="contribution-field"><span data-i18n="capacityReference">账单项目 / 授权或合同标识</span><input id="contribution-reference" type="text" maxlength="64" autocomplete="off" placeholder="例如：provider-auth-2026-001" /></label>
+              <label class="contribution-field"><span data-i18n="providerApiKey">供应商 API Key</span><input id="contribution-api-key" type="password" minlength="8" maxlength="512" autocomplete="new-password" data-i18n-placeholder="providerApiKeyPlaceholder" placeholder="仅通过 HTTPS 提交，加密后不再回显" /></label>
               <label class="contribution-field"><span data-i18n="sharingScope">调度范围</span><select id="contribution-scope"><option value="workspace" data-i18n="scopeWorkspace">仅当前企业工作区</option><option value="contract" data-i18n="scopeContract">跨组织（需供应商书面授权）</option></select></label>
               <p class="plan-hint" id="contribution-plan-hint" data-i18n="planHint">只连接已获授权调度的官方 API 账户或企业合同容量。</p>
               <div class="eligibility-card" id="contribution-eligibility" data-state="eligible"><i data-lucide="shield-check"></i><span><strong id="eligibility-title" data-i18n="networkEligible">可加入公共清算池</strong><small id="eligibility-copy" data-i18n="networkEligibleCopy">节点代执行请求，密钥不离开本机，只对已验证 token 结算 ACU。</small></span></div>
