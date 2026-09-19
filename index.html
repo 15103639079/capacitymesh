@@ -100,7 +100,7 @@
             <div class="section-heading"><div><p class="section-kicker" data-i18n="networkThesisLabel">产品定位</p><h2 data-i18n="networkThesisTitle">不是又一个 Gateway，而是 AI 容量的清算层。</h2></div><span class="pill pill-lime"><span class="pill-dot"></span><span data-i18n="realService">真实清算服务</span></span></div>
             <p class="thesis-copy" data-i18n="networkThesisCopy">Gateway 只决定请求去哪里；CapacityMesh 还要回答谁贡献了容量、获得多少未来调用权，以及谁来兑付。</p>
             <div class="clearing-rail"><article><span>01</span><i data-lucide="badge-check"></i><div><strong data-i18n="verifiedCapacity">已验证容量</strong><p data-i18n="verifiedCapacityCopy">只对已完成的真实 API 用量入账。</p></div></article><article><span>02</span><i data-lucide="landmark"></i><div><strong data-i18n="durableRight">持久调用权</strong><p data-i18n="durableRightCopy">ACU 不随原额度周期过期，不可提现或转售。</p></div></article><article><span>03</span><i data-lucide="network"></i><div><strong data-i18n="capacityBacked">容量支持兑付</strong><p data-i18n="capacityBackedCopy">优先路由活跃节点，不足时由储备容量或队列承接。</p></div></article></div>
-            <div class="launch-boundary"><span data-i18n="launchBoundary">首发边界</span><strong data-i18n="launchBoundaryCopy">面向企业与开发者 · 仅明确授权 API · ACU 只兑换模型调用 · 个人网页套餐暂不接入</strong></div>
+            <div class="launch-boundary"><span data-i18n="launchBoundary">首发边界</span><strong data-i18n="launchBoundaryCopy">面向企业与开发者 · 明确授权容量均可接入 · 按真实消耗结算 ACU · 个人订阅窗口自动路由</strong></div>
           </section>
 
           <section class="section-block">
@@ -141,7 +141,7 @@
             <p class="rate-boundary" data-i18n="rateBoundary">结算向上取整；每笔请求冻结当时比率版本。ACU 没有利息、汇兑收益或现金价值。</p>
             <p class="rate-boundary" data-i18n="tokenizerBoundary">不同供应商的 tokenizer 计数口径不同，因此这是服务归一化比率，不代表不同模型的原始 token 完全等价。</p>
           </section>
-          <div class="reserve-rule-grid"><article><i data-lucide="badge-check"></i><strong data-i18n="verifiedCapacity">已验证容量</strong><p data-i18n="verifiedCapacityCopy">只对已完成的真实 API 用量入账。</p></article><article><i data-lucide="landmark"></i><strong data-i18n="durableRight">持久调用权</strong><p data-i18n="durableRightCopy">ACU 不随原额度周期过期，不可提现或转售。</p></article><article><i data-lucide="shield-alert"></i><strong data-i18n="importantBoundary">重要边界</strong><p data-i18n="boundaryCopy">个人网页订阅的 5 小时 / 7 天 / 月度窗口可以接入。只在真实用量被消耗后才增加 ACU，系统在窗口内自动路由。只能连接你有权使用且允许此用途的官方 API。ACU 是站内记账单位，不是供应商额度、现金或可转售资产。</p></article></div>
+          <div class="reserve-rule-grid"><article><i data-lucide="badge-check"></i><strong data-i18n="verifiedCapacity">已验证容量</strong><p data-i18n="verifiedCapacityCopy">只对已完成的真实 API 用量入账。</p></article><article><i data-lucide="landmark"></i><strong data-i18n="durableRight">持久调用权</strong><p data-i18n="durableRightCopy">ACU 不随原额度周期过期，不可提现或转售。</p></article><article><i data-lucide="shield-check"></i><strong data-i18n="importantBoundary">接入原则</strong><p data-i18n="boundaryCopy">个人网页订阅的 5 小时 / 7 天 / 月度窗口可以接入。只在真实用量被消耗后才增加 ACU，系统在窗口内自动路由。只能连接你有权使用且允许此用途的官方 API。ACU 是站内记账单位，不是供应商额度、现金或可转售资产。</p></article></div>
           <button class="button button-accent reserve-cta" data-view-target="providers"><i data-lucide="plug-zap"></i><span data-i18n="contributeIdle">贡献闲置额度</span></button>
         </div>
         <div class="full-ledger-view" id="view-ledger" hidden>
@@ -241,7 +241,7 @@
             <div class="receipt-list" id="receipt-list"><div class="receipt-row receipt-head"><span data-i18n="receiptId">回执</span><span data-i18n="model">模型</span><span data-i18n="actualUsage">实际用量</span><span data-i18n="creditChange">积分变动</span><span data-i18n="status">状态</span></div><div class="receipt-empty" id="receipt-empty" data-i18n="noReceipts">启动节点后，已验证的用量回执会出现在这里。</div></div>
           </section>
 
-          <section class="contribution-boundary"><i data-lucide="shield-alert"></i><div><strong data-i18n="importantBoundary">重要边界</strong><p data-i18n="boundaryCopy">个人网页订阅的 5 小时 / 7 天 / 月度窗口可以接入。只在真实用量被消耗后才增加 ACU，系统在窗口内自动路由。只能连接你有权使用且允许此用途的官方 API。ACU 是站内记账单位，不是供应商额度、现金或可转售资产。</p></div></section>
+          <section class="contribution-boundary"><i data-lucide="shield-check"></i><div><strong data-i18n="importantBoundary">接入原则</strong><p data-i18n="boundaryCopy">个人网页订阅的 5 小时 / 7 天 / 月度窗口可以接入。只在真实用量被消耗后才增加 ACU，系统在窗口内自动路由。只能连接你有权使用且允许此用途的官方 API。ACU 是站内记账单位，不是供应商额度、现金或可转售资产。</p></div></section>
           <section class="shared-usage-guide"><div class="section-heading compact"><div><p class="section-kicker" data-i18n="sharedUsageLabel">共享使用</p><h2 data-i18n="sharedUsageTitle">成员怎样用上这个独立容量池</h2></div><button class="button button-accent" data-view-target="routing" data-i18n="goRouting">去智能路由</button></div><div class="shared-usage-steps"><article><b>01</b><i data-lucide="user-check"></i><strong data-i18n="sharedStepOne">管理员授权工作区成员</strong><p data-i18n="sharedStepOneCopy">成员不接触贡献者的 API Key，只获得模型和 ACU 使用权限。</p></article><article><b>02</b><i data-lucide="route"></i><strong data-i18n="sharedStepTwo">请求匹配对应模型池</strong><p data-i18n="sharedStepTwoCopy">MiMo、百炼、Claude 等池分别路由，不跨模型扣减。</p></article><article><b>03</b><i data-lucide="receipt-text"></i><strong data-i18n="sharedStepThree">调用后写入消费账本</strong><p data-i18n="sharedStepThreeCopy">服务端核验 token、项目、成员和供应商回执，再扣减对应池余额。</p></article></div></section>
         </div>
         <div class="empty-view" id="view-settings" hidden><p class="section-kicker" data-i18n="policiesLabel">策略</p><h2 data-i18n="navSettings">规则设置</h2><p data-i18n="settingsActualCopy">目前已生效的服务端规则：容量池严格隔离、真实用量结算、节点时段与每日上限、贡献者随时暂停。成员级预算和通知策略尚未上线。</p><section class="appearance-panel"><div><strong data-i18n="appearance">显示模式</strong><small data-i18n="appearanceCopy">选择护眼浅色、深色，或跟随设备设置</small></div><div class="theme-options" role="group" aria-label="显示模式"><button type="button" data-theme-option="system"><i data-lucide="monitor"></i><span data-i18n="themeSystem">自动</span></button><button type="button" data-theme-option="light"><i data-lucide="sun"></i><span data-i18n="themeLight">浅色</span></button><button type="button" data-theme-option="dark"><i data-lucide="moon"></i><span data-i18n="themeDark">深色</span></button></div></section></div>
@@ -278,7 +278,7 @@
         </form>
       </section>
     </div>
-    <script defer src="app.js?v=20260919-8"></script>
+    <script defer src="app.js?v=20260919-9"></script>
     <script async src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" onload="window.lucide?.createIcons()"></script>
   </body>
 </html>
