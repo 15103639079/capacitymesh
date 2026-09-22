@@ -8,6 +8,10 @@
 - `GET /v1/workspaces/current`：获取当前工作区、角色和策略。
 - `GET /v1/ledger/balance`：返回已确认余额、预占余额和可用余额。
 - `GET /v1/ledger/entries?cursor=&type=`：游标分页读取只追加账本。
+- `POST /api/transfers`：当前试运行接口；已登录用户用 `recipient`（公开 UID、手机号或邮箱）、`amount`、可选 `memo` 发起站内 ACU 转账。成功后返回双方账户、余额、上一笔哈希和本笔 `tx_hash`。
+- `GET /api/transfers/chain`：读取当前用户相关的站内转账哈希链记录，返回每笔 `previous_hash`、`tx_hash` 和 `chain_valid` 校验结果，便于后续扩展为多节点见证或外部审计。
+
+站内转账只改变 CapacityMesh 内部通用 ACU 账本，不提供提现、法币兑换、稳定币锚定、链上发行可转让资产或公开交易能力。未来如果做链上能力，只能先做内部账本哈希锚定与储备证明，不改变 ACU 的闭环服务属性。常见错误包括 `RECIPIENT_NOT_FOUND`、`SELF_TRANSFER`、`INSUFFICIENT_BALANCE`、`INVALID_AMOUNT` 和 `INVALID_PHONE`。
 
 ## 容量节点
 
@@ -23,6 +27,7 @@
 - `POST /v1/usage-events/{event_id}/settle`：内部接口；验证成功后原子写入 ACU 贷记。
 
 用量事件至少包含：`node_id`、`provider`、`model`、`input_tokens`、`output_tokens`、`started_at`、`completed_at`、`provider_receipt_id`、`request_hash`。
+贡献任意支持模型都会按该模型当前版本换算率进入同一个通用 ACU 余额；账本分录仍保留来源池，便于审计贡献来自哪个供应商、模型和套餐。
 
 ## 路由与兑付
 
@@ -34,6 +39,7 @@
 
 成功时把预占转为确认借记；失败或超时写入释放分录。客户端重试同一幂等键必须得到同一个结果。
 每个兑付请求还必须写入 `rate_per_mille` 与 `rate_version`，实际回执按冻结比率结算。
+ACU 余额不按模型拆分：请求 Claude、OpenAI、Qwen、Gemini、MiMo、Mistral 等任意平台可用模型时，都检查同一个通用 ACU 余额，再按目标模型冻结牌价扣减。底层执行容量仍必须匹配目标模型池；没有真实可用节点时请求失败并释放预占。
 
 ## 储备与健康度
 

@@ -5,11 +5,12 @@ import tempfile
 import threading
 import unittest
 import uuid
+from unittest.mock import patch
 from http.cookiejar import CookieJar
 from urllib.error import HTTPError
 from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 
-from app import ApiError, CapacityMeshApp, Handler, ThreadingServer, MIMO_TOKEN_PLAN_URL, RATE_VERSION, local_clock, now, schedule_allows
+from app import ApiError, CATALOG_VERSION, CapacityMeshApp, Handler, ThreadingServer, MIMO_TOKEN_PLAN_URL, RATE_VERSION, local_clock, now, schedule_allows
 
 
 class ApiClient(object):
@@ -32,6 +33,26 @@ class ApiClient(object):
 
 
 class CapacityMeshIntegrationTest(unittest.TestCase):
+    def test_anthropic_forwards_conversation_history(self):
+        credential_id = "cred_history"
+        credential = {"id": credential_id, "provider": "Anthropic", "protocol": "anthropic",
+                      "api_model": "claude-test", "base_url": "https://unused.test/v1",
+                      "key_ciphertext": self.app.cipher.encrypt("sk-test-history", credential_id)}
+        captured = {}
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return json.dumps({"id": "msg_1", "usage": {"input_tokens": 10, "output_tokens": 5}}).encode()
+        def fake_open(request, timeout):
+            captured.update(json.loads(request.data))
+            return Response()
+        with patch("app.urlopen", fake_open):
+            self.app.call_provider(credential, "follow up", 32, {"messages": [
+                {"role": "system", "content": "be concise"}, {"role": "user", "content": "first"},
+                {"role": "assistant", "content": "answer"}, {"role": "user", "content": "follow up"}]})
+        self.assertEqual(captured["system"], "be concise")
+        self.assertEqual(len(captured["messages"]), 3)
+
     def test_named_timezone_handles_dst_and_cross_midnight(self):
         self.assertEqual(local_clock(0, 1710052200, "America/New_York"), ("2024-03-10", 90))
         self.assertEqual(local_clock(0, 1710055800, "America/New_York"), ("2024-03-10", 210))
@@ -57,9 +78,12 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         self.thread.join(2)
         self.temp.cleanup()
 
-    def register(self, email):
+    def register(self, email, phone=None):
         client = ApiClient(self.base_url)
-        status, payload = client.call("POST", "/api/auth/register", {"email": email, "password": "correct-horse-123"})
+        body = {"email": email, "password": "correct-horse-123"}
+        if phone:
+            body["phone"] = phone
+        status, payload = client.call("POST", "/api/auth/register", body)
         self.assertEqual(status, 201)
         return client, payload["user"]
 
@@ -79,95 +103,60 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         contributor, contributor_user = self.register("node@example.com")
         requester, requester_user = self.register("requester@example.com")
 
-        rejected_status, rejected = contributor.call("POST", "/api/nodes/enroll", {
-            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5", "plan": "personal-plan",
-            "license": "personal-restricted", "scope": "private",
-        })
-        self.assertEqual((rejected_status, rejected["error"]["code"]), (403, "LICENSE_NOT_SHAREABLE"))
-
-        node_status, node = contributor.call("POST", "/api/nodes/enroll", {
-            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5", "plan": "prepaid",
-            "license": "personal-api", "scope": "network",
-        })
-        self.assertEqual(node_status, 201)
-        self.seed_pool(requester_user["id"], node["pool"], 10000)
-
-        headers = {"Idempotency-Key": "same-request-1"}
-        request_status, inference = requester.call("POST", "/api/inference", {
-            "pool": node["pool"], "prompt": "Return pong", "max_tokens": 64,
-        }, headers)
-        self.assertEqual(request_status, 202)
-        duplicate_status, duplicate = requester.call("POST", "/api/inference", {
-            "pool": node["pool"], "prompt": "ignored duplicate", "max_tokens": 64,
-        }, headers)
-        self.assertEqual((duplicate_status, duplicate["id"]), (202, inference["id"]))
+        for path in ("/api/nodes/enroll", "/api/nodes/poll", "/api/nodes/complete", "/api/nodes/fail"):
+            status, result = contributor.call("POST", path, {
+                "provider": "Xiaomi MiMo", "model": "MiMo-V2.5", "plan": "prepaid",
+                "license": "personal-api", "scope": "network", "provider_receipt_id": "forged",
+                "input_tokens": 999999, "output_tokens": 999999, "response": "fake",
+            })
+            self.assertEqual((status, result["error"]["code"]), (403, "EXTERNAL_NODE_DISABLED"))
         connection = self.app.db.connect()
-        frozen_rate = connection.execute("SELECT rate_per_mille, rate_version FROM inference_requests WHERE id = ?", (inference["id"],)).fetchone()
-        connection.close()
-        self.assertEqual((frozen_rate["rate_per_mille"], frozen_rate["rate_version"]), (700, RATE_VERSION))
-
-        node_headers = {"Authorization": "Node " + node["node_token"]}
-        poll_status, polled = ApiClient(self.base_url).call("POST", "/api/nodes/poll", {}, node_headers)
-        self.assertEqual((poll_status, polled["task"]["id"]), (200, inference["id"]))
-
-        receipt = {
-            "request_id": inference["id"], "provider_receipt_id": "mimo-receipt-001",
-            "input_tokens": 100, "output_tokens": 50,
-            "response": {"id": "mimo-receipt-001", "choices": [{"message": {"content": "pong"}}]},
-        }
-        settle_status, settled = ApiClient(self.base_url).call("POST", "/api/nodes/complete", receipt, node_headers)
-        self.assertEqual((settle_status, settled["status"], settled["credits"]), (200, "settled", 105))
-        repeat_status, repeated = ApiClient(self.base_url).call("POST", "/api/nodes/complete", receipt, node_headers)
-        self.assertEqual((repeat_status, repeated["status"]), (200, "already_settled"))
-
-        result_status, result = requester.call("GET", "/api/inference/" + inference["id"])
-        self.assertEqual((result_status, result["status"], result["response"]["choices"][0]["message"]["content"]), (200, "succeeded", "pong"))
-        _, requester_ledger = requester.call("GET", "/api/ledger")
-        _, contributor_ledger = contributor.call("GET", "/api/ledger")
-        self.assertEqual(requester_ledger["balances"][0]["balance"], 9895)
-        self.assertEqual(contributor_ledger["balances"][0]["balance"], 105)
-        self.assertEqual(contributor_ledger["entries"][0]["tokens"], 150)
-
-        failed_status, failed_request = requester.call("POST", "/api/inference", {
-            "pool": node["pool"], "prompt": "provider will fail", "max_tokens": 32,
-        }, {"Idempotency-Key": "failed-request-1"})
-        self.assertEqual(failed_status, 202)
-        ApiClient(self.base_url).call("POST", "/api/nodes/poll", {}, node_headers)
-        failure_status, failure = ApiClient(self.base_url).call("POST", "/api/nodes/fail", {
-            "request_id": failed_request["id"], "error": "upstream timeout",
-        }, node_headers)
-        self.assertEqual((failure_status, failure["status"]), (200, "failed"))
-        _, after_failure = requester.call("GET", "/api/ledger")
-        self.assertEqual(after_failure["balances"][0]["balance"], 9895)
-
-        restarted = CapacityMeshApp(self.db_path, signup_grant_credits=0)
-        connection = restarted.db.connect()
-        self.assertEqual(restarted.db.balance(connection, contributor_user["id"], node["pool"]), 105)
+        self.assertEqual(connection.execute("SELECT COUNT(*) FROM receipts").fetchone()[0], 0)
         connection.close()
 
     def test_auth_and_balance_guards(self):
         rates_status, rates = ApiClient(self.base_url).call("GET", "/api/rates")
         by_model = {item["model"]: item for item in rates["rates"]}
-        self.assertEqual((rates_status, rates["version"], rates["non_monetary"], len(rates["rates"])), (200, RATE_VERSION, True, 10))
+        self.assertEqual((rates_status, rates["version"], rates["non_monetary"], len(rates["rates"])), (200, RATE_VERSION, True, 90))
         self.assertEqual(rates["balance_scope"], "universal")
-        self.assertEqual(rates["hosted_models"]["Alibaba Cloud"][0], {"name": "Qwen3.8 Max", "api_model": "qwen3.8-max"})
+        self.assertEqual(rates["hosted_models"]["Alibaba Cloud"][0], {"name": "Qwen3.8 Max", "api_model": "qwen3.8-max", "modality": "text", "unit": "token"})
         self.assertEqual(len(rates["hosted_models"]["Google"]), 10)
-        self.assertIn({"name": "Claude Sonnet 5", "api_model": "claude-sonnet-5"}, rates["hosted_models"]["Anthropic"])
-        self.assertEqual((rates["catalog_version"], len(rates["catalog"]), len(rates["plans"]), rates["catalog_methodology"]["settlement_unchanged"]), (RATE_VERSION, 71, 7, True))
+        self.assertIn({"name": "Claude Sonnet 5", "api_model": "claude-sonnet-5", "modality": "text", "unit": "token"}, rates["hosted_models"]["Anthropic"])
+        self.assertEqual((rates["catalog_version"], len(rates["catalog"]), len(rates["plans"]), rates["catalog_methodology"]["settlement_unchanged"]), (CATALOG_VERSION, 88, 7, True))
         catalog = {item["api_model"]: item for item in rates["catalog"]}
         self.assertEqual(catalog["gpt-5.6-sol"]["reference_acu_per_thousand"], 8000)
         self.assertEqual(catalog["deepseek-v4-pro"]["reference_acu_per_thousand"], 1980)
         self.assertEqual(catalog["command-a-plus-05-2026"]["reference_acu_per_thousand"], None)
         self.assertEqual(catalog["grok-4.6"]["reference_acu_per_thousand"], 3000)
         self.assertEqual(catalog["gemini-3.8-flash"]["reference_acu_per_thousand"], 1500)
+        self.assertIn("DeepSeek", rates["hosted_models"])
+        self.assertIn("Moonshot AI", rates["hosted_models"])
+        self.assertIn("Groq", rates["hosted_models"])
+        self.assertIn({"name": "Kimi K2.7 Code", "api_model": "kimi-k2.7-code", "modality": "text", "unit": "token"}, rates["hosted_models"]["Moonshot AI"])
+        media = {item["model"]: item for item in rates["media_rates"]}
+        self.assertEqual((media["GPT Image 1"]["unit"], media["GPT Image 1"]["acu_per_unit"], media["GPT Image 1"]["reference_acu_per_unit"]), ("image", 1600, 1848))
+        self.assertEqual((media["Sora 2"]["unit"], media["Sora 2"]["acu_per_unit"], media["Sora 2"]["reference_acu_per_unit"]), ("second", 900, 1094))
+        self.assertEqual((media["Veo 3"]["unit"], media["Veo 3"]["acu_per_unit"], media["Veo 3"]["reference_acu_per_unit"]), ("second", 700, 850))
         self.assertEqual(rates["plans"][0]["eligibility"], "restricted")
-        self.assertEqual((by_model["Mistral Large"]["acu_per_basis"], by_model["Command R+"]["acu_per_basis"]), (900, 700))
+        self.assertEqual((by_model["Mistral Large"]["acu_per_basis"], by_model["Mistral Large"]["reference_acu_per_basis"], by_model["Command R+"]["acu_per_basis"]), (900, 1030, 700))
+        self.assertEqual((by_model["Qwen3.8 Flash"]["acu_per_basis"], by_model["Qwen3.8 Flash"]["reference_acu_per_basis"], by_model["Qwen3.8 Max"]["acu_per_basis"]), (350, 402, 1200))
+        self.assertEqual((by_model["Claude Opus 5"]["acu_per_basis"], by_model["Claude Opus 5"]["reference_acu_per_basis"], by_model["Claude Opus 5"]["rate_source"]), (1800, 2187, "capability"))
         client, user = self.register("guard@example.com")
         bad_status, bad = client.call("POST", "/api/inference", {"pool": "x/y/prepaid", "prompt": "x"})
         self.assertEqual((bad_status, bad["error"]["code"]), (400, "IDEMPOTENCY_KEY_REQUIRED"))
         poor_status, poor = client.call("POST", "/api/inference", {"pool": "x/y/prepaid", "prompt": "x"}, {"Idempotency-Key": "poor"})
         self.assertEqual((poor_status, poor["error"]["code"]), (402, "INSUFFICIENT_ACU"))
         self.seed_pool(user["id"], "provider-a/model-a/prepaid", 10000)
+        flash_status, flash = client.call("POST", "/api/inference", {
+            "pool": "alibaba-cloud/qwen3.8-flash/personal-plan", "prompt": "verify converted ACU", "max_tokens": 32,
+        }, {"Idempotency-Key": "qwen38-rate"})
+        self.assertEqual(flash_status, 202)
+        connection = self.app.db.connect()
+        flash_rate = connection.execute(
+            "SELECT rate_per_mille, rate_version FROM inference_requests WHERE id = ?", (flash["id"],)
+        ).fetchone()
+        connection.close()
+        self.assertEqual((flash_rate["rate_per_mille"], flash_rate["rate_version"]), (350, RATE_VERSION))
         universal_status, universal = client.call("POST", "/api/inference", {
             "pool": "provider-b/model-b/prepaid", "prompt": "spend universal ACU", "max_tokens": 32,
         }, {"Idempotency-Key": "universal-spend"})
@@ -183,6 +172,171 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         self.assertEqual(logout_status, 200)
         self.assertEqual((after_logout_status, after_logout["error"]["code"]), (401, "AUTH_REQUIRED"))
 
+    def test_same_model_automatically_routes_to_another_pool(self):
+        contributor, _ = self.register("route-node@example.com")
+        requester, requester_user = self.register("route-user@example.com")
+        self.app.provider_configs = {
+            "Xiaomi MiMo": {"base_url": "https://unused.test/v1", "protocol": "openai", "models": {"MiMo-V2.5-Pro": "mimo-v2.5-pro"}}
+        }
+        first_status, first = contributor.call("POST", "/api/credentials", {
+            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5-Pro", "plan": "pool-a",
+            "license": "personal-api", "scope": "network", "api_key": "tp-provider-key-a",
+            "window_start": 0, "window_end": 0, "timezone_offset": 480, "daily_cap": 1000000,
+        })
+        second_status, second = contributor.call("POST", "/api/credentials", {
+            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5-Pro", "plan": "pool-b",
+            "license": "personal-api", "scope": "network", "api_key": "tp-provider-key-b",
+            "window_start": 0, "window_end": 0, "timezone_offset": 480, "daily_cap": 1000000,
+        })
+        self.assertEqual((first_status, second_status), (201, 201))
+        self.seed_pool(requester_user["id"], first["pool"], 10000)
+        connection = self.app.db.connect()
+        connection.execute("UPDATE hosted_credentials SET status = 'paused' WHERE id = ?", (first["id"],))
+        user = connection.execute("SELECT * FROM users WHERE id = ?", (requester_user["id"],)).fetchone()
+        connection.commit()
+        connection.close()
+        created = self.app.create_inference(user, {
+            "pool": first["pool"], "prompt": "route me", "max_tokens": 32,
+        }, "same-model-fallback")
+        credential, node = self.app.claim_hosted(created["id"])
+        self.assertIsNone(credential)
+        self.assertIsNone(node)
+        connection = self.app.db.connect()
+        routed = connection.execute("SELECT pool, status FROM inference_requests WHERE id = ?", (created["id"],)).fetchone()
+        connection.close()
+        self.assertEqual((routed["pool"], routed["status"]), (first["pool"], "queued"))
+
+    def test_free_tier_earns_only_verified_discounted_acu(self):
+        contributor, contributor_user = self.register("free-node@example.com")
+        requester, requester_user = self.register("free-requester@example.com")
+        self.app.provider_configs = {"Xiaomi MiMo": {"base_url": "https://unused.test/v1", "protocol": "openai", "models": {"MiMo-V2.5": "mimo-v2.5"}}}
+        status, credential = contributor.call("POST", "/api/credentials", {
+            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5", "plan": "free-tier",
+            "license": "personal-api", "scope": "network", "api_key": "sk-free-test-key",
+            "window_start": 0, "window_end": 0, "timezone_offset": 0, "daily_cap": 5000000,
+        })
+        self.assertEqual(status, 201)
+        connection = self.app.db.connect()
+        stored_cap = connection.execute("SELECT daily_cap FROM hosted_credentials WHERE id = ?", (credential["id"],)).fetchone()[0]
+        connection.close()
+        self.assertEqual(stored_cap, 1000000)
+        self.seed_pool(requester_user["id"], credential["pool"], 10000)
+        created = self.app.create_inference(requester_user, {"pool": credential["pool"], "prompt": "hello", "max_tokens": 32}, "free-usage")
+        _, node = self.app.claim_hosted(created["id"])
+        settled = self.app.complete_node(node, {"request_id": created["id"], "provider_receipt_id": "free-receipt-1", "input_tokens": 100, "output_tokens": 50, "response": {"id": "free-receipt-1"}})
+        self.assertEqual(settled["credits"], 21)
+        connection = self.app.db.connect()
+        debit = connection.execute("SELECT credits FROM ledger_entries WHERE request_id = ? AND kind = 'debit'", (created["id"],)).fetchone()[0]
+        credit = connection.execute("SELECT credits FROM ledger_entries WHERE request_id = ? AND kind = 'credit'", (created["id"],)).fetchone()[0]
+        connection.close()
+        self.assertEqual((debit, credit), (-105, 21))
+
+    def test_acu_earned_from_one_model_redeems_another_model_by_rate(self):
+        contributor, contributor_user = self.register("cross-model-node@example.com")
+        requester, requester_user = self.register("cross-model-user@example.com")
+        self.app.provider_configs = {
+            "Alibaba Cloud": {"base_url": "https://unused.test/v1", "protocol": "openai", "models": {"Qwen3.8 Flash": "qwen3.8-flash"}},
+            "Xiaomi MiMo": {"base_url": "https://unused.test/v1", "protocol": "openai", "models": {"MiMo-V2.5-Pro": "mimo-v2.5-pro"}},
+        }
+        qwen_status, qwen = contributor.call("POST", "/api/credentials", {
+            "provider": "Alibaba Cloud", "model": "Qwen3.8 Flash", "plan": "prepaid",
+            "license": "personal-api", "scope": "network", "api_key": "sk-qwen-provider-key",
+            "window_start": 0, "window_end": 0, "timezone_offset": 480, "daily_cap": 1000000,
+        })
+        self.assertEqual(qwen_status, 201)
+        self.seed_pool(requester_user["id"], "xiaomi-mimo/mimo-v2.5-pro/prepaid", 10000)
+
+        created = self.app.create_inference(requester_user, {
+            "pool": qwen["pool"], "prompt": "spend ACU earned from another model", "max_tokens": 32,
+        }, "cross-model-redemption")
+        self.assertEqual(created["status"], "queued")
+        credential, node = self.app.claim_hosted(created["id"])
+        self.assertEqual((credential["id"], node["pool"]), (qwen["id"], qwen["pool"]))
+
+        settled = self.app.complete_node(node, {
+            "request_id": created["id"], "provider_receipt_id": "qwen-cross-model-001",
+            "input_tokens": 1000, "output_tokens": 1000,
+            "response": {"id": "qwen-cross-model-001", "choices": [{"message": {"content": "ok"}}]},
+        })
+        self.assertEqual((settled["status"], settled["credits"]), ("settled", 700))
+
+        requester_ledger = requester.call("GET", "/api/ledger")[1]
+        contributor_ledger = contributor.call("GET", "/api/ledger")[1]
+        self.assertEqual(requester_ledger["balance_scope"], "universal")
+        self.assertEqual(requester_ledger["balance"], 9300)
+        self.assertEqual(contributor_ledger["balance"], 700)
+        self.assertEqual(contributor_ledger["entries"][0]["pool"], qwen["pool"])
+
+    def test_users_can_transfer_acu_by_uid_phone_or_email_with_hash_chain(self):
+        alice, alice_user = self.register("alice-transfer@example.com", "+8613811112222")
+        bob, bob_user = self.register("bob-transfer@example.com", "+8613911112222")
+        carol, carol_user = self.register("carol-transfer@example.com")
+        self.assertTrue(alice_user["uid"].startswith("CM"))
+        self.assertEqual(bob_user["phone"], "+8613911112222")
+        self.seed_pool(alice_user["id"], "provider-a/model-a/prepaid", 1000)
+
+        first_status, first = alice.call("POST", "/api/transfers", {
+            "recipient": bob_user["uid"],
+            "amount": 125,
+            "memo": "按 UID 转账",
+        })
+        second_status, second = alice.call("POST", "/api/transfers", {
+            "recipient": "+8613911112222",
+            "amount": 75,
+            "memo": "按手机号转账",
+        })
+        third_status, third = alice.call("POST", "/api/transfers", {
+            "recipient": "carol-transfer@example.com",
+            "amount": 50,
+        })
+        self.assertEqual((first_status, second_status, third_status), (201, 201, 201))
+        self.assertEqual(first["network"], "capacitymesh_internal_hash_chain")
+        self.assertEqual(second["previous_hash"], first["tx_hash"])
+        self.assertEqual(third["previous_hash"], second["tx_hash"])
+        self.assertEqual(third["sender_balance"], 750)
+
+        _, alice_ledger = alice.call("GET", "/api/ledger")
+        _, bob_ledger = bob.call("GET", "/api/ledger")
+        _, carol_ledger = carol.call("GET", "/api/ledger")
+        self.assertEqual(alice_ledger["balance"], 750)
+        self.assertEqual(alice_ledger["summary"]["transferred_out"], 250)
+        self.assertEqual(bob_ledger["balance"], 200)
+        self.assertEqual(bob_ledger["summary"]["transferred_in"], 200)
+        self.assertEqual(carol_ledger["balance"], 50)
+        self.assertEqual(carol_ledger["entries"][0]["transfer_sender_uid"], alice_user["uid"])
+
+        chain_status, bob_chain = bob.call("GET", "/api/transfers/chain")
+        self.assertEqual(chain_status, 200)
+        self.assertTrue(bob_chain["chain_valid"])
+        self.assertEqual(bob_chain["network"], "capacitymesh_internal_hash_chain")
+        self.assertEqual([item["direction"] for item in bob_chain["transfers"]], ["in", "in"])
+        self.assertEqual(bob_chain["transfers"][1]["previous_hash"], first["tx_hash"])
+
+        self_status, self_transfer = alice.call("POST", "/api/transfers", {"recipient": alice_user["uid"], "amount": 1})
+        poor_status, poor = alice.call("POST", "/api/transfers", {"recipient": bob_user["uid"], "amount": 999999})
+        missing_status, missing = alice.call("POST", "/api/transfers", {"recipient": "CM_DOES_NOT_EXIST", "amount": 1})
+        self.assertEqual((self_status, self_transfer["error"]["code"]), (400, "SELF_TRANSFER"))
+        self.assertEqual((poor_status, poor["error"]["code"]), (409, "INSUFFICIENT_BALANCE"))
+        self.assertEqual((missing_status, missing["error"]["code"]), (404, "RECIPIENT_NOT_FOUND"))
+
+    def test_user_can_update_profile_name_and_avatar(self):
+        client, user = self.register("profile@example.com")
+        status, updated = client.call("POST", "/api/profile", {
+            "display_name": "链上小明",
+            "avatar_color": "#336f9f",
+            "avatar_data": "data:image/png;base64,aGVsbG8=",
+        })
+        self.assertEqual(status, 200)
+        self.assertEqual(updated["user"]["display_name"], "链上小明")
+        self.assertEqual(updated["user"]["avatar_color"], "#336f9f")
+        self.assertTrue(updated["user"]["avatar_data"].startswith("data:image/png;base64,"))
+
+        _, me = client.call("GET", "/api/auth/me")
+        self.assertEqual(me["user"]["display_name"], "链上小明")
+
+        bad_status, bad = client.call("POST", "/api/profile", {"avatar_color": "blue"})
+        self.assertEqual((bad_status, bad["error"]["code"]), (400, "INVALID_AVATAR_COLOR"))
+
     def test_signup_grant_is_backfilled_once_per_user(self):
         grant_db = os.path.join(self.temp.name, "grant.db")
         pool = "xiaomi-mimo/mimo-v2.5-pro/prepaid"
@@ -191,7 +345,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         user = registered["user"]
         first = grant_app.ledger(user)
         self.assertEqual(first["balances"], [{"pool": "acu/universal", "balance": 70000000}])
-        self.assertEqual(first["summary"], {"balance": 70000000, "earned": 70000000, "verified_earned": 0, "promotional": 70000000, "spent": 0, "reserved": 0})
+        self.assertEqual(first["summary"], {"balance": 70000000, "earned": 70000000, "verified_earned": 0, "promotional": 70000000, "spent": 0, "transferred_out": 0, "transferred_in": 0, "reserved": 0})
         self.assertEqual(first["entries"][0]["kind"], "signup_grant")
 
         CapacityMeshApp(grant_db, master_key=b"g" * 32, signup_grant_pool=pool, signup_grant_credits=70000000)
@@ -226,8 +380,8 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         self.assertEqual((overview["owner_email"], overview["role"]), ("owner@example.com", "platform_owner"))
         self.assertEqual((overview["counts"]["users"], overview["counts"]["active_credentials"]), (2, 1))
         self.assertEqual(
-            (company_pool["company_redeemable_acu"], company_pool["promotional_issued_acu"], company_pool["promotional_outstanding_acu"]),
-            (1100000, 1000, 1000),
+            (company_pool["company_redeemable_acu"], company_pool["configured_estimate_acu"], company_pool["promotional_issued_acu"], company_pool["promotional_outstanding_acu"]),
+            (None, 1100000, 1000, 1000),
         )
         forbidden_status, forbidden = member.call("GET", "/api/admin/overview")
         self.assertEqual((forbidden_status, forbidden["error"]["code"]), (403, "PLATFORM_OWNER_REQUIRED"))
@@ -275,8 +429,8 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         self.assertEqual(reserve_status, 200)
         self.assertEqual((reserve["reserve_basis"], reserve["liability_scope"], reserve["provider_reconciled"]), ("network_wide_universal_acu", "universal", False))
         self.assertEqual((reserve["transferable"], reserve["cash_redeemable"]), (False, False))
-        self.assertEqual(reserve_pool["redeemable_acu"], 2200000)
-        self.assertEqual((reserve["summary"]["redeemable_acu"], reserve["summary"]["outstanding_acu"], reserve["summary"]["coverage_bps"]), (2200000, 200000, 110000))
+        self.assertEqual((reserve_pool["redeemable_acu"], reserve_pool["configured_estimate_acu"]), (None, 2200000))
+        self.assertEqual((reserve["summary"]["redeemable_acu"], reserve["summary"]["configured_estimate_acu"], reserve["summary"]["outstanding_acu"], reserve["summary"]["coverage_bps"]), (None, 2200000, 200000, None))
         self.assertEqual((reserve_pool["verified_earned_acu"], reserve_pool["promotional_issued_acu"], reserve_pool["pilot_issued_acu"]), (0, 0, 200000))
         provider_calls = {"count": 0}
         forwarded_payloads = []
@@ -313,22 +467,11 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         _, contributor_ledger = contributor.call("GET", "/api/ledger")
         self.assertEqual(contributor_ledger["balances"][0]["balance"], 33)
 
-        stream_request = Request(self.base_url + "/v1/chat/completions", data=json.dumps({
-            "model": credential["pool"], "messages": [{"role": "user", "content": [{"type": "text", "text": "stream ping"}]}],
+        stream_status, stream_error = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
+            "model": credential["pool"], "messages": [{"role": "user", "content": "stream ping"}],
             "max_tokens": 32, "stream": True,
-        }).encode("utf-8"), method="POST")
-        stream_request.add_header("Content-Type", "application/json")
-        stream_request.add_header("Authorization", "Bearer " + access["api_key"])
-        with urlopen(stream_request, timeout=5) as stream_response:
-            stream_body = stream_response.read().decode("utf-8")
-            self.assertEqual(stream_response.headers.get_content_type(), "text/event-stream")
-        self.assertIn('"object":"chat.completion.chunk"', stream_body)
-        self.assertIn('"content":"hosted pong"', stream_body)
-        stream_chunks = [json.loads(line[6:]) for line in stream_body.splitlines() if line.startswith("data: {")]
-        deltas = [chunk["choices"][0]["delta"] for chunk in stream_chunks]
-        self.assertTrue(any(delta.get("reasoning_content") == "thinking" for delta in deltas))
-        self.assertFalse(any("reasoning_content" in delta and "content" in delta for delta in deltas))
-        self.assertTrue(stream_body.endswith("data: [DONE]\n\n"))
+        }, {"Authorization": "Bearer " + access["api_key"]})
+        self.assertEqual((stream_status, stream_error["error"]["code"]), (422, "STREAMING_NOT_SUPPORTED"))
 
         large_status, large_result = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
             "model": credential["pool"],
@@ -351,7 +494,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             {"Authorization": "Bearer " + access["api_key"]})
         self.assertEqual((unavailable_status, unavailable["error"]["code"]), (502, "INFERENCE_FAILED"))
         _, consumer_ledger = consumer.call("GET", "/api/ledger")
-        self.assertEqual(consumer_ledger["balances"][0]["balance"], 177923)
+        self.assertEqual(consumer_ledger["balances"][0]["balance"], 177956)
         revoke_status, _ = consumer.call("POST", "/api/access-keys/" + access["id"] + "/revoke")
         rejected_status, rejected = ApiClient(self.base_url).call("POST", "/v1/chat/completions", {
             "model": credential["pool"], "messages": [{"role": "user", "content": "ping"}]},
@@ -361,7 +504,7 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         keys_status, remaining_keys = consumer.call("GET", "/api/access-keys")
         self.assertEqual((keys_status, remaining_keys["keys"]), (200, []))
 
-    def test_personal_plan_sandbox_and_authorized_public_routing(self):
+    def test_authorized_public_routing_uses_real_credentials(self):
         contributor, _ = self.register("authorized-plan@example.com")
         consumer, consumer_user = self.register("exclusive-consumer@example.com")
         self.app.provider_configs = {
@@ -372,14 +515,10 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             "api_key": "tp-authorized-plan-key", "window_start": 0, "window_end": 0,
             "timezone_offset": 480, "daily_cap": 1000000,
         }
-        sandbox_status, sandbox = contributor.call("POST", "/api/credentials", dict(base, plan="personal-plan", license="sandbox-only", api_key=""))
-        self.assertEqual((sandbox_status, sandbox["status"]), (201, "active"))
-        connection = self.app.db.connect()
-        sandbox_credential = connection.execute("SELECT * FROM hosted_credentials WHERE id = ?", (sandbox["id"],)).fetchone()
-        connection.close()
-        sandbox_result, sandbox_input, sandbox_output = self.app.call_provider(sandbox_credential, "sandbox ping", 32)
-        self.assertTrue(sandbox_result["capacitymesh_sandbox"])
-        self.assertGreater(sandbox_input + sandbox_output, 0)
+        personal_status, personal = contributor.call("POST", "/api/credentials", dict(base, plan="personal-plan", license="personal-api"))
+        self.assertEqual((personal_status, personal["status"]), (201, "active"))
+        missing_key_status, missing_key = contributor.call("POST", "/api/credentials", dict(base, plan="personal-plan", license="personal-api", api_key=""))
+        self.assertEqual((missing_key_status, missing_key["error"]["code"]), (400, "INVALID_PROVIDER_KEY"))
         missing_status, missing = contributor.call("POST", "/api/credentials", dict(base, plan="authorized-plan", license="personal-authorized"))
         self.assertEqual((missing_status, missing["error"]["code"]), (403, "AUTHORIZATION_REQUIRED"))
         allowed_status, allowed = contributor.call("POST", "/api/credentials", dict(

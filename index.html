@@ -8,7 +8,7 @@
     <script>if(location.protocol==='file:'){const view=new URLSearchParams(location.search).get('view');location.replace('https://8-210-123-2.sslip.io/'+(view?`?view=${encodeURIComponent(view)}`:''))}</script>
     <script>try{const m=localStorage.getItem('capacitymesh:theme')||'system';const d=m==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m;document.documentElement.dataset.theme=d;document.documentElement.dataset.themeMode=m}catch{document.documentElement.dataset.theme='dark';document.documentElement.dataset.themeMode='system'}</script>
     <link rel="stylesheet" href="styles.css?v=20260920-3" />
-    <link rel="stylesheet" href="responsive-polish.css?v=20260919-4" />
+    <link rel="stylesheet" href="responsive-polish.css?v=20260920-3" />
   </head>
   <body>
     <div class="app-shell">
@@ -100,7 +100,6 @@
             <div class="section-heading"><div><p class="section-kicker" data-i18n="networkThesisLabel">产品定位</p><h2 data-i18n="networkThesisTitle">不是又一个 Gateway，而是 AI 容量的清算层。</h2></div><span class="pill pill-lime"><span class="pill-dot"></span><span data-i18n="realService">真实清算服务</span></span></div>
             <p class="thesis-copy" data-i18n="networkThesisCopy">Gateway 只决定请求去哪里；CapacityMesh 还要回答谁贡献了容量、获得多少未来调用权，以及谁来兑付。</p>
             <div class="clearing-rail"><article><span>01</span><i data-lucide="badge-check"></i><div><strong data-i18n="verifiedCapacity">已验证容量</strong><p data-i18n="verifiedCapacityCopy">只对已完成的真实 API 用量入账。</p></div></article><article><span>02</span><i data-lucide="landmark"></i><div><strong data-i18n="durableRight">持久调用权</strong><p data-i18n="durableRightCopy">ACU 不随原额度周期过期，不可提现或转售。</p></div></article><article><span>03</span><i data-lucide="network"></i><div><strong data-i18n="capacityBacked">容量支持兑付</strong><p data-i18n="capacityBackedCopy">优先路由活跃节点，不足时由储备容量或队列承接。</p></div></article></div>
-            <div class="launch-boundary"><span data-i18n="launchBoundary">首发边界</span><strong data-i18n="launchBoundaryCopy">面向企业与开发者 · 明确授权容量均可接入 · 按真实消耗结算 ACU · 个人订阅窗口自动路由</strong></div>
           </section>
 
           <section class="section-block">
@@ -206,12 +205,12 @@
             <form class="contribution-setup" id="contribution-form" autocomplete="off">
               <div class="panel-title"><div><p class="section-kicker" data-i18n="nodeSetup">节点设置</p><h3 data-i18n="configureContribution">连接容量来源</h3></div><i data-lucide="sliders-horizontal"></i></div>
               <label class="contribution-field"><span data-i18n="accountOwnerType">账户主体</span><select id="contribution-owner"><option value="personal" data-i18n="ownerPersonal">个人开发者</option><option value="organization" data-i18n="ownerOrganization">企业 / 组织</option></select></label>
-              <label class="contribution-field"><span data-i18n="apiProvider">API 供应商</span><select id="contribution-provider"><option>Alibaba Cloud</option><option>Xiaomi MiMo</option><option>Google</option><option>Anthropic</option><option>Mistral</option><option>Cohere</option><option>OpenAI</option><option>DeepSeek</option><option>MiniMax</option><option>xAI</option><option>Zhipu AI</option><option>Moonshot AI</option><option>Volcano Ark</option></select></label>
+              <label class="contribution-field"><span data-i18n="apiProvider">API 供应商</span><select id="contribution-provider"><option>Alibaba Cloud</option><option>Xiaomi MiMo</option><option>Google</option><option>Anthropic</option><option>Mistral</option><option>Cohere</option><option>OpenAI</option></select></label>
               <label class="contribution-field"><span data-i18n="model">Model 模型</span><select id="contribution-model"><option value="Qwen3.8 Max">Qwen3.8 Max · qwen3.8-max</option></select></label>
               <label class="contribution-field"><span data-i18n="planType">容量来源类型</span><select id="contribution-plan"></select></label>
               <label class="contribution-field"><span data-i18n="sharingMode">调度模式</span><select id="contribution-sharing-mode"><option value="exclusive" data-i18n="sharingExclusive">路由通道（模型套餐选择这个）</option><option value="shared" data-i18n="sharingShared">公共并发池</option></select></label>
-              <label class="contribution-field"><span data-i18n="capacityReference">账单项目 / 授权或合同标识</span><input id="contribution-reference" type="text" maxlength="64" autocomplete="off" placeholder="例如：provider-auth-2026-001" /></label>
-              <label class="contribution-field"><span data-i18n="providerApiKey">供应商 API Key</span><input id="contribution-api-key" type="password" minlength="8" maxlength="512" autocomplete="new-password" data-i18n-placeholder="providerApiKeyPlaceholder" placeholder="仅通过 HTTPS 提交，加密后不再回显" /></label>
+              <label class="contribution-field"><span data-i18n="capacityReference">账单项目 / 授权或合同标识</span><input id="contribution-reference" name="cm_capacity_reference" type="text" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="例如：cm-openai-billing-20260920" /></label>
+              <label class="contribution-field"><span data-i18n="providerApiKey">供应商 API Key</span><input id="contribution-api-key" name="cm_provider_api_key" type="password" minlength="8" maxlength="512" autocomplete="new-password" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" data-i18n-placeholder="providerApiKeyPlaceholder" placeholder="仅通过 HTTPS 提交，加密后不再回显" /></label>
               <label class="contribution-field"><span data-i18n="sharingScope">调度范围</span><select id="contribution-scope"><option value="workspace" data-i18n="scopeWorkspace">仅当前企业工作区</option><option value="contract" data-i18n="scopeContract">跨组织（需供应商书面授权）</option></select></label>
               <p class="plan-hint" id="contribution-plan-hint" data-i18n="planHint">只连接已获授权调度的官方 API 账户或企业合同容量。</p>
               <div class="eligibility-card" id="contribution-eligibility" data-state="eligible"><i data-lucide="shield-check"></i><span><strong id="eligibility-title" data-i18n="networkEligible">可加入公共清算池</strong><small id="eligibility-copy" data-i18n="networkEligibleCopy">节点代执行请求，密钥不离开本机，只对已验证 token 结算 ACU。</small></span></div>
@@ -277,7 +276,7 @@
         </form>
       </section>
     </div>
-    <script defer src="app.js?v=20260919-10"></script>
+    <script defer src="app.js?v=20260920-9"></script>
     <script async src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" onload="window.lucide?.createIcons()"></script>
   </body>
 </html>

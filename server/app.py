@@ -31,58 +31,60 @@ MASTER_KEY_FILE = os.environ.get("CAPACITYMESH_MASTER_KEY_FILE", "")
 PLATFORM_OWNER_EMAIL = os.environ.get("CAPACITYMESH_OWNER_EMAIL", "").strip().lower()
 SIGNUP_GRANT_POOL = os.environ.get("CAPACITYMESH_SIGNUP_GRANT_POOL", "xiaomi-mimo/mimo-v2.5-pro/prepaid")
 SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "0"))
-PERSONAL_PLAN_SANDBOX = os.environ.get("CAPACITYMESH_PERSONAL_PLAN_SANDBOX", "0") == "1"
 MAX_COMPLETION_TOKENS = 8192
-RATE_VERSION = "2026-09-19"
-CATALOG_VERSION = "2026-09-19"
+HOSTED_RUNNING_TIMEOUT = int(os.environ.get("CAPACITYMESH_HOSTED_RUNNING_TIMEOUT", "600"))
+HOSTED_ASSIGNMENT_WAIT = int(os.environ.get("CAPACITYMESH_HOSTED_ASSIGNMENT_WAIT", "45"))
+RATE_VERSION = "2026-09-20-settlement-aligned"
+FREE_TIER_EARN_NUMERATOR = 1
+FREE_TIER_EARN_DENOMINATOR = 5
+FREE_TIER_DAILY_CALL_LIMIT = 20
+CATALOG_VERSION = "2026-09-20"
 UNIVERSAL_ACU_ACCOUNT = "acu/universal"
 PUBLIC_UID_PREFIX = "CM"
 CATALOG_FX_TO_USD = {"USD": 1.0, "CNY": 0.14}
-# ACU 结算权重：每 1,000 token 兑换的 ACU。按「模型能力强度 + 大众认可度」分档，
-# 越强的模型贡献/兑付的 ACU 越多，避免不同模型 1:1 互换造成的不公平。
-# 档位：S+ 顶流旗舰(3000) > S 旗舰(2400-2500) > A+ 高端(1800-2200) > A 主流(1100-1800)
-#       > B 标准(800-1500) > C 轻量(500-900) > D 经济(300-600) > E 超轻(250-450)
 MODEL_WEIGHT_PER_MILLE = {
-    # S+ 顶流旗舰
-    "GPT-5.6 Cyber": 3200, "GPT-6 Astra": 3000, "Claude Fable 5.1": 3000,
-    # S 旗舰
-    "Claude Opus 5": 2500, "Grok 4.6": 2500, "Doubao Seed Evolving": 2500,
-    "Claude Opus 4.8": 2400, "Claude Opus 4.7": 2400, "Claude Opus 4.6": 2400,
-    "Gemini 3.1 Pro Preview": 2200,
-    # A+ 高端
-    "GPT-5.6 Sol": 2200, "Qwen3.8 Max": 2000, "Grok 4.5": 2000,
-    "Claude Sonnet 5": 1900, "Qwen3.7 Max": 1900,
-    "GPT-4o": 1800, "Claude Sonnet 4.6": 1800, "Claude Sonnet 4.5": 1800,
-    "DeepSeek V4 Pro": 1800, "GLM-5.2": 1800, "Kimi K3": 1800, "Doubao Seed 2.1 Pro": 1800,
-    "Gemini 2.5 Pro": 1800,
-    # A 主流
-    "GPT-5.6 Terra": 1600, "MiniMax M2.7 Highspeed": 1600,
-    "Mistral Medium 3.5": 1500, "Command A+": 1500, "Grok Build 0.1": 1500,
-    "Grok 4.20 Reasoning": 1500,
-    "Command A Reasoning": 1400, "Kimi K2.6": 1400, "MiniMax M2.5 Highspeed": 1400,
-    "Grok 4.20 Multi-Agent": 1400,
-    "MiniMax M2.7": 1300, "Grok 4.3": 1300,
-    "Qwen3-Max": 1200, "GLM-5 Turbo": 1200, "Doubao Seed 2.1 Turbo": 1200,
-    "M2-her": 1200, "Grok 4.20 Non-Reasoning": 1200,
-    "MiMo-V2.5-Pro": 1100, "Mistral Large 3": 1100, "MiniMax M2.5": 1100,
-    "Command A": 1100, "Kimi K2.5": 1100,
-    # B 标准
-    "Claude Haiku 4.5": 1000, "Qwen3 Coder Plus": 1000,
-    "Gemini 2.5 Flash": 900, "GLM-4.7": 900, "Mistral Large": 900, "Codestral": 900,
-    "Qwen3.7 Plus": 800, "Qwen3.6 Plus": 800, "Command A Translate": 800,
-    "DeepSeek V4 Flash Vision Exp": 800, "Gemini 3.8 Flash": 800,
-    "Gemini 3.7 Flash": 750, "Qwen3.5 Plus": 750,
-    "MiMo-V2.5": 700, "Command R+": 700, "Command R": 700, "Mistral Small 4": 700,
-    "Gemini 3.6 Flash": 700, "DeepSeek V4 Flash": 700,
-    # C 轻量
-    "GPT-4o mini": 600, "Gemini 3.5 Flash": 600, "Doubao Seed 2.0 Lite": 600,
-    "Qwen3 Coder Flash": 500, "Ministral 3 14B": 500, "Command R7B": 500,
-    "GPT-5.6 Luna": 500,
-    "Gemini 2.5 Flash-Lite": 450, "Qwen3.8 Flash": 450,
-    "Qwen3.7 Flash": 400,
-    "Qwen3-Flash": 350, "Ministral 3 8B": 350, "Gemini 3.5 Flash-Lite": 350,
-    "Gemini 3.1 Flash-Lite": 300, "Gemini 1.5 Flash": 300,
-    "Ministral 3 3B": 250,
+    "Qwen3.8 Flash": 350,
+    "Qwen3.8 Max": 1200,
+    "Qwen3.7 Flash": 350,
+    "Qwen3.7 Plus": 700,
+    "Qwen3-Flash": 350,
+    "Qwen3-Max": 1200,
+    "MiMo-V2.5": 700,
+    "MiMo-V2.5-Pro": 1100,
+    "Gemini 1.5 Flash": 450,
+    "Claude 3.5 Sonnet": 1600,
+    "GPT-4o mini": 600,
+    "GPT-4o": 1800,
+    "Mistral Large": 900,
+    "Command R+": 700,
+    "DeepSeek V4 Pro": 1200,
+    "DeepSeek V4 Flash": 350,
+    "MiniMax M2.7": 900,
+    "Grok 4.6": 1200,
+    "GLM-5.2": 1200,
+    "Kimi K3": 1200,
+    "Kimi K2.7 Code": 1200,
+    "Doubao Seed Evolving": 1200,
+    "ERNIE 5.0 Pro": 1200,
+    "Hunyuan TurboS": 700,
+    "Yi-Large": 900,
+    "Sonar Pro": 700,
+    "Llama 4 Maverick": 700,
+    "Llama 4 Scout": 350,
+    "Qwen3.8 Coder": 1200,
+}
+MEDIA_MODEL_SOURCES = {
+    "OpenAI": "https://platform.openai.com/docs/guides/image-generation",
+    "Google": "https://ai.google.dev/gemini-api/docs/image-generation",
+    "Alibaba Cloud": "https://help.aliyun.com/en/model-studio/text-to-image",
+    "Volcano Ark": "https://www.volcengine.com/docs/82379",
+    "MiniMax": "https://platform.minimaxi.com/docs",
+    "Stability AI": "https://platform.stability.ai/docs",
+    "Runway": "https://docs.dev.runwayml.com/",
+    "Kling AI": "https://app.klingai.com/global/dev/document-api",
+    "Luma AI": "https://docs.lumalabs.ai/",
+    "Pika": "https://pikartai.com/",
+    "Midjourney": "https://docs.midjourney.com/",
 }
 # 官方价格参考目录：只收录可用输入/输出 token 统一比较的文本、推理和代码模型。
 # reference_acu 由接口按 75% 输入 + 25% 输出成本指数计算，不会自动成为结算价。
@@ -154,12 +156,29 @@ MODEL_CATALOG = [
     ("Zhipu AI", "GLM-5 Turbo", "glm-5-turbo", None, None, "CNY", "reference"),
     ("Zhipu AI", "GLM-4.7", "glm-4.7", None, None, "CNY", "reference"),
     ("Moonshot AI", "Kimi K3", "kimi-k3", None, None, "CNY", "reference"),
+    ("Moonshot AI", "Kimi K2.7 Code", "kimi-k2.7-code", None, None, "CNY", "reference"),
     ("Moonshot AI", "Kimi K2.6", "kimi-k2.6", None, None, "CNY", "reference"),
     ("Moonshot AI", "Kimi K2.5", "kimi-k2.5", None, None, "CNY", "reference"),
     ("Volcano Ark", "Doubao Seed Evolving", "doubao-seed-evolving", 6, 30, "CNY", "reference"),
     ("Volcano Ark", "Doubao Seed 2.1 Pro", "doubao-seed-2.1-pro", None, None, "CNY", "reference"),
     ("Volcano Ark", "Doubao Seed 2.1 Turbo", "doubao-seed-2.1-turbo", None, None, "CNY", "reference"),
     ("Volcano Ark", "Doubao Seed 2.0 Lite", "doubao-seed-2-0-lite", None, None, "CNY", "reference"),
+    ("Baidu AI Cloud", "ERNIE 5.0 Pro", "ernie-5.0-pro", None, None, "CNY", "reference"),
+    ("Baidu AI Cloud", "ERNIE 5.0 Turbo", "ernie-5.0-turbo", None, None, "CNY", "reference"),
+    ("Baidu AI Cloud", "ERNIE 4.5 Turbo", "ernie-4.5-turbo", None, None, "CNY", "reference"),
+    ("Tencent Hunyuan", "Hunyuan TurboS", "hunyuan-turbos", None, None, "CNY", "reference"),
+    ("Tencent Hunyuan", "Hunyuan Large", "hunyuan-large", None, None, "CNY", "reference"),
+    ("Tencent Hunyuan", "Hunyuan Standard", "hunyuan-standard", None, None, "CNY", "reference"),
+    ("01.AI", "Yi-Large", "yi-large", None, None, "CNY", "reference"),
+    ("01.AI", "Yi-Medium", "yi-medium", None, None, "CNY", "reference"),
+    ("01.AI", "Yi-Lightning", "yi-lightning", None, None, "CNY", "reference"),
+    ("Baichuan AI", "Baichuan 4 Turbo", "baichuan4-turbo", None, None, "CNY", "reference"),
+    ("Baichuan AI", "Baichuan 3 Turbo", "baichuan3-turbo", None, None, "CNY", "reference"),
+    ("Perplexity", "Sonar Pro", "sonar-pro", 3, 15, "USD", "reference"),
+    ("Perplexity", "Sonar", "sonar", 1, 1, "USD", "reference"),
+    ("Groq", "Llama 4 Maverick", "llama-4-maverick-17b-128e-instruct", 0.2, 0.6, "USD", "reference"),
+    ("Groq", "Llama 4 Scout", "llama-4-scout-17b-16e-instruct", 0.11, 0.34, "USD", "reference"),
+    ("Groq", "DeepSeek R1 Distill Llama 70B", "deepseek-r1-distill-llama-70b", 0.75, 0.99, "USD", "reference"),
 ]
 MODEL_CATALOG_SOURCES = {
     "OpenAI": "https://developers.openai.com/api/docs/pricing",
@@ -175,6 +194,12 @@ MODEL_CATALOG_SOURCES = {
     "Zhipu AI": "https://open.bigmodel.cn/glm-coding",
     "Moonshot AI": "https://platform.moonshot.cn/docs",
     "Volcano Ark": "https://www.volcengine.com/docs/82379/1554711",
+    "Baidu AI Cloud": "https://cloud.baidu.com/doc/WENXINWORKSHOP/index.html",
+    "Tencent Hunyuan": "https://cloud.tencent.com/document/product/1729",
+    "01.AI": "https://platform.lingyiwanwu.com/docs",
+    "Baichuan AI": "https://platform.baichuan-ai.com/docs",
+    "Perplexity": "https://docs.perplexity.ai/guides/pricing",
+    "Groq": "https://console.groq.com/docs/models",
 }
 PLAN_CATALOG = [
     {
@@ -223,71 +248,122 @@ PLAN_CATALOG = [
 PROVIDER_CONFIGS = {
     "Alibaba Cloud": {"base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "protocol": "openai", "models": {
         "Qwen3.8 Max": "qwen3.8-max", "Qwen3.8 Flash": "qwen3.8-flash",
-        "Qwen3.7 Max": "qwen3.7-max", "Qwen3.7 Plus": "qwen3.7-plus", "Qwen3.7 Flash": "qwen3.7-flash",
+        "Qwen3.7 Plus": "qwen3.7-plus", "Qwen3.7 Flash": "qwen3.7-flash",
         "Qwen3.6 Plus": "qwen3.6-plus", "Qwen3.5 Plus": "qwen3.5-plus",
-        "Qwen3 Coder Plus": "qwen3-coder-plus", "Qwen3 Coder Flash": "qwen3-coder-flash",
-        "Qwen3-Max": "qwen3-max", "Qwen3-Flash": "qwen3-flash",
+        "Qwen3 Coder Plus": "qwen3-coder-plus", "Qwen3-Max": "qwen3-max", "Qwen3-Flash": "qwen3-flash",
+        "Qwen Image": {"api_model": "qwen-image", "modality": "image", "unit": "image", "acu_per_unit": 650},
+        "Wan 2.2 Image": {"api_model": "wan2.2-image", "modality": "image", "unit": "image", "acu_per_unit": 550},
+        "Wan 2.2 Video": {"api_model": "wan2.2-video", "modality": "video", "unit": "second", "acu_per_unit": 420},
     }},
     "Xiaomi MiMo": {"base_url": "https://api.xiaomimimo.com/v1", "protocol": "openai", "models": {"MiMo-V2.5-Pro": "mimo-v2.5-pro", "MiMo-V2.5": "mimo-v2.5"}},
     "Google": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "protocol": "openai", "models": {
         "Gemini 3.8 Flash": "gemini-3.8-flash", "Gemini 3.7 Flash": "gemini-3.7-flash",
         "Gemini 3.6 Flash": "gemini-3.6-flash", "Gemini 3.5 Flash": "gemini-3.5-flash",
-        "Gemini 3.5 Flash-Lite": "gemini-3.5-flash-lite", "Gemini 3.1 Flash-Lite": "gemini-3.1-flash-lite",
-        "Gemini 3.1 Pro Preview": "gemini-3.1-pro-preview",
+        "Gemini 3.5 Flash-Lite": "gemini-3.5-flash-lite", "Gemini 3.1 Pro Preview": "gemini-3.1-pro-preview",
         "Gemini 2.5 Pro": "gemini-2.5-pro", "Gemini 2.5 Flash": "gemini-2.5-flash",
         "Gemini 2.5 Flash-Lite": "gemini-2.5-flash-lite", "Gemini 1.5 Flash": "gemini-1.5-flash",
+        "Imagen 4": {"api_model": "imagen-4.0-generate-001", "modality": "image", "unit": "image", "acu_per_unit": 700},
+        "Imagen 4 Ultra": {"api_model": "imagen-4.0-ultra-generate-001", "modality": "image", "unit": "image", "acu_per_unit": 1100},
+        "Veo 3": {"api_model": "veo-3.0-generate-preview", "modality": "video", "unit": "second", "acu_per_unit": 700},
     }},
     "Anthropic": {"base_url": "https://api.anthropic.com/v1", "protocol": "anthropic", "models": {
         "Claude Fable 5.1": "claude-fable-5-1", "Claude Opus 5": "claude-opus-5",
-        "Claude Opus 4.8": "claude-opus-4-8", "Claude Opus 4.7": "claude-opus-4-7",
-        "Claude Opus 4.6": "claude-opus-4-6", "Claude Sonnet 5": "claude-sonnet-5",
-        "Claude Sonnet 4.6": "claude-sonnet-4-6", "Claude Sonnet 4.5": "claude-sonnet-4-5",
-        "Claude Haiku 4.5": "claude-haiku-4-5-20251001",
+        "Claude Sonnet 5": "claude-sonnet-5", "Claude Opus 4.6": "claude-opus-4-6",
+        "Claude Sonnet 4.6": "claude-sonnet-4-6", "Claude Haiku 4.5": "claude-haiku-4-5-20251001",
+        "Claude 3.5 Sonnet": "claude-3-5-sonnet-latest",
     }},
     "Mistral": {"base_url": "https://api.mistral.ai/v1", "protocol": "openai", "models": {
         "Mistral Medium 3.5": "mistral-medium-3-5", "Mistral Large 3": "mistral-large-3",
         "Mistral Small 4": "mistral-small-4", "Ministral 3 14B": "ministral-3-14b",
         "Ministral 3 8B": "ministral-3-8b", "Ministral 3 3B": "ministral-3-3b",
-        "Codestral": "codestral", "Mistral Large": "mistral-large-latest",
+        "Mistral Large": "mistral-large-latest",
     }},
     "Cohere": {"base_url": "https://api.cohere.com/compatibility/v1", "protocol": "openai", "models": {
         "Command A+": "command-a-plus-05-2026", "Command A": "command-a-03-2025",
-        "Command A Reasoning": "command-a-reasoning-08-2025", "Command A Translate": "command-a-translate-08-2025",
-        "Command R7B": "command-r7b-12-2024",
+        "Command A Reasoning": "command-a-reasoning-08-2025", "Command R7B": "command-r7b-12-2024",
         "Command R+": "command-r-plus-08-2024", "Command R": "command-r-08-2024",
     }},
     "OpenAI": {"base_url": "https://api.openai.com/v1", "protocol": "openai", "models": {
-        "GPT-6 Astra": "gpt-6-astra", "GPT-5.6 Sol": "gpt-5.6-sol", "GPT-5.6 Terra": "gpt-5.6-terra",
-        "GPT-5.6 Luna": "gpt-5.6-luna", "GPT-5.6 Cyber": "gpt-5.6-cyber", "GPT-4o": "gpt-4o", "GPT-4o mini": "gpt-4o-mini",
+        "GPT-5.6 Sol": "gpt-5.6-sol", "GPT-5.6 Terra": "gpt-5.6-terra", "GPT-5.6 Luna": "gpt-5.6-luna",
+        "GPT-4.1": "gpt-4.1", "GPT-4.1 mini": "gpt-4.1-mini", "GPT-4.1 nano": "gpt-4.1-nano",
+        "GPT-4o": "gpt-4o", "GPT-4o mini": "gpt-4o-mini", "o3": "o3", "o3-mini": "o3-mini",
+        "GPT Image 1": {"api_model": "gpt-image-1", "modality": "image", "unit": "image", "acu_per_unit": 1600},
+        "DALL·E 3": {"api_model": "dall-e-3", "modality": "image", "unit": "image", "acu_per_unit": 1200},
+        "Sora 2": {"api_model": "sora-2", "modality": "video", "unit": "second", "acu_per_unit": 900},
     }},
     "DeepSeek": {"base_url": "https://api.deepseek.com/v1", "protocol": "openai", "models": {
-        "DeepSeek V4 Flash": "deepseek-v4-flash", "DeepSeek V4 Pro": "deepseek-v4-pro",
-        "DeepSeek V4 Flash Vision Exp": "deepseek-v4-flash-vision-exp",
+        "DeepSeek V4 Pro": "deepseek-v4-pro", "DeepSeek V4 Flash": "deepseek-v4-flash",
+        "DeepSeek Chat": "deepseek-chat", "DeepSeek Reasoner": "deepseek-reasoner",
     }},
     "MiniMax": {"base_url": "https://api.minimax.chat/v1", "protocol": "openai", "models": {
         "MiniMax M2.7": "MiniMax-M2.7", "MiniMax M2.7 Highspeed": "MiniMax-M2.7-highspeed",
         "MiniMax M2.5": "MiniMax-M2.5", "MiniMax M2.5 Highspeed": "MiniMax-M2.5-highspeed",
-        "M2-her": "M2-her",
+        "Hailuo 02": {"api_model": "hailuo-02", "modality": "video", "unit": "second", "acu_per_unit": 420},
+        "MiniMax Image 01": {"api_model": "minimax-image-01", "modality": "image", "unit": "image", "acu_per_unit": 500},
     }},
     "xAI": {"base_url": "https://api.x.ai/v1", "protocol": "openai", "models": {
-        "Grok 4.6": "grok-4.6", "Grok Build 0.1": "grok-build-0.1", "Grok 4.5": "grok-4.5",
-        "Grok 4.3": "grok-4.3", "Grok 4.20 Multi-Agent": "grok-4.20-multi-agent-0309",
+        "Grok 4.6": "grok-4.6", "Grok 4.5": "grok-4.5", "Grok 4.3": "grok-4.3",
         "Grok 4.20 Reasoning": "grok-4.20-0309-reasoning", "Grok 4.20 Non-Reasoning": "grok-4.20-0309-non-reasoning",
     }},
     "Zhipu AI": {"base_url": "https://open.bigmodel.cn/api/paas/v4", "protocol": "openai", "models": {
         "GLM-5.2": "glm-5.2", "GLM-5 Turbo": "glm-5-turbo", "GLM-4.7": "glm-4.7",
     }},
     "Moonshot AI": {"base_url": "https://api.moonshot.cn/v1", "protocol": "openai", "models": {
-        "Kimi K3": "kimi-k3", "Kimi K2.6": "kimi-k2.6", "Kimi K2.5": "kimi-k2.5",
+        "Kimi K3": "kimi-k3", "Kimi K2.7 Code": "kimi-k2.7-code", "Kimi K2.6": "kimi-k2.6",
     }},
     "Volcano Ark": {"base_url": "https://ark.cn-beijing.volces.com/api/v3", "protocol": "openai", "models": {
         "Doubao Seed Evolving": "doubao-seed-evolving", "Doubao Seed 2.1 Pro": "doubao-seed-2.1-pro",
         "Doubao Seed 2.1 Turbo": "doubao-seed-2.1-turbo", "Doubao Seed 2.0 Lite": "doubao-seed-2-0-lite",
+        "Seedream 4.0": {"api_model": "seedream-4-0", "modality": "image", "unit": "image", "acu_per_unit": 900},
+        "Seedance 2.0 Pro": {"api_model": "seedance-2-0-pro", "modality": "video", "unit": "second", "acu_per_unit": 500},
+    }},
+    "Baidu AI Cloud": {"base_url": "https://qianfan.baidubce.com/v2", "protocol": "openai", "models": {
+        "ERNIE 5.0 Pro": "ernie-5.0-pro", "ERNIE 5.0 Turbo": "ernie-5.0-turbo", "ERNIE 4.5 Turbo": "ernie-4.5-turbo",
+    }},
+    "Tencent Hunyuan": {"base_url": "https://api.hunyuan.cloud.tencent.com/v1", "protocol": "openai", "models": {
+        "Hunyuan TurboS": "hunyuan-turbos", "Hunyuan Large": "hunyuan-large", "Hunyuan Standard": "hunyuan-standard",
+    }},
+    "01.AI": {"base_url": "https://api.lingyiwanwu.com/v1", "protocol": "openai", "models": {
+        "Yi-Large": "yi-large", "Yi-Medium": "yi-medium", "Yi-Lightning": "yi-lightning",
+    }},
+    "Baichuan AI": {"base_url": "https://api.baichuan-ai.com/v1", "protocol": "openai", "models": {
+        "Baichuan 4 Turbo": "baichuan4-turbo", "Baichuan 3 Turbo": "baichuan3-turbo",
+    }},
+    "Perplexity": {"base_url": "https://api.perplexity.ai", "protocol": "openai", "models": {
+        "Sonar Pro": "sonar-pro", "Sonar": "sonar",
+    }},
+    "Groq": {"base_url": "https://api.groq.com/openai/v1", "protocol": "openai", "models": {
+        "Llama 4 Maverick": "llama-4-maverick-17b-128e-instruct", "Llama 4 Scout": "llama-4-scout-17b-16e-instruct",
+        "DeepSeek R1 Distill Llama 70B": "deepseek-r1-distill-llama-70b",
+    }},
+    "Stability AI": {"base_url": "https://api.stability.ai/v2beta", "protocol": "image", "models": {
+        "Stable Image Ultra": {"api_model": "stable-image-ultra", "modality": "image", "unit": "image", "acu_per_unit": 900},
+        "Stable Image Core": {"api_model": "stable-image-core", "modality": "image", "unit": "image", "acu_per_unit": 450},
+        "Stable Diffusion 3.5 Large": {"api_model": "sd3.5-large", "modality": "image", "unit": "image", "acu_per_unit": 700},
+    }},
+    "Runway": {"base_url": "https://api.dev.runwayml.com/v1", "protocol": "video", "models": {
+        "Gen-4 Turbo": {"api_model": "gen4_turbo", "modality": "video", "unit": "second", "acu_per_unit": 550},
+        "Gen-3 Alpha Turbo": {"api_model": "gen3a_turbo", "modality": "video", "unit": "second", "acu_per_unit": 420},
+    }},
+    "Kling AI": {"base_url": "https://api.klingai.com/v1", "protocol": "video", "models": {
+        "Kling 2.5 Turbo": {"api_model": "kling-v2-5-turbo", "modality": "video", "unit": "second", "acu_per_unit": 450},
+        "Kling 2.1 Master": {"api_model": "kling-v2-1-master", "modality": "video", "unit": "second", "acu_per_unit": 520},
+        "Kolors": {"api_model": "kolors", "modality": "image", "unit": "image", "acu_per_unit": 400},
+    }},
+    "Luma AI": {"base_url": "https://api.lumalabs.ai/dream-machine/v1", "protocol": "video", "models": {
+        "Ray 2": {"api_model": "ray-2", "modality": "video", "unit": "second", "acu_per_unit": 500},
+        "Photon": {"api_model": "photon-1", "modality": "image", "unit": "image", "acu_per_unit": 500},
+    }},
+    "Pika": {"base_url": "https://api.pika.art/v1", "protocol": "video", "models": {
+        "Pika 2.2": {"api_model": "pika-2.2", "modality": "video", "unit": "second", "acu_per_unit": 400},
+    }},
+    "Midjourney": {"base_url": "https://api.midjourney.com/v1", "protocol": "image", "models": {
+        "Midjourney V7": {"api_model": "midjourney-v7", "modality": "image", "unit": "image", "acu_per_unit": 1100},
+        "Niji 7": {"api_model": "niji-v7", "modality": "image", "unit": "image", "acu_per_unit": 900},
     }},
 }
 MIMO_PAYG_URL = "https://api.xiaomimimo.com/v1"
 MIMO_TOKEN_PLAN_URL = "https://token-plan-cn.xiaomimimo.com/v1"
-ALIBABA_TOKEN_PLAN_URL = "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
 
 
 def now():
@@ -311,6 +387,86 @@ def schedule_allows(start, end, minute):
     if start < end:
         return start <= minute < end
     return minute >= start or minute < end
+
+
+def model_rate(model):
+    exact = MODEL_WEIGHT_PER_MILLE.get(model)
+    if exact is not None:
+        return exact, "exact", "published"
+    name = str(model or "").lower()
+    if any(word in name for word in ("opus", "o3", "fable")):
+        return 1800, "capability", "frontier"
+    if any(word in name for word in ("max", "pro", "sonnet", "large", "reasoning", "coder")):
+        return 1200, "capability", "flagship"
+    if any(word in name for word in ("flash", "lite", "nano", "small", "ministral")):
+        return 350, "capability", "efficient"
+    if any(word in name for word in ("mini", "haiku")):
+        return 600, "capability", "compact"
+    if any(word in name for word in ("plus", "medium", "command r", "mimo")):
+        return 700, "capability", "standard"
+    return 800, "capability", "balanced"
+
+
+def model_api_model(entry):
+    return entry.get("api_model") if isinstance(entry, dict) else entry
+
+
+def model_modality(entry):
+    return entry.get("modality", "text") if isinstance(entry, dict) else "text"
+
+
+def model_unit(entry):
+    if isinstance(entry, dict):
+        return entry.get("unit") or ("second" if entry.get("modality") == "video" else "image")
+    return "token"
+
+
+def model_acu_per_unit(entry):
+    if isinstance(entry, dict):
+        return int(entry.get("acu_per_unit") or 0)
+    return 0
+
+
+def market_profile(provider, model, modality="text"):
+    name = ("%s %s" % (provider, model)).lower()
+    popularity = 70
+    if any(word in name for word in ("openai", "gpt", "sora", "anthropic", "claude", "gemini", "veo", "midjourney")):
+        popularity = 95
+    elif any(word in name for word in ("kimi", "qwen", "deepseek", "doubao", "minimax", "kling", "runway")):
+        popularity = 88
+    elif any(word in name for word in ("mistral", "grok", "llama", "stability", "luma")):
+        popularity = 82
+    preference = 72
+    if any(word in name for word in ("opus", "sonnet", "gpt-5", "gpt-4o", "kimi", "qwen", "midjourney", "veo", "sora")):
+        preference = 92
+    elif any(word in name for word in ("flash", "mini", "lite", "turbo", "core")):
+        preference = 78
+    scarcity = 65
+    if modality == "video":
+        scarcity = 92
+    elif modality == "image":
+        scarcity = 78
+    elif any(word in name for word in ("opus", "sora", "veo", "midjourney", "gen-4")):
+        scarcity = 88
+    quality = 75
+    if any(word in name for word in ("opus", "sonnet", "pro", "max", "ultra", "large", "sora", "veo", "midjourney")):
+        quality = 94
+    elif any(word in name for word in ("flash", "mini", "lite", "turbo", "core", "scout")):
+        quality = 72
+    composite = round(popularity * 0.30 + preference * 0.25 + scarcity * 0.20 + quality * 0.25)
+    return {
+        "popularity": popularity,
+        "preference": preference,
+        "scarcity": scarcity,
+        "quality": quality,
+        "composite": composite,
+        "method": "market_behavior_v1",
+    }
+
+
+def market_adjusted_acu(base_acu, profile):
+    multiplier = 0.75 + (profile["composite"] / 100.0) * 0.5
+    return max(1, int(round(base_acu * multiplier)))
 
 
 def token_hash(value):
@@ -484,6 +640,7 @@ class Database(object):
                 idempotency_key TEXT NOT NULL,
                 created_at INTEGER NOT NULL,
                 completed_at INTEGER,
+                started_at INTEGER,
                 capacity_reserved_tokens INTEGER NOT NULL DEFAULT 0,
                 request_json TEXT,
                 UNIQUE(requester_id, idempotency_key)
@@ -534,6 +691,8 @@ class Database(object):
             connection.execute("ALTER TABLE inference_requests ADD COLUMN capacity_reserved_tokens INTEGER NOT NULL DEFAULT 0")
         if "request_json" not in columns:
             connection.execute("ALTER TABLE inference_requests ADD COLUMN request_json TEXT")
+        if "started_at" not in columns:
+            connection.execute("ALTER TABLE inference_requests ADD COLUMN started_at INTEGER")
         if "rate_per_mille" not in columns:
             connection.execute("ALTER TABLE inference_requests ADD COLUMN rate_per_mille INTEGER NOT NULL DEFAULT 1000")
         if "rate_version" not in columns:
@@ -614,8 +773,6 @@ class CapacityMeshApp(object):
             if api_key.startswith("sk-"):
                 return MIMO_PAYG_URL
             raise ApiError(400, "INVALID_PROVIDER_KEY", "MiMo 按量 API 需要 sk- Key，Token Plan 需要 tp- Key")
-        if provider == "Alibaba Cloud" and api_key.startswith("sk-sp-"):
-            return ALIBABA_TOKEN_PLAN_URL
         return default_url
 
     def normalize_hosted_credentials(self):
@@ -642,8 +799,6 @@ class CapacityMeshApp(object):
                    WHERE hosted_credentials.status != 'invalid'"""
             ).fetchall()
             for row in rows:
-                if row["protocol"] == "sandbox":
-                    continue
                 try:
                     api_key = self.cipher.decrypt(row["key_ciphertext"], row["id"])
                     base_url = self.provider_base_url(row["provider"], api_key, row["base_url"])
@@ -869,24 +1024,21 @@ class CapacityMeshApp(object):
         api_key = str(body.get("api_key", "")).strip()
         authorization_reference = str(body.get("authorization_reference", "")).strip()
         sharing_mode = str(body.get("sharing_mode", "exclusive")).strip()
-        sandbox = plan == "personal-plan" and PERSONAL_PLAN_SANDBOX
         config = self.provider_configs.get(provider)
         if not config or model not in config["models"] or not plan:
             raise ApiError(400, "UNSUPPORTED_PROVIDER_MODEL", "该供应商或模型暂不支持托管调度")
-        if license_name not in ("personal-api", "personal-authorized", "organization-authorized", "sandbox-only") or scope not in ("network", "workspace"):
+        if model_modality(config["models"][model]) != "text":
+            raise ApiError(400, "MEDIA_ROUTING_UNAVAILABLE", "图片和视频 API 尚未接通真实执行与回执，暂不能贡献到公共池")
+        if license_name not in ("personal-api", "personal-authorized", "organization-authorized") or scope not in ("network", "workspace"):
             raise ApiError(403, "LICENSE_NOT_SHAREABLE", "该容量许可证不允许共享调度")
-        if sandbox and license_name != "sandbox-only":
-            raise ApiError(403, "SANDBOX_LICENSE_REQUIRED", "个人 Token Plan 实验只能使用沙盒通道")
         if license_name == "personal-authorized" and plan != "authorized-plan":
             raise ApiError(403, "AUTHORIZATION_REQUIRED", "授权许可与容量来源不匹配")
         if plan == "authorized-plan" and (license_name != "personal-authorized" or len(authorization_reference) < 6):
             raise ApiError(403, "AUTHORIZATION_REQUIRED", "授权共享套餐需要填写供应商授权或合同标识")
         if sharing_mode not in ("shared", "exclusive"):
             raise ApiError(400, "INVALID_SHARING_MODE", "调度模式无效")
-        if not sandbox and (len(api_key) < 8 or len(api_key) > 512):
+        if len(api_key) < 8 or len(api_key) > 512:
             raise ApiError(400, "INVALID_PROVIDER_KEY", "请输入有效的供应商 API Key")
-        if sandbox:
-            api_key = "sandbox-only"
         start = int(body.get("window_start", 0))
         end = int(body.get("window_end", 0))
         offset = int(body.get("timezone_offset", 0))
@@ -894,6 +1046,8 @@ class CapacityMeshApp(object):
         if tz.gettz(timezone_name) is None:
             raise ApiError(400, "INVALID_TIMEZONE", "请选择有效的 IANA 时区")
         daily_cap = int(body.get("daily_cap", 0))
+        if plan == "free-tier":
+            daily_cap = min(daily_cap, 1000000)
         if start < 0 or start > 1439 or end < 0 or end > 1439 or offset < -720 or offset > 840:
             raise ApiError(400, "INVALID_SCHEDULE", "共享时间配置无效")
         if daily_cap < 1 or daily_cap > 100000000:
@@ -901,8 +1055,8 @@ class CapacityMeshApp(object):
         credential_id = "cred_" + uuid.uuid4().hex
         node_id = "nod_" + uuid.uuid4().hex
         pool = "%s/%s/%s" % (slug(provider), slug(model), slug(plan))
-        base_url = "" if sandbox else self.provider_base_url(provider, api_key, config["base_url"])
-        protocol = "sandbox" if sandbox else config["protocol"]
+        base_url = self.provider_base_url(provider, api_key, config["base_url"])
+        protocol = config["protocol"]
         encrypted = self.cipher.encrypt(api_key, credential_id)
         connection = self.db.connect()
         try:
@@ -917,7 +1071,7 @@ class CapacityMeshApp(object):
                     window_start, window_end, timezone_offset, timezone_name, authorization_reference, sharing_mode, daily_cap,
                     used_date, used_tokens, status, last_used, created_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, 'active', NULL, ?)""",
-                (credential_id, node_id, user["id"], encrypted, protocol, base_url, config["models"][model], start, end, offset, timezone_name, authorization_reference, sharing_mode, daily_cap, now()),
+                (credential_id, node_id, user["id"], encrypted, protocol, base_url, model_api_model(config["models"][model]), start, end, offset, timezone_name, authorization_reference, sharing_mode, daily_cap, now()),
             )
             connection.execute("INSERT INTO secret_events VALUES (?, ?, ?, 'created', ?)", ("sec_" + uuid.uuid4().hex, user["id"], credential_id, now()))
             connection.commit()
@@ -926,7 +1080,7 @@ class CapacityMeshApp(object):
             raise
         finally:
             connection.close()
-        return {"id": credential_id, "node_id": node_id, "pool": pool, "status": "active", "key_hint": "sandbox" if sandbox else api_key[:3] + "…" + api_key[-4:]}
+        return {"id": credential_id, "node_id": node_id, "pool": pool, "status": "active", "key_hint": api_key[:3] + "…" + api_key[-4:]}
 
     def list_hosted_credentials(self, user):
         connection = self.db.connect()
@@ -1017,20 +1171,47 @@ class CapacityMeshApp(object):
 
     def model_rates(self):
         rates = []
+        media_rates = []
         for provider, config in self.provider_configs.items():
-            for model in config["models"]:
-                weight = MODEL_WEIGHT_PER_MILLE.get(model)
-                if weight is None:
-                    continue
-                rates.append({
-                    "provider": provider,
-                    "model": model,
-                    "token_basis": 1000,
-                    "acu_per_basis": weight,
-                    "million_tokens_acu": weight * 1000,
-                    "tokens_per_acu_numerator": 1000,
-                    "tokens_per_acu_denominator": weight,
-                })
+            for model, entry in config["models"].items():
+                modality = model_modality(entry)
+                if modality == "text":
+                    weight, rate_source, capability_tier = model_rate(model)
+                    profile = market_profile(provider, model, "text")
+                    adjusted_weight = market_adjusted_acu(weight, profile)
+                    rates.append({
+                        "provider": provider,
+                        "model": model,
+                        "api_model": model_api_model(entry),
+                        "modality": "text",
+                        "token_basis": 1000,
+                        "base_acu_per_basis": weight,
+                        "acu_per_basis": weight,
+                        "reference_acu_per_basis": adjusted_weight,
+                        "million_tokens_acu": weight * 1000,
+                        "tokens_per_acu_numerator": 1000,
+                        "tokens_per_acu_denominator": weight,
+                        "rate_source": rate_source,
+                        "capability_tier": capability_tier,
+                        "market_profile": profile,
+                    })
+                else:
+                    acu_per_unit = model_acu_per_unit(entry)
+                    profile = market_profile(provider, model, modality)
+                    adjusted_acu = market_adjusted_acu(acu_per_unit, profile)
+                    media_rates.append({
+                        "provider": provider,
+                        "model": model,
+                        "api_model": model_api_model(entry),
+                        "modality": modality,
+                        "unit": model_unit(entry),
+                        "base_acu_per_unit": acu_per_unit,
+                        "acu_per_unit": acu_per_unit,
+                        "reference_acu_per_unit": adjusted_acu,
+                        "rate_source": "media_unit",
+                        "market_profile": profile,
+                        "source_url": MEDIA_MODEL_SOURCES.get(provider, MODEL_CATALOG_SOURCES.get(provider, "")),
+                    })
         catalog = []
         for provider, model, api_model, input_price, output_price, currency, status in MODEL_CATALOG:
             reference_acu = None
@@ -1056,9 +1237,20 @@ class CapacityMeshApp(object):
             "source": "platform_settlement_weight",
             "non_monetary": True,
             "rounding": "ceil",
+            "free_tier_earn_ratio": {"numerator": FREE_TIER_EARN_NUMERATOR, "denominator": FREE_TIER_EARN_DENOMINATOR, "basis": "verified_provider_tokens_only"},
             "rates": sorted(rates, key=lambda item: (item["provider"], item["model"])),
+            "media_rates": sorted(media_rates, key=lambda item: (item["modality"], item["provider"], item["model"])),
             "hosted_models": {
-                provider: [{"name": name, "api_model": api_model} for name, api_model in config["models"].items()]
+                provider: [
+                    {
+                        "name": name,
+                        "api_model": model_api_model(entry),
+                        "modality": model_modality(entry),
+                        "unit": model_unit(entry),
+                        **({"acu_per_unit": model_acu_per_unit(entry)} if model_modality(entry) != "text" else {}),
+                    }
+                    for name, entry in config["models"].items() if model_modality(entry) == "text"
+                ]
                 for provider, config in self.provider_configs.items()
             },
             "catalog": sorted(catalog, key=lambda item: (item["provider"], item["model"])),
@@ -1066,6 +1258,7 @@ class CapacityMeshApp(object):
             "catalog_methodology": {
                 "workload_mix": "75% input + 25% output",
                 "usd_index": "1 USD per million blended tokens = 1000 reference ACU per 1000 tokens",
+                "market_behavior_index": "final ACU = base ACU * (0.75 + market_score / 200); market_score = 30% popularity + 25% preference + 20% scarcity + 25% quality",
                 "fx_to_usd": CATALOG_FX_TO_USD,
                 "settlement_unchanged": True,
             },
@@ -1108,7 +1301,7 @@ class CapacityMeshApp(object):
             available = capacity.get(pool_id, {})
             meta = metadata.get(pool_id, {})
             model = available.get("model") or meta.get("model") or ""
-            weight = MODEL_WEIGHT_PER_MILLE.get(model, 1000)
+            weight = model_rate(model)[0]
             redeemable = int(available.get("available_tokens", 0)) * weight // 1000
             issued = issuance.get(pool_id, {})
             pools.append({
@@ -1118,14 +1311,15 @@ class CapacityMeshApp(object):
                 "plan": available.get("plan") or meta.get("plan") or "",
                 "available_nodes": int(available.get("available_nodes", 0)),
                 "available_tokens": int(available.get("available_tokens", 0)),
-                "redeemable_acu": redeemable,
+                "redeemable_acu": None,
+                "configured_estimate_acu": redeemable,
                 "pending_acu": pending.get(pool_id, 0),
                 "verified_earned_acu": int(issued.get("verified_earned_acu", 0)),
                 "promotional_issued_acu": int(issued.get("promotional_issued_acu", 0)),
                 "pilot_issued_acu": int(issued.get("pilot_issued_acu", 0)),
             })
         outstanding = int(liability_row["outstanding_acu"]) + sum(pending.values())
-        redeemable = sum(item["redeemable_acu"] for item in pools)
+        estimated = sum(item["configured_estimate_acu"] for item in pools)
         verified = sum(item["verified_earned_acu"] for item in pools)
         promotional = sum(item["promotional_issued_acu"] + item["pilot_issued_acu"] for item in pools)
         connection.close()
@@ -1139,8 +1333,9 @@ class CapacityMeshApp(object):
             "cash_redeemable": False,
             "summary": {
                 "outstanding_acu": outstanding,
-                "redeemable_acu": redeemable,
-                "coverage_bps": redeemable * 10000 // outstanding if outstanding > 0 else None,
+                "redeemable_acu": None,
+                "configured_estimate_acu": estimated,
+                "coverage_bps": None,
                 "verified_earned_acu": verified,
                 "promotional_issued_acu": promotional,
             },
@@ -1188,7 +1383,7 @@ class CapacityMeshApp(object):
                 capacity = company_capacity.get(pool_id, {})
                 promo = promotions.get(pool_id, {})
                 model = capacity.get("model") or ""
-                weight = MODEL_WEIGHT_PER_MILLE.get(model, 1000)
+                weight = model_rate(model)[0]
                 company_redeemable = int(capacity.get("available_tokens", 0)) * weight // 1000
                 outstanding = int(promo.get("outstanding", 0) or 0)
                 pools.append({
@@ -1196,11 +1391,12 @@ class CapacityMeshApp(object):
                     "provider": capacity.get("provider", ""),
                     "model": model,
                     "available_nodes": int(capacity.get("available_nodes", 0)),
-                    "company_redeemable_acu": company_redeemable,
+                    "company_redeemable_acu": None,
+                    "configured_estimate_acu": company_redeemable,
                     "promotional_issued_acu": int(promo.get("issued", 0) or 0),
                     "promotional_outstanding_acu": outstanding,
                     "treasury_acu": treasury.get(pool_id, 0),
-                    "coverage_bps": company_redeemable * 10000 // outstanding if outstanding > 0 else None,
+                    "coverage_bps": None,
                 })
             counts = connection.execute(
                 """SELECT
@@ -1243,7 +1439,8 @@ class CapacityMeshApp(object):
         if max_tokens < 1 or max_tokens > MAX_COMPLETION_TOKENS:
             raise ApiError(400, "INVALID_MAX_TOKENS", "max_tokens 必须在 1–%d 之间" % MAX_COMPLETION_TOKENS)
         model = pool.split("/")[1] if len(pool.split("/")) == 3 else ""
-        weight = MODEL_WEIGHT_PER_MILLE.get(next((name for name in MODEL_WEIGHT_PER_MILLE if slug(name) == model), ""), 1000)
+        resolved_model = next((name for config in self.provider_configs.values() for name in config["models"] if slug(name) == model), model)
+        weight = model_rate(resolved_model)[0]
         estimated_tokens = max_tokens + estimate_input_tokens(prompt, request_payload) + 4096
         reserved = (estimated_tokens * weight + 999) // 1000
         request_id = "req_" + uuid.uuid4().hex
@@ -1301,19 +1498,68 @@ class CapacityMeshApp(object):
             if not request:
                 connection.rollback()
                 return None, None
+            stale_cutoff = now() - HOSTED_RUNNING_TIMEOUT
+            stale_rows = connection.execute(
+                """SELECT inference_requests.*, hosted_credentials.id AS hosted_id,
+                          hosted_credentials.timezone_offset, hosted_credentials.timezone_name,
+                          hosted_credentials.used_date, hosted_credentials.used_tokens
+                   FROM inference_requests
+                   LEFT JOIN hosted_credentials ON hosted_credentials.node_id = inference_requests.node_id
+                   WHERE inference_requests.status = 'running'
+                     AND COALESCE(inference_requests.started_at, inference_requests.created_at) < ?""",
+                (stale_cutoff,),
+            ).fetchall()
+            for stale in stale_rows:
+                if stale["hosted_id"] and stale["capacity_reserved_tokens"]:
+                    day, _ = local_clock(stale["timezone_offset"], timezone_name=stale["timezone_name"])
+                    used = stale["used_tokens"] if stale["used_date"] == day else 0
+                    connection.execute(
+                        "UPDATE hosted_credentials SET used_date = ?, used_tokens = ? WHERE id = ?",
+                        (day, max(0, used - stale["capacity_reserved_tokens"]), stale["hosted_id"]),
+                    )
+                connection.execute(
+                    "INSERT INTO ledger_entries VALUES (?, ?, ?, 'release', ?, ?, NULL, ?)",
+                    ("led_" + uuid.uuid4().hex, stale["requester_id"], stale["pool"], stale["reserved_credits"], stale["id"], now()),
+                )
+                connection.execute(
+                    "UPDATE inference_requests SET status = 'failed', error = ?, completed_at = ? WHERE id = ?",
+                    ("托管节点执行超时，已自动释放容量锁", now(), stale["id"]),
+                )
             rows = connection.execute(
                 """SELECT hosted_credentials.*, nodes.provider, nodes.model, nodes.plan, nodes.pool,
                           nodes.license, nodes.scope, nodes.token_hash, nodes.created_at AS node_created_at
                    FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id
-                   WHERE hosted_credentials.status = 'active' AND nodes.pool = ? ORDER BY COALESCE(hosted_credentials.last_used, 0), hosted_credentials.created_at""",
-                (request["pool"],),
+                   WHERE hosted_credentials.status = 'active' AND nodes.status = 'active'
+                   ORDER BY COALESCE(hosted_credentials.last_used, 0), hosted_credentials.created_at"""
             ).fetchall()
+            requested_model = request["pool"].split("/")[1] if request["pool"].count("/") == 2 else ""
+            route_meta = connection.execute(
+                "SELECT license, scope FROM nodes WHERE pool = ? ORDER BY created_at LIMIT 1", (request["pool"],)
+            ).fetchone()
+            requested_provider = request["pool"].split("/")[0] if request["pool"].count("/") == 2 else ""
+            rows = [
+                row for row in rows
+                if row["pool"] == request["pool"] and slug(row["model"]) == requested_model and slug(row["provider"]) == requested_provider
+                and model_modality(self.provider_configs.get(row["provider"], {}).get("models", {}).get(row["model"], "")) == "text"
+                and (not route_meta or (row["license"] == route_meta["license"] and row["scope"] == route_meta["scope"]))
+            ]
             selected = None
             request_payload = json.loads(request["request_json"]) if request["request_json"] else None
             estimated = request["max_tokens"] + estimate_input_tokens(request["prompt"], request_payload)
             for row in rows:
                 day, minute = local_clock(row["timezone_offset"], timezone_name=row["timezone_name"])
                 used = row["used_tokens"] if row["used_date"] == day else 0
+                if row["plan"] == "free-tier":
+                    completed_calls = connection.execute(
+                        "SELECT COUNT(*) FROM receipts WHERE node_id = ? AND created_at >= ?",
+                        (row["node_id"], now() - 86400),
+                    ).fetchone()[0]
+                    running_calls = connection.execute(
+                        "SELECT COUNT(*) FROM inference_requests WHERE node_id = ? AND status = 'running'",
+                        (row["node_id"],),
+                    ).fetchone()[0]
+                    if completed_calls + running_calls >= FREE_TIER_DAILY_CALL_LIMIT:
+                        continue
                 if row["sharing_mode"] == "exclusive":
                     busy = connection.execute(
                         "SELECT 1 FROM inference_requests WHERE node_id = ? AND status = 'running' LIMIT 1",
@@ -1327,7 +1573,10 @@ class CapacityMeshApp(object):
             if not selected:
                 connection.rollback()
                 return None, None
-            changed = connection.execute("UPDATE inference_requests SET status = 'running', node_id = ? WHERE id = ? AND status = 'queued'", (selected["node_id"], request_id)).rowcount
+            changed = connection.execute(
+                "UPDATE inference_requests SET status = 'running', node_id = ?, pool = ?, started_at = ? WHERE id = ? AND status = 'queued'",
+                (selected["node_id"], selected["pool"], now(), request_id),
+            ).rowcount
             if changed:
                 day, _ = local_clock(selected["timezone_offset"], timezone_name=selected["timezone_name"])
                 used = selected["used_tokens"] if selected["used_date"] == day else 0
@@ -1336,6 +1585,10 @@ class CapacityMeshApp(object):
                     (day, used + estimated, now(), selected["id"]),
                 )
                 connection.execute("UPDATE inference_requests SET capacity_reserved_tokens = ? WHERE id = ?", (estimated, request_id))
+                connection.execute(
+                    "UPDATE ledger_entries SET pool = ? WHERE request_id = ? AND kind = 'hold'",
+                    (selected["pool"], request_id),
+                )
             connection.commit()
             if not changed:
                 return None, None
@@ -1344,20 +1597,45 @@ class CapacityMeshApp(object):
         finally:
             connection.close()
 
+    def has_compatible_hosted_route(self, request_id):
+        connection = self.db.connect()
+        request = connection.execute("SELECT pool FROM inference_requests WHERE id = ?", (request_id,)).fetchone()
+        if not request:
+            connection.close()
+            return False
+        requested_model = request["pool"].split("/")[1] if request["pool"].count("/") == 2 else ""
+        route_meta = connection.execute(
+            "SELECT license, scope FROM nodes WHERE pool = ? ORDER BY created_at LIMIT 1", (request["pool"],)
+        ).fetchone()
+        rows = connection.execute(
+            """SELECT nodes.provider, nodes.model, nodes.pool, nodes.license, nodes.scope FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id
+               WHERE hosted_credentials.status = 'active' AND nodes.status = 'active'"""
+        ).fetchall()
+        connection.close()
+        return any(
+            row["pool"] == request["pool"] and slug(row["model"]) == requested_model and slug(row["provider"]) == request["pool"].split("/")[0]
+            and model_modality(self.provider_configs.get(row["provider"], {}).get("models", {}).get(row["model"], "")) == "text"
+            and (not route_meta or (row["license"] == route_meta["license"] and row["scope"] == route_meta["scope"]))
+            for row in rows
+        )
+
+    def is_hosted_proxy_request(self, request_id):
+        connection = self.db.connect()
+        row = connection.execute("SELECT request_json FROM inference_requests WHERE id = ?", (request_id,)).fetchone()
+        connection.close()
+        return bool(row and row["request_json"])
+
     def call_provider(self, credential, prompt, max_tokens, request_payload=None):
-        if credential["protocol"] == "sandbox":
-            input_tokens = max(1, estimate_input_tokens(prompt, request_payload))
-            output_tokens = min(max_tokens, 24)
-            return ({
-                "id": "sandbox_" + uuid.uuid4().hex, "object": "chat.completion", "model": credential["api_model"],
-                "choices": [{"index": 0, "message": {"role": "assistant", "content": "CapacityMesh 实验沙盒已完成本次路由。"}, "finish_reason": "stop"}],
-                "usage": {"prompt_tokens": input_tokens, "completion_tokens": output_tokens, "total_tokens": input_tokens + output_tokens},
-                "capacitymesh_sandbox": True,
-            }, input_tokens, output_tokens)
         api_key = self.cipher.decrypt(credential["key_ciphertext"], credential["id"])
         base_url = self.provider_base_url(credential["provider"], api_key, credential["base_url"])
         if credential["protocol"] == "anthropic":
-            payload = {"model": credential["api_model"], "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}
+            incoming = (request_payload or {}).get("messages") or []
+            messages = [{"role": item["role"], "content": item["content"]} for item in incoming
+                        if isinstance(item, dict) and item.get("role") in ("user", "assistant") and isinstance(item.get("content"), str)]
+            payload = {"model": credential["api_model"], "messages": messages or [{"role": "user", "content": prompt}], "max_tokens": max_tokens}
+            system_messages = [item["content"] for item in incoming if isinstance(item, dict) and item.get("role") == "system" and isinstance(item.get("content"), str)]
+            if system_messages:
+                payload["system"] = "\n".join(system_messages)
             url = base_url + "/messages"
             headers = {"Content-Type": "application/json", "x-api-key": api_key, "anthropic-version": "2023-06-01"}
         else:
@@ -1422,19 +1700,20 @@ class CapacityMeshApp(object):
             connection.close()
 
     def run_hosted(self, request_id):
+        assignment_deadline = time.time() + HOSTED_ASSIGNMENT_WAIT
         while True:
             credential = node = None
             try:
                 credential, node = self.claim_hosted(request_id)
                 if not credential:
-                    connection = self.db.connect()
-                    hosted = connection.execute(
-                        "SELECT 1 FROM hosted_credentials JOIN nodes ON nodes.id = hosted_credentials.node_id JOIN inference_requests ON inference_requests.pool = nodes.pool WHERE inference_requests.id = ? LIMIT 1",
-                        (request_id,),
-                    ).fetchone()
-                    connection.close()
-                    if hosted:
-                        self.fail_unassigned(request_id, "当前时段没有可用的托管容量，或节点已达每日上限")
+                    compatible = self.has_compatible_hosted_route(request_id)
+                    if compatible and time.time() < assignment_deadline:
+                        time.sleep(0.5)
+                        continue
+                    if compatible:
+                        self.fail_unassigned(request_id, "同模型节点持续繁忙或当前时段不可用，排队等待已超时")
+                    elif self.is_hosted_proxy_request(request_id):
+                        self.fail_unassigned(request_id, "没有可用的同模型托管节点")
                     return
                 connection = self.db.connect()
                 request = connection.execute("SELECT prompt, max_tokens, request_json FROM inference_requests WHERE id = ?", (request_id,)).fetchone()
@@ -1484,6 +1763,8 @@ class CapacityMeshApp(object):
         thread.start()
 
     def openai_chat(self, user, body, idempotency_key):
+        if body.get("stream"):
+            raise ApiError(422, "STREAMING_NOT_SUPPORTED", "当前尚无实时逐块流式输出，请使用 stream=false")
         messages = body.get("messages") or []
         model = str(body.get("model", "")).strip()
         try:
@@ -1819,10 +2100,11 @@ class CapacityMeshApp(object):
                 "INSERT INTO receipts VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (receipt_id, node["provider"], provider_receipt_id, node["id"], request_id, input_tokens, output_tokens, now()),
             )
+            earned = max(1, (actual * FREE_TIER_EARN_NUMERATOR) // FREE_TIER_EARN_DENOMINATOR) if node["plan"] == "free-tier" and actual else actual
             entries = [
                 ("led_" + uuid.uuid4().hex, request["requester_id"], request["pool"], "release", request["reserved_credits"], request_id, receipt_id, now()),
                 ("led_" + uuid.uuid4().hex, request["requester_id"], request["pool"], "debit", -actual, request_id, receipt_id, now()),
-                ("led_" + uuid.uuid4().hex, node["user_id"], node["pool"], "credit", actual, request_id, receipt_id, now()),
+                ("led_" + uuid.uuid4().hex, node["user_id"], node["pool"], "credit", earned, request_id, receipt_id, now()),
             ]
             connection.executemany("INSERT INTO ledger_entries VALUES (?, ?, ?, ?, ?, ?, ?, ?)", entries)
             connection.execute(
@@ -1837,7 +2119,7 @@ class CapacityMeshApp(object):
                 reconciled = max(0, used - int(request["capacity_reserved_tokens"] or 0) + actual_tokens)
                 connection.execute("UPDATE hosted_credentials SET used_date = ?, used_tokens = ?, last_used = ? WHERE id = ?", (day, reconciled, now(), hosted["id"]))
             connection.commit()
-            return {"status": "settled", "receipt_id": receipt_id, "credits": actual}
+            return {"status": "settled", "receipt_id": receipt_id, "credits": earned}
         except sqlite3.IntegrityError:
             connection.rollback()
             raise ApiError(409, "DUPLICATE_RECEIPT", "供应商回执已结算")
@@ -1983,7 +2265,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "POST" and path == "/api/profile":
             return 200, app.update_profile(app.session_user(self.headers), body), {}
         if self.command == "POST" and path == "/api/nodes/enroll":
-            return 201, app.enroll_node(app.session_user(self.headers), body), {}
+            raise ApiError(403, "EXTERNAL_NODE_DISABLED", "外部节点回执尚无法验证，已暂停接入")
         if self.command == "GET" and path == "/api/nodes":
             return 200, app.list_nodes(app.session_user(self.headers)), {}
         if self.command == "POST" and path == "/api/credentials":
@@ -2007,11 +2289,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "POST" and access_match:
             return 200, app.revoke_access_key(app.session_user(self.headers), access_match.group(1)), {}
         if self.command == "POST" and path == "/api/nodes/poll":
-            return 200, app.poll_node(app.node_auth(self.headers)), {}
+            raise ApiError(403, "EXTERNAL_NODE_DISABLED", "外部节点任务领取已暂停")
         if self.command == "POST" and path == "/api/nodes/complete":
-            return 200, app.complete_node(app.node_auth(self.headers), body), {}
+            raise ApiError(403, "EXTERNAL_NODE_DISABLED", "外部节点自报回执不可用于结算")
         if self.command == "POST" and path == "/api/nodes/fail":
-            return 200, app.fail_node(app.node_auth(self.headers), body), {}
+            raise ApiError(403, "EXTERNAL_NODE_DISABLED", "外部节点状态接口已暂停")
         if self.command == "GET" and path == "/api/ledger":
             return 200, app.ledger(app.session_user(self.headers)), {}
         if self.command == "GET" and path == "/api/transfers/chain":
