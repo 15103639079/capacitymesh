@@ -1666,7 +1666,15 @@ document.querySelector('#copy-command')?.addEventListener('click', async () => {
 
 function setView(view, options = {}) {
   document.querySelectorAll('[id^="view-"]').forEach((node) => { node.hidden = node.id !== `view-${view}`; });
-  document.querySelectorAll('.nav-item[data-view]').forEach((node) => node.classList.toggle('active', node.dataset.view === view));
+  let activeNav = null;
+  document.querySelectorAll('.nav-item[data-view]').forEach((node) => {
+    const active = node.dataset.view === view;
+    node.classList.toggle('active', active);
+    if (active) activeNav = node;
+  });
+  if (activeNav && window.matchMedia('(max-width: 920px)').matches) {
+    activeNav.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
   const title = document.querySelector('.breadcrumb strong');
   const active = document.querySelector(`.nav-item[data-view="${view}"] span`);
   if (title && active) title.textContent = active.textContent;
@@ -1680,10 +1688,15 @@ function setView(view, options = {}) {
 }
 
 function showToast(message) {
+  if (!toast) return;
   toast.querySelector('span').textContent = message;
+  toast.setAttribute('aria-hidden', 'false');
   toast.classList.add('show');
   clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => toast.classList.remove('show'), 2600);
+  showToast.timer = setTimeout(() => {
+    toast.classList.remove('show');
+    toast.setAttribute('aria-hidden', 'true');
+  }, 2600);
 }
 
 // 生产账户使用 HttpOnly + Secure Cookie，密码不写入浏览器存储。
