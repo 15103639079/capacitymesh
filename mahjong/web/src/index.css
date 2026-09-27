@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-felt-900: #0a3622;
+  --color-felt-800: #0d4529;
+  --color-felt-700: #0f5733;
+  --color-felt-600: #146b3f;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f59e0b;
+  --color-gold-300: #fcd34d;
+  --color-carpet: #071a12;
+  --color-panel: #0c2818;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 35%, #0f2d1d 0%, var(--color-carpet) 70%);
+  color: #e8f3ec;
+  font-family: var(--font-sans);
+  overflow: hidden;
+  user-select: none;
+}
+
+.tile-face {
+  background: linear-gradient(180deg, #fefefe 0%, #f1f5f0 70%, #dfe8df 100%);
+  border-radius: 0.3rem;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  border: 1px solid #b8c4b8;
+}
+.tile-back {
+  background:
+    repeating-linear-gradient(45deg, #1e3a8a 0 5px, #1e40af 5px 10px),
+    #1e3a8a;
+  border: 1px solid #93c5fd;
+  border-radius: 0.3rem;
+}
+.tile-wild {
+  box-shadow: 0 0 0 2px var(--color-gold-500), 0 2px 8px rgb(251 191 36 / 0.55);
+}
+.tile-sel {
+  box-shadow: 0 0 0 2px var(--color-gold-400), 0 4px 14px rgb(251 191 36 / 0.7);
+  transform: translateY(-6px);
+}
+
+.felt-ring {
+  background:
+    radial-gradient(ellipse at 50% 42%, var(--color-felt-600) 0%, var(--color-felt-800) 58%, var(--color-felt-900) 100%);
+  box-shadow:
+    0 0 0 10px #3b2f1e,
+    0 0 0 14px #8b6b3a,
+    0 30px 80px rgb(0 0 0 / 0.65),
+    inset 0 0 60px rgb(0 0 0 / 0.35);
+}
+
+.glow-gold {
+  box-shadow: 0 0 0 2px var(--color-gold-500), 0 0 18px 2px rgb(251 191 36 / 0.55);
+}
+
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.15); border-radius: 3px; }
+
+/* ---- texas hold'em (playing cards + chips) ---- */
+.card-face {
+  border-radius: 0.4rem;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.card-back {
+  background:
+    repeating-linear-gradient(45deg, #1e3a8a 0 6px, #1e40af 6px 12px),
+    #1e3a8a;
+  border: 2px solid #93c5fd;
+  border-radius: 0.4rem;
+}
+.chip {
+  background: radial-gradient(circle at 35% 30%, #fff3 0 18%, transparent 19%),
+    conic-gradient(#dc2626 0 25%, #f8fafc 25% 50%, #dc2626 50% 75%, #f8fafc 75% 100%);
+  border: 2px solid #0f172a;
+  border-radius: 999px;
+}
+.chip-green {
+  background: radial-gradient(circle at 35% 30%, #fff3 0 18%, transparent 19%),
+    conic-gradient(#16a34a 0 25%, #f8fafc 25% 50%, #16a34a 50% 75%, #f8fafc 75% 100%);
+}
+.chip-blue {
+  background: radial-gradient(circle at 35% 30%, #fff3 0 18%, transparent 19%),
+    conic-gradient(#2563eb 0 25%, #f8fafc 25% 50%, #2563eb 50% 75%, #f8fafc 75% 100%);
+}
+.pot-pulse {
+  animation: potPulse 2.2s ease-in-out infinite;
+}
+@keyframes potPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(251 191 36 / 0.35); }
+  50% { box-shadow: 0 0 24px 6px rgb(251 191 36 / 0.25); }
+}
+
+/* ---- guandan (poker cards + hand rows) ---- */
+.pcard {
+  position: relative;
+  background: #fff;
+  border: 1px solid #c9c9c9;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  user-select: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.pcard:hover { transform: translateY(-4px); }
+.pcard.selected {
+  transform: translateY(-16px);
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.45);
+  outline: 2px solid #3b82f6;
+}
+.pcard.wild { outline: 2px solid #d4af37; }
+.pcard.hint { outline: 2px solid #f59e0b; }
+.pcard.back {
+  background: linear-gradient(135deg, #1e3a8a 0%, #312e81 50%, #1e3a8a 100%);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: default;
+}
+.pcard.back:hover { transform: none; }
+.pcard.back::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+}
+.pcard .corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  font-weight: 700;
+}
+.pcard .corner.tl { top: 3px; left: 4px; }
+.pcard .corner.br { bottom: 3px; right: 4px; transform: rotate(180deg); }
+.pcard .center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.9;
+}
+.pcard-red { color: #b91c1c; }
+.pcard-black { color: #1a1a1a; }
+
+.hand-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 0 12px;
+}
+.hand-row .pcard + .pcard { margin-left: -22px; }
+.hand-row .pcard:hover { z-index: 10; }
+.hand-row .pcard.selected { z-index: 20; }
+
+.played {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+  min-height: 40px;
+}
+.played .pcard + .pcard { margin-left: -28px; }
+
+.small-card-row .pcard + .pcard { margin-left: -30px; }
+
+/* ---- mobile / touch adaptation ---- */
+html, body { height: 100dvh; }
+html, body {
+  overscroll-behavior: none;
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+button, .pcard, .tile-face, .tile-back {
+  touch-action: manipulation;
+}
+
+/* 窄屏：手牌/出牌叠得更紧，减少横向滚动 */
+@media (max-width: 640px) {
+  .hand-row .pcard + .pcard { margin-left: -16px; }
+  .played .pcard + .pcard { margin-left: -22px; }
+  .small-card-row .pcard + .pcard { margin-left: -24px; }
+}

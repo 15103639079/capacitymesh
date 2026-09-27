@@ -1,0 +1,17 @@
+{
+  "name": "mahjong",
+  "version": "1.0.0",
+  "description": "Regional-rules mahjong engine (查表/分解双引擎 + 可定制地方规则) + web game",
+  "license": "MIT",
+  "scripts": {
+    "test": "jest",
+    "web": "cd web && npm run dev"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "@types/node": "^20.11.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.2",
+    "typescript": "^5.4.0"
+  }
+}
