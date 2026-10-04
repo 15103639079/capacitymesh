@@ -610,6 +610,10 @@ colorSchemeQuery?.addEventListener?.('change', () => {
   if (document.documentElement.dataset.themeMode === 'system') applyTheme('system');
 });
 
+window.addEventListener('storage', (event) => {
+  if (event.key === 'capacitymesh:theme') applyTheme(event.newValue || 'system');
+});
+
 const routeModels = [
   { name: 'Qwen3-Flash', provider: 'Alibaba Cloud', icon: 'Q', kind: 'model-gemini', quality: 1 },
   { name: 'MiMo-V2.5', provider: 'Xiaomi MiMo', icon: 'M', kind: 'model-gpt', quality: 2 },
