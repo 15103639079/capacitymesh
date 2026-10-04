@@ -10,6 +10,7 @@ import { DICT, localizeLog, type Lang } from "./i18n";
 import MatchSettle from "../acu/MatchSettle";
 import type { RosterPlayer } from "../acu/settlement";
 import { useGameVoice, VoiceButton } from "../voice";
+import { ThemeToggle } from "../theme";
 
 export interface PokerSession {
   ui: UIState;
@@ -63,6 +64,7 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
         >
           {t.newGame}
         </button>
+        <ThemeToggle lang={lang} />
         <button
           className="cm-toolbar-button"
           onClick={() => setLang(lang === "zh" ? "en" : "zh")}

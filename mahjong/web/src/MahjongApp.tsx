@@ -13,6 +13,7 @@ import type { RosterPlayer } from "./acu/settlement";
 import type { RuleSet } from "../../src/engine/rules";
 import type { Kind } from "../../src/domain/tiles";
 import { useGameVoice, VoiceButton } from "./voice";
+import { ThemeToggle } from "./theme";
 
 export interface MahjongSession {
   ui: UIState;
@@ -117,6 +118,7 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
             </button>
           </>
         )}
+        <ThemeToggle lang={lang} />
         <button
           className="cm-toolbar-button"
           onClick={() => setLang(lang === "zh" ? "en" : "zh")}

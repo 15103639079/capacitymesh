@@ -7,6 +7,7 @@ import RoomLobby from "./guandan/RoomLobby";
 import AcuPanel from "./acu/AcuPanel";
 import { useAcu, formatAcu } from "./acu/store";
 import type { GameKey } from "./guandan/room";
+import { ThemeToggle } from "./theme";
 
 type View = "hub" | "mahjong" | "poker" | "guandan" | "room";
 type Lang = "zh" | "en";
@@ -107,6 +108,7 @@ export default function App() {
         <div className="cm-header-actions">
           <span className="cm-audit-chip"><i /> {t.secured}</span>
           <AccountStatus lang={lang} />
+          <ThemeToggle lang={lang} />
           <button className="cm-language-button" onClick={() => setLang(lang === "zh" ? "en" : "zh")}>{lang === "zh" ? "EN" : "中文"}</button>
         </div>
       </header>

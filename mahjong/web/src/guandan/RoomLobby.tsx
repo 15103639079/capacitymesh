@@ -9,6 +9,7 @@ import MahjongApp, { type MahjongSession } from "../MahjongApp";
 import PokerApp, { type PokerSession } from "../poker/PokerApp";
 import type { RosterPlayer } from "../acu/settlement";
 import type { EngineSnapshot } from "../../../../guandan/src/game/engine";
+import { ThemeToggle } from "../theme";
 
 const GAME_MAX: Record<GameKey, number> = { guandan: 4, mahjong: 4, poker: 6 };
 const T = {
@@ -226,6 +227,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
       <header className="cm-room-header">
         <div className="cm-room-brand"><span>{game === "mahjong" ? "萬" : game === "poker" ? "♠" : "A"}</span><div><small>CAPACITYMESH · PRIVATE ROOM</small><h1>{t.title}</h1></div></div>
         <div className="cm-room-header-actions">
+        <ThemeToggle lang={lang} />
         <button
           className="cm-toolbar-button"
           onClick={() => setLang(lang === "zh" ? "en" : "zh")}
