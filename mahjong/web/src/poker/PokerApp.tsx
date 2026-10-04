@@ -7,10 +7,17 @@ import { ActionBar } from "./components/ActionBar";
 import { WinnerOverlay } from "./components/WinnerOverlay";
 import { StrengthHud } from "./components/StrengthHud";
 import { DICT, localizeLog, type Lang } from "./i18n";
+import MatchSettle from "../acu/MatchSettle";
+import type { RosterPlayer } from "../acu/settlement";
+import { useGameVoice, VoiceButton } from "../voice";
 
 export interface PokerSession {
   ui: UIState;
   engine: PokerEngineLike;
+  /** 好友房花名册（引擎 id → CapacityMesh uid）；单机对 AI 无此字段，不走 ACU 结算 */
+  roster?: RosterPlayer[];
+  roomCode?: string;
+  trustedSettlement?: boolean;
 }
 
 export default function PokerApp({ onHome, session }: { onHome: () => void; session?: PokerSession }) {
@@ -21,6 +28,12 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
     : { act: (n) => { local.act(n); return null; }, startHand: local.startHand, newGame: local.newGame };
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("lang-v2") as Lang) || "en");
   const t = DICT[lang];
+  const myTurn = ui.phase === "acting" && ui.prompt?.playerId === ui.myId;
+  const voice = useGameVoice(
+    ui.phase === "done" ? `poker-done-${ui.handNumber}` : myTurn ? `poker-turn-${ui.handNumber}-${ui.log.length}` : "",
+    ui.phase === "done" ? (lang === "zh" ? "本手结束，请查看赢家" : "Hand complete. Review the winner") : (lang === "zh" ? "轮到你下注" : "Your turn to act"),
+    lang,
+  );
 
   useEffect(() => {
     localStorage.setItem("lang-v2", lang);
@@ -33,33 +46,34 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
   const rel = (i: number) => (i - myIndex + ui.players.length) % ui.players.length;
 
   return (
-    <div className="h-full flex flex-col items-center justify-between py-3 px-6 relative">
+    <div className="cm-game-screen">
       {/* header */}
-      <header className="flex items-center gap-2.5 flex-wrap justify-center shrink-0">
-        <h1 className="text-lg font-black tracking-widest text-gold-300">{t.title}</h1>
-        <span className="text-xs text-emerald-200/60">{t.handInfo(ui.handNumber)}</span>
+      <header className="cm-game-toolbar">
+        <h1 className="cm-game-title"><span>♠</span>{t.title}</h1>
+        <span className="cm-toolbar-meta">{t.handInfo(ui.handNumber)}</span>
         <button
-          className="text-xs px-3 py-1 rounded-full border border-white/15 text-emerald-200/80 hover:bg-white/10 transition"
+          className="cm-toolbar-button"
           onClick={onHome}
         >
           {t.home}
         </button>
         <button
-          className="text-xs px-3 py-1 rounded-full border border-white/15 text-emerald-200/80 hover:bg-white/10 transition"
+          className="cm-toolbar-button"
           onClick={() => engine.newGame()}
         >
           {t.newGame}
         </button>
         <button
-          className="text-xs px-3 py-1 rounded-full border border-gold-500/40 text-gold-300 hover:bg-white/10 transition"
+          className="cm-toolbar-button"
           onClick={() => setLang(lang === "zh" ? "en" : "zh")}
         >
           {lang === "zh" ? "EN" : "中文"}
         </button>
+        <VoiceButton enabled={voice.enabled} toggle={voice.toggle} lang={lang} />
       </header>
 
       {/* table */}
-      <main className="flex-1 w-full flex items-center justify-center min-h-0">
+      <main className="cm-game-stage flex items-center justify-center">
         <Table board={ui.board} pot={ui.pot} street={ui.street} t={t}>
           {ui.players.map((p, i) => (
             <Seat
@@ -77,8 +91,21 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
         </Table>
       </main>
 
+      {/* 好友房真人局：ACU 玩家互转结算入口（handNets = 本手净筹码输赢，天然零和） */}
+      {ui.phase === "done" && session?.roster && session.trustedSettlement && ui.handNets && (
+        <div className="absolute top-3 right-3 z-40">
+          <MatchSettle
+            nets={ui.players.map((p) => ({ id: p.id, name: p.name, delta: ui.handNets?.[p.id] ?? 0 }))}
+            roster={session.roster}
+            seed={`poker-${session.roomCode ?? "local"}-h${ui.handNumber}`}
+            memo={`poker room ${session.roomCode ?? "-"} hand ${ui.handNumber}`}
+            lang={lang}
+          />
+        </div>
+      )}
+
       {/* strength HUD + action bar / deal / log */}
-      <footer className="relative z-20 w-full max-w-2xl pb-2 shrink-0">
+      <footer className="cm-game-controls relative z-20 max-w-2xl">
         {ui.phase !== "done" && me && me.cards.length === 2 && !me.folded && (
           <div className="flex justify-center mb-2">
             <StrengthHud hero={me.cards} board={ui.board} opponents={opps} lang={lang} t={t} />
@@ -89,7 +116,7 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
         ) : ui.phase === "idle" ? (
           <div className="flex justify-center">
             <motion.button
-              className="px-10 py-3 rounded-2xl text-lg font-black bg-gold-500 hover:bg-gold-400 text-slate-900 glow-gold"
+              className="cm-deal-button"
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
               onClick={() => engine.startHand()}

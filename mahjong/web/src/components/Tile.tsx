@@ -11,23 +11,26 @@ const SIZE: Record<TileSize, { w: number; h: number }> = {
   lg: { w: 45, h: 59 },
 };
 
-/** Face art files in /public/tiles (zddd312 flat set). */
+/** Face art files in /public/tiles (zddd312 flat set). BASE_URL 兼容 /game/ 反代子路径 */
+const BASE = import.meta.env.BASE_URL;
 export function tileSrc(k: Kind): string {
-  if (k >= 34) return `/tiles/f${k - 33}.png`;  // 花 34-41 → f1-f8
-  if (k < 9) return `/tiles/p${k + 1}.png`;     // 筒 0-8
-  if (k < 18) return `/tiles/m${k - 8}.png`;    // 万 9-17
-  if (k < 27) return `/tiles/s${k - 17}.png`;   // 条 18-26
-  return `/tiles/z${k - 26}.png`;               // 字 27-33 → z1-z7
+  if (k >= 34) return `${BASE}tiles/f${k - 33}.png`;  // 花 34-41 → f1-f8
+  if (k < 9) return `${BASE}tiles/p${k + 1}.png`;     // 筒 0-8
+  if (k < 18) return `${BASE}tiles/m${k - 8}.png`;    // 万 9-17
+  if (k < 27) return `${BASE}tiles/s${k - 17}.png`;   // 条 18-26
+  return `${BASE}tiles/z${k - 26}.png`;               // 字 27-33 → z1-z7
 }
 
 export function TileFace({
-  k, size = "md", dim, wild, selected, onClick, delay = 0,
+  k, size = "md", dim, wild, selected, drawn, latest, onClick, delay = 0,
 }: {
   k: Kind;
   size?: TileSize;
   dim?: boolean;
   wild?: boolean;
   selected?: boolean;
+  drawn?: boolean;
+  latest?: boolean;
   onClick?: () => void;
   delay?: number;
 }) {
@@ -36,9 +39,9 @@ export function TileFace({
     <motion.div
       className={`relative shrink-0 rounded-[6%] ${wild ? "tile-wild rounded-[6%]" : ""} ${selected ? "tile-sel" : ""} ${dim ? "opacity-35" : ""} ${onClick ? "cursor-pointer" : ""}`}
       style={{ width: s.w, height: s.h }}
-      initial={{ opacity: 0, y: 5 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.16, delay }}
+      initial={drawn ? { opacity: 0, y: -26, rotate: 4 } : { opacity: 0, y: latest ? -10 : 5, scale: latest ? 1.16 : 1 }}
+      animate={{ opacity: 1, y: selected ? -6 : 0, rotate: 0, scale: 1 }}
+      transition={drawn || latest ? { type: "spring", stiffness: 320, damping: 22, delay } : { duration: 0.16, delay }}
       whileHover={onClick ? { y: -5, scale: 1.06 } : undefined}
       whileTap={onClick ? { scale: 0.93 } : undefined}
       onClick={onClick}
@@ -55,15 +58,23 @@ export function TileFace({
   );
 }
 
-export function TileBack({ size = "sm" }: { size?: TileSize }) {
+export function TileBack({ size = "sm", delay = 0 }: { size?: TileSize; delay?: number }) {
   const s = SIZE[size];
   return (
-    <img
-      src="/tiles/back.svg"
-      alt=""
-      draggable={false}
-      className="shrink-0 select-none pointer-events-none"
-      style={{ width: s.w, height: s.h, filter: "drop-shadow(0 1px 2px rgb(0 0 0 / 0.3))" }}
-    />
+    <motion.div
+      className="shrink-0"
+      style={{ width: s.w, height: s.h }}
+      initial={{ opacity: 0, y: -12, scale: .82 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: "spring", stiffness: 340, damping: 24, delay }}
+    >
+      <img
+        src={`${BASE}tiles/back.svg`}
+        alt=""
+        draggable={false}
+        className="h-full w-full select-none pointer-events-none"
+        style={{ filter: "drop-shadow(0 1px 2px rgb(0 0 0 / 0.3))" }}
+      />
+    </motion.div>
   );
 }

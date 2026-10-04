@@ -8,12 +8,20 @@ import { RuleSettings } from "./components/RuleSettings";
 import { TileFace } from "./components/Tile";
 import { DICT, localizeLog, type Lang } from "./i18n";
 import { useNarrow } from "./useNarrow";
+import MatchSettle from "./acu/MatchSettle";
+import type { RosterPlayer } from "./acu/settlement";
 import type { RuleSet } from "../../src/engine/rules";
 import type { Kind } from "../../src/domain/tiles";
+import { useGameVoice, VoiceButton } from "./voice";
 
 export interface MahjongSession {
   ui: UIState;
   engine: MahjongEngineLike;
+  /** 好友房花名册（引擎 id → CapacityMesh uid）；单机对 AI 无此字段，不走 ACU 结算 */
+  roster?: RosterPlayer[];
+  roomCode?: string;
+  /** 只有服务器权威赛果签名通过后才能开放 ACU 结算。 */
+  trustedSettlement?: boolean;
 }
 
 export default function MahjongApp({ onHome, session }: { onHome: () => void; session?: MahjongSession }) {
@@ -37,6 +45,11 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
   const myTurn = ui.phase === "acting" && ui.prompt?.kind === "turn" && ui.prompt.playerId === ui.myId;
   const drawn: Kind | null = ui.prompt?.kind === "turn" ? ui.prompt.drawn : null;
   const drewFlowers: Kind[] = ui.prompt?.kind === "turn" ? ui.prompt.drewFlowers : [];
+  const voice = useGameVoice(
+    ui.phase === "done" ? `mj-done-${ui.handNumber}` : myTurn ? `mj-turn-${ui.handNumber}-${ui.log.length}` : "",
+    ui.phase === "done" ? (lang === "zh" ? "本局结束，请查看结算" : "Hand complete. Review the result") : (lang === "zh" ? "轮到你出牌" : "Your turn"),
+    lang,
+  );
 
   // 座位旋转：自己永远坐底（好友房里自己不一定是一号位）
   const seats = useMemo(() => {
@@ -70,19 +83,19 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
   };
 
   return (
-    <div className="h-full flex flex-col items-center py-2 px-3 relative overflow-hidden">
+    <div className="cm-game-screen">
       {/* header */}
-      <header className="flex items-center gap-2.5 flex-wrap justify-center shrink-0 mb-1">
-        <h1 className="text-lg font-black tracking-widest text-gold-300">{t.title}</h1>
-        <span className="text-xs text-emerald-200/60">{t.handInfo(ui.handNumber, ui.wallLeft)}</span>
+      <header className="cm-game-toolbar">
+        <h1 className="cm-game-title"><span>萬</span>{t.title}</h1>
+        <span className="cm-toolbar-meta">{t.handInfo(ui.handNumber, ui.wallLeft)}</span>
         <button
-          className="text-xs px-3 py-1 rounded-full border border-white/15 text-emerald-200/80 hover:bg-white/10 transition"
+          className="cm-toolbar-button"
           onClick={onHome}
         >
           {t.home}
         </button>
         <button
-          className="text-xs px-3 py-1 rounded-full border border-white/15 text-emerald-200/80 hover:bg-white/10 transition"
+          className="cm-toolbar-button"
           onClick={() => engine.newGame(draft)}
         >
           {t.newGame}
@@ -90,14 +103,14 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
         {!session && (
           <>
             <button
-              className={`text-xs px-3 py-1 rounded-full border transition ${local.auto ? "border-gold-500 glow-gold text-slate-900 bg-gold-500" : "border-white/15 text-emerald-200/80 hover:bg-white/10"}`}
+              className={`cm-toolbar-button ${local.auto ? "is-active" : ""}`}
               title={t.autoOn}
               onClick={() => local.setAuto(!local.auto)}
             >
               {t.auto} {local.auto ? "●" : "○"}
             </button>
             <button
-              className="text-xs px-3 py-1 rounded-full border border-gold-500/40 text-gold-300 hover:bg-white/10 transition"
+              className="cm-toolbar-button is-accent"
               onClick={() => setRulesOpen(true)}
             >
               {t.rules}
@@ -105,21 +118,25 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
           </>
         )}
         <button
-          className="text-xs px-3 py-1 rounded-full border border-gold-500/40 text-gold-300 hover:bg-white/10 transition"
+          className="cm-toolbar-button"
           onClick={() => setLang(lang === "zh" ? "en" : "zh")}
         >
           {t.langBtn}
         </button>
+        <VoiceButton enabled={voice.enabled} toggle={voice.toggle} lang={lang} />
       </header>
 
       {/* table */}
-      <main className="flex-1 w-full min-h-0 grid place-items-center px-2">
+      <main className="cm-game-stage grid place-items-center">
         <div className="relative h-full w-full" style={{ maxHeight: "min(64dvh, 680px)", maxWidth: "min(100%, 860px)" }}>
           <Table
             seats={seats}
             actingId={ui.currentId}
             wildKind={ui.wildKind}
             doraKind={ui.doraKind}
+            handNumber={ui.handNumber}
+            wallLeft={ui.wallLeft}
+            myTurn={myTurn}
             lang={lang}
             t={t}
           />
@@ -127,7 +144,7 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
       </main>
 
       {/* footer: action buttons + hero hand + log */}
-      <footer className="shrink-0 w-full max-w-3xl flex flex-col items-center gap-1.5 pb-1">
+      <footer className="cm-game-controls max-w-3xl">
         {(ui.phase === "acting" || ui.phase === "claim" || ui.phase === "dingque") && ui.prompt ? (
           <ActionBar
             prompt={ui.prompt}
@@ -146,7 +163,7 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
         ) : ui.phase === "idle" ? (
           <div className="flex items-center justify-center gap-3 min-h-[38px]">
             <motion.button
-              className="px-10 py-2.5 rounded-2xl text-lg font-black bg-gold-500 hover:bg-gold-400 text-slate-900 glow-gold"
+              className="cm-deal-button"
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
               onClick={() => engine.startHand()}
@@ -175,11 +192,16 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
               </motion.div>
             )}
             {shown.map((c, i) => (
-              <div key={`${c.k}-${i}`} className={c.drawn ? "ml-3" : ""}>
+              <div
+                key={`${c.k}-${i}`}
+                className={c.drawn ? "cm-drawn-tile ml-3" : ""}
+                data-draw-label={c.drawn ? (lang === "zh" ? "摸" : "DRAW") : undefined}
+              >
                 <TileFace
                   k={c.k}
                   size={narrow ? "sm" : "lg"}
                   selected={myTurn && c.drawn}
+                  drawn={c.drawn}
                   onClick={myTurn ? () => onDiscard(c.k) : undefined}
                   delay={i * 0.015}
                 />
@@ -195,13 +217,27 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
       </footer>
 
       {ui.phase === "done" && ui.result && (
-        <ResultOverlay
-          result={ui.result}
-          seats={ui.seats}
-          lang={lang}
-          t={t}
-          onNext={() => engine.startHand()}
-        />
+        <>
+          <ResultOverlay
+            result={ui.result}
+            seats={ui.seats}
+            lang={lang}
+            t={t}
+            onNext={() => engine.startHand()}
+          />
+          {/* 好友房真人局：ACU 玩家互转结算入口（payments 即零和净输赢） */}
+          {session?.roster && session.trustedSettlement && (
+            <div className="absolute top-3 right-3 z-40">
+              <MatchSettle
+                nets={settleNetsFromPayments(ui.seats, ui.result.payments)}
+                roster={session.roster}
+                seed={`mj-${session.roomCode ?? "local"}-h${ui.handNumber}`}
+                memo={`mahjong room ${session.roomCode ?? "-"} hand ${ui.handNumber}`}
+                lang={lang}
+              />
+            </div>
+          )}
+        </>
       )}
 
       {rulesOpen && (
@@ -215,4 +251,18 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
       )}
     </div>
   );
+}
+
+/** payments（from→to amount）→ 各玩家净输赢（天然零和），喂给 ACU 结算 */
+function settleNetsFromPayments(
+  seats: UIState["seats"],
+  payments: { from: string; to: string; amount: number }[]
+): { id: string; name: string; delta: number }[] {
+  const m = new Map<string, number>();
+  for (const s of seats) m.set(s.id, 0);
+  for (const p of payments) {
+    m.set(p.from, (m.get(p.from) ?? 0) - p.amount);
+    m.set(p.to, (m.get(p.to) ?? 0) + p.amount);
+  }
+  return seats.map((s) => ({ id: s.id, name: s.name, delta: m.get(s.id) ?? 0 }));
 }

@@ -39,6 +39,8 @@ export interface UIState {
     cards: Card[];
   }[];
   log: string[];
+  /** 本手净筹码输赢（收局时 chips 差），用于 ACU 结算；收局前为 null */
+  handNets: Record<string, number> | null;
 }
 
 export const HUMAN = "you";
@@ -71,7 +73,14 @@ function botFn(spec: BotSpec): Bot {
   return randomBot();
 }
 
-function snapshot(gs: GameState, prompt: ActionPrompt | null, result: HandResult | null, phase: Phase, viewerId: string): UIState {
+function snapshot(
+  gs: GameState,
+  prompt: ActionPrompt | null,
+  result: HandResult | null,
+  phase: Phase,
+  viewerId: string,
+  handNets: Record<string, number> | null = null
+): UIState {
   return {
     phase,
     myId: viewerId,
@@ -96,7 +105,14 @@ function snapshot(gs: GameState, prompt: ActionPrompt | null, result: HandResult
       cards: p.id === viewerId || phase === "done" ? p.cards.slice() : [],
     })),
     log: gs.log.slice(-12),
+    handNets,
   };
+}
+
+function chipsMap(ps: { id: string; chips: number }[]): Record<string, number> {
+  const m: Record<string, number> = {};
+  for (const p of ps) m[p.id] = p.chips;
+  return m;
 }
 
 function loadSave(): Save | null {
@@ -143,6 +159,10 @@ interface Boot {
   tape: number[];
   ui: UIState;
   persist: boolean;
+  /** 本手开始时各玩家筹码（rebuy 后），收局算净输赢用 */
+  chipsAtStart: Record<string, number>;
+  /** 收局后的本手净输赢（给 snapshotFor 复用） */
+  nets: Record<string, number> | null;
 }
 
 function botView(b: Boot, prompt: ActionPrompt) {
@@ -171,8 +191,12 @@ function finish(b: Boot, result: HandResult): UIState {
   b.tape = [];
   b.seed = 0;
   b.gen = null;
+  // 本手净输赢 = 收局筹码 − 开手筹码（牌局内筹码守恒 → 天然零和）
+  const nets: Record<string, number> = {};
+  for (const p of b.gs.players) nets[p.id] = p.chips - (b.chipsAtStart[p.id] ?? p.chips);
+  b.nets = nets;
   if (b.persist) store(b.checkpoint);
-  return snapshot(b.gs, null, result, "done", b.ui.myId);
+  return snapshot(b.gs, null, result, "done", b.ui.myId, nets);
 }
 
 /**
@@ -230,6 +254,9 @@ function boot(persist = true, table?: { id: string; name: string; bot?: BotSpec 
     gen: null, seed: 0, tape: [],
     ui: snapshot(gs, null, null, "idle", specs[0]?.id ?? HUMAN),
     persist,
+    // 中途恢复：save.players 的筹码就是本手开始时的（startHand 存 checkpoint 时点）
+    chipsAtStart: save?.hand ? chipsMap(save.players) : chipsMap(gs.players),
+    nets: null,
   };
 
   if (!save?.hand) {
@@ -281,6 +308,8 @@ export function useHoldem(active = true) {
     b.seed = (Math.random() * 0x7fffffff) | 0;
     b.tape = [];
     b.checkpoint = buildCheckpoint(b.gs, b.specs);
+    b.chipsAtStart = chipsMap(b.gs.players);
+    b.nets = null;
     b.gen = runHand(b.gs, seededRandom(b.seed));
     if (b.persist) store({ ...b.checkpoint, hand: { seed: b.seed, tape: b.tape } });
     setUi(pump(b));
@@ -331,7 +360,7 @@ export class PokerRoomEngine {
 
   /** 按观看者生成掩码快照（只亮自己的底牌） */
   snapshotFor(playerId: string): UIState {
-    return snapshot(this.b.gs, this.b.ui.prompt, this.b.ui.result, this.b.ui.phase, playerId);
+    return snapshot(this.b.gs, this.b.ui.prompt, this.b.ui.result, this.b.ui.phase, playerId, this.b.nets);
   }
 
   startHand(): void {
@@ -340,6 +369,8 @@ export class PokerRoomEngine {
     b.seed = (Math.random() * 0x7fffffff) | 0;
     b.tape = [];
     b.checkpoint = buildCheckpoint(b.gs, b.specs);
+    b.chipsAtStart = chipsMap(b.gs.players);
+    b.nets = null;
     b.gen = runHand(b.gs, seededRandom(b.seed));
     b.ui = pump(b);
     this.emit();

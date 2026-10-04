@@ -18,8 +18,8 @@ cd mahjong/web
 npm install
 npm run dev          # http://localhost:5173
 
-# 联机房间服务（掼蛋多人对战）
-npm run server       # ws://localhost:8787/ws
+# 联机房间服务（三个游戏共用）
+npm run server       # http://localhost:8790/game/ · ws://localhost:8790/ws
 
 # 一键起 Web + 房间服务
 npm run serve
@@ -52,7 +52,20 @@ texas-holdem/    德州扑克引擎（cards / evaluator / equity / betting / pot
 - **地方规则即配置**：麻将的每一处地方玩法（花牌、定缺、血战、包牌…）都是 `RuleSet` 里的一个开关/数字/番表，换一个地方 = 换一份配置，UI 里可任意微调
 - **断线续局**：麻将与掼蛋通过序列化/回放实现刷新页面精确恢复牌局；德州用「发牌种子 + 操作录像」重建同一手牌
 - **实时辅助**：德州扑克显示牌力等级与 Monte Carlo 胜率；麻将与掼蛋有出牌提示
-- **联机对战**：掼蛋内置 WebSocket 房间大厅，支持创建/加入房间
+- **好友房与匹配**：三个游戏共用 WebSocket 房间大厅，支持房间条件、准备状态、自动匹配和邀请链接
+- **断线恢复**：异常断线保留座位 45 秒，以随机恢复凭证续接玩家身份、动作序号和最新牌面快照
+- **中英文语音**：按界面语言播报轮次与结算，优先选择系统中自然度更高的中文或英文语音
+- **ACU 安全边界**：当前可运行 0 ACU 休闲局；非零 ACU 房在服务端权威引擎与赛前托管完成前禁止开局和扣款
+
+## 与 CapacityMesh 同源运行
+
+生产环境把游戏大厅挂在 CapacityMesh 的 `/game/`，并把 `/ws` 转发到房间服务。游戏通过同源 `cm_session` 读取平台登录状态，不需要再次登录：
+
+```text
+CapacityMesh /api/*  → 8787
+游戏 /game/*         → 8790
+房间 /ws             → 8790
+```
 
 ## 致谢
 

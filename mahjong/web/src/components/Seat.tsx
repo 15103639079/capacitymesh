@@ -96,7 +96,7 @@ export function Seat({
         <>
           <div className="flex flex-wrap gap-[2px] shrink-0 p-[2px] rounded-lg bg-black/15 max-w-[120px] justify-center">
             {Array.from({ length: count }, (_, i) => (
-              <TileBack key={i} size="xs" />
+              <TileBack key={i} size="xs" delay={Math.min(i * 0.025, 0.25)} />
             ))}
           </div>
           <Nameplate p={p} acting={acting} lang={lang} t={t} />
@@ -109,10 +109,10 @@ export function Seat({
 }
 
 /** Discard river — `h`: 6-wide rows; `v`: 6-tall columns (side seats). */
-export function River({ tiles, dir = "h" }: { tiles: number[]; dir?: "h" | "v" }) {
+export function River({ tiles, dir = "h", active = false }: { tiles: number[]; dir?: "h" | "v"; active?: boolean }) {
   return (
     <div
-      className="grid gap-[1px]"
+      className={`grid gap-[1px] ${active ? "cm-river-active" : ""}`}
       style={
         dir === "h"
           ? { gridTemplateColumns: "repeat(6, auto)" }
@@ -120,7 +120,9 @@ export function River({ tiles, dir = "h" }: { tiles: number[]; dir?: "h" | "v" }
       }
     >
       {tiles.map((k, i) => (
-        <TileFace key={`${k}-${i}`} k={k} size="xs" />
+        <div key={`${k}-${i}`} className={i === tiles.length - 1 ? "cm-latest-discard" : ""}>
+          <TileFace k={k} size="xs" latest={i === tiles.length - 1} />
+        </div>
       ))}
     </div>
   );

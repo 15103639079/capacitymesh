@@ -41,10 +41,12 @@ export type RoomView = {
   host: string;
   minPlayers: number;
   started: boolean;
-  players: { id: string; name: string }[];
+  conditions: { stakeAcu: number; requireLogin: boolean; fairPlay: boolean };
+  players: { id: string; name: string; uid?: string; ready: boolean; online?: boolean }[];
 };
 
 type Listener = () => void;
+const RESUME_STORAGE_KEY = "cm-room-resume-v1";
 
 // ---------- 客人端：远程引擎门面（本地可校验的先校验，动作发主机） ----------
 class RemoteEngine implements EngineLike {
@@ -194,9 +196,14 @@ export class RoomClient {
   started = false;
   status: RoomStatus = "connecting";
   errorMsg = "";
-  remote = new RemoteEngine((obj) => this.send(obj));
-  remoteMj = new RemoteMahjong((obj) => this.send(obj));
-  remotePoker = new RemotePoker((obj) => this.send(obj));
+  matching = false;
+  matchPosition = 0;
+  private actionSeq = 0;
+  private revision = 0;
+  private lastRemoteRevision = 0;
+  remote = new RemoteEngine((obj) => this.forwardRemote(obj));
+  remoteMj = new RemoteMahjong((obj) => this.forwardRemote(obj));
+  remotePoker = new RemotePoker((obj) => this.forwardRemote(obj));
   hostGuandan: GuandanEngine | null = null;
   hostMj: MahjongRoomEngine | null = null;
   hostPoker: PokerRoomEngine | null = null;
@@ -214,17 +221,33 @@ export class RoomClient {
     if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(obj));
   }
 
+  sendAction(act: unknown) {
+    this.actionSeq += 1;
+    this.send({ t: "act", seq: this.actionSeq, act });
+  }
+  private forwardRemote(obj: unknown) {
+    const message = obj as { t?: string; act?: unknown };
+    if (message?.t === "act") this.sendAction(message.act);
+    else this.send(obj);
+  }
+
   connect() {
-    if (this.ws) return;
+    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) return;
+    this.ws = null;
     this.status = "connecting";
     this.emit();
     const ws = new WebSocket(WS_URL);
     this.ws = ws;
     ws.onopen = () => {
       this.status = "open";
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(RESUME_STORAGE_KEY) || "null") as { code?: string; token?: string } | null;
+        if (saved?.code && saved?.token) this.send({ t: "resume", code: saved.code, token: saved.token });
+      } catch { sessionStorage.removeItem(RESUME_STORAGE_KEY); }
       this.emit();
     };
     ws.onclose = () => {
+      if (this.ws === ws) this.ws = null;
       this.status = "closed";
       this.emit();
     };
@@ -240,7 +263,12 @@ export class RoomClient {
     if (m.t === "room") {
       this.you = (m.you as string) || this.you;
       this.room = m as unknown as RoomView;
+      this.actionSeq = Math.max(this.actionSeq, Number(m.nextSeq) || 0);
+      if (m.resumeToken && this.room?.code) {
+        sessionStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify({ code: this.room.code, token: m.resumeToken }));
+      }
       this.errorMsg = "";
+      this.matching = false;
     } else if (m.t === "start") {
       this.room = m as unknown as RoomView; // roomView 含 game，开局后按游戏分发
       this.seats = (m.seats as SeatInfo[]) ?? [];
@@ -248,6 +276,9 @@ export class RoomClient {
       this.errorMsg = "";
       this.startHostIfNeeded();
     } else if (m.t === "snap") {
+      const revision = Number(m.revision) || 0;
+      if (revision && revision <= this.lastRemoteRevision) return;
+      this.lastRemoteRevision = revision;
       const g = this.room?.game ?? "guandan";
       if (g === "mahjong") this.remoteMj.applySnapshot(m.snap as MjUI);
       else if (g === "poker") this.remotePoker.applySnapshot(m.snap as PokerUI);
@@ -256,21 +287,35 @@ export class RoomClient {
       this.applyGuestAct(m.from as string, m.act as Record<string, unknown>);
     } else if (m.t === "error") {
       this.errorMsg = m.msg as string;
+      if (m.clearResume) sessionStorage.removeItem(RESUME_STORAGE_KEY);
+    } else if (m.t === "matching") {
+      this.matching = true;
+      this.matchPosition = Number(m.position) || 1;
+      this.errorMsg = "";
+    } else if (m.t === "matchCancelled") {
+      this.matching = false;
     } else if (m.t === "closed") {
       this.started = false;
       this.room = null;
-      this.errorMsg = "房间已解散";
+      sessionStorage.removeItem(RESUME_STORAGE_KEY);
+      this.errorMsg = (m.reason as string) || "房间已解散";
     }
     this.emit();
   }
 
-  create(game: GameKey, name: string, minPlayers: number) {
-    this.send({ t: "create", game, name, minPlayers });
+  create(game: GameKey, name: string, minPlayers: number, uid = "", conditions = { stakeAcu: 0, requireLogin: false }) {
+    this.send({ t: "create", game, name, minPlayers, uid, conditions });
   }
-  join(code: string, name: string) {
-    this.send({ t: "join", code, name });
+  match(game: GameKey, name: string, minPlayers: number, uid = "", conditions = { stakeAcu: 0, requireLogin: false }) {
+    this.send({ t: "match", game, name, minPlayers, uid, conditions });
+  }
+  cancelMatch() { this.send({ t: "cancelMatch" }); }
+  setReady(ready: boolean) { this.send({ t: "ready", ready }); }
+  join(code: string, name: string, uid = "") {
+    this.send({ t: "join", code, name, uid });
   }
   leave() {
+    sessionStorage.removeItem(RESUME_STORAGE_KEY);
     this.send({ t: "leave" });
     this.dispose();
   }
@@ -339,7 +384,8 @@ export class RoomClient {
       else if (this.hostPoker) snaps[s.id] = this.hostPoker.snapshotFor(s.id);
       else return;
     }
-    this.send({ t: "sync", snaps });
+    this.revision += 1;
+    this.send({ t: "sync", revision: this.revision, snaps });
     this.emit();
     // 主机自己也吃一份快照（给远程门面兜底，UI 实际用 host 引擎）
     const my = this.seats.find((s) => s.id === this.you);
@@ -417,5 +463,3 @@ export function useRoom(client: RoomClient) {
     () => client
   );
 }
-
-

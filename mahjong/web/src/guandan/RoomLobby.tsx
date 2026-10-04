@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { RoomClient, useRoom, type EngineLike, type GameKey } from "./room";
+import { useAcu } from "../acu/store";
 import GuandanApp, { type GuandanSession } from "./GuandanApp";
 import MahjongApp, { type MahjongSession } from "../MahjongApp";
 import PokerApp, { type PokerSession } from "../poker/PokerApp";
+import type { RosterPlayer } from "../acu/settlement";
 import type { EngineSnapshot } from "../../../../guandan/src/game/engine";
 
 const GAME_MAX: Record<GameKey, number> = { guandan: 4, mahjong: 4, poker: 6 };
-const GAME_ICON: Record<GameKey, string> = { guandan: "🃏", mahjong: "🀄", poker: "♠️" };
-
 const T = {
   zh: {
     title: "好友房",
@@ -18,7 +18,18 @@ const T = {
     name: "昵称",
     namePh: "你的名字",
     minPlayers: "几人起玩",
+    conditions: "对局条件",
+    casual: "休闲局 · 0 ACU",
+    stake: (n: number) => `每人 ${n} ACU`,
+    loginRequired: "仅登录账户可加入",
+    fairPlay: "防重放 · 动作限流 · 隐藏手牌隔离",
+    reconnectGrace: "网络中断保留座位 45 秒",
+    offline: "重连中",
+    stakePending: "安全托管开发中：可先设置条件和匹配，但非零 ACU 暂时禁止开局，不会扣款。",
     create: "创建房间",
+    match: "自动匹配",
+    matching: "正在寻找条件相同的玩家…",
+    cancelMatch: "取消匹配",
     join: "加入房间",
     codePh: "输入 6 位房间码",
     joinBtn: "加入",
@@ -32,6 +43,8 @@ const T = {
     needLeast: (n: number) => `至少 ${n} 人可开局，空位由电脑补`,
     start: "开始对局",
     waitingHost: "等待房主开始…",
+    ready: "准备",
+    cancelReady: "取消准备",
     leave: "离开房间",
     back: "返回",
     connecting: "连接中…",
@@ -42,8 +55,16 @@ const T = {
       "room-full": "房间已满",
       "not-enough": "人还没到齐",
       "host-left": "房主离开，房间解散",
+      "login-required": "该房间要求先登录 CapacityMesh",
+      "duplicate-account": "同一账户不能重复进入",
+      "not-ready": "还有玩家没有准备",
+      "rate-limited": "操作太快，请稍后再试",
+      "replayed-action": "重复或过期操作已被拦截",
+      "secure-stakes-unavailable": "ACU 安全托管尚未启用，当前只能开始 0 ACU 休闲局",
       "无法连接服务器": "无法连接服务器",
       "房间已解散": "房间已解散",
+      "resume-expired": "恢复凭证已过期，请重新加入房间",
+      "host-disconnected": "房主在牌局中断线，当前对局已安全结束",
     } as Record<string, string>,
   },
   en: {
@@ -52,7 +73,18 @@ const T = {
     name: "Nickname",
     namePh: "Your name",
     minPlayers: "Start with",
+    conditions: "Match conditions",
+    casual: "Casual · 0 ACU",
+    stake: (n: number) => `${n} ACU per player`,
+    loginRequired: "Signed-in accounts only",
+    fairPlay: "Replay protection · rate limits · private hands",
+    reconnectGrace: "Seats are held for 45 seconds after disconnect",
+    offline: "Reconnecting",
+    stakePending: "Secure escrow is in progress. You can configure and match, but non-zero ACU rooms cannot start or charge yet.",
     create: "Create Room",
+    match: "Auto Match",
+    matching: "Finding players with the same conditions…",
+    cancelMatch: "Cancel Match",
     join: "Join Room",
     codePh: "6-letter room code",
     joinBtn: "Join",
@@ -66,6 +98,8 @@ const T = {
     needLeast: (n: number) => `Starts at ${n}+ players · bots fill empty seats`,
     start: "Start Match",
     waitingHost: "Waiting for host to start…",
+    ready: "Ready",
+    cancelReady: "Not ready",
     leave: "Leave",
     back: "Back",
     connecting: "Connecting…",
@@ -76,8 +110,16 @@ const T = {
       "room-full": "Room is full",
       "not-enough": "Not enough players",
       "host-left": "Host left — room closed",
+      "login-required": "Sign in to CapacityMesh first",
+      "duplicate-account": "The same account cannot join twice",
+      "not-ready": "Some players are not ready",
+      "rate-limited": "Too many actions — slow down",
+      "replayed-action": "Duplicate or stale action blocked",
+      "secure-stakes-unavailable": "Secure ACU escrow is not enabled yet. Only 0 ACU casual rooms can start.",
       "无法连接服务器": "Cannot reach server",
       "房间已解散": "Room closed",
+      "resume-expired": "The reconnect window expired. Join the room again.",
+      "host-disconnected": "The host disconnected during play, so the match ended safely.",
     } as Record<string, string>,
   },
 };
@@ -89,8 +131,11 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
   const t = T[lang];
   const client = useMemo(() => new RoomClient(), []);
   useRoom(client);
+  const { user } = useAcu(); // 登录 uid 随 create/join 上报 → 结算花名册用
   const [name, setName] = useState(() => localStorage.getItem("gd-nick") || "");
   const [minPlayers, setMin] = useState(2);
+  const [stakeAcu, setStakeAcu] = useState(0);
+  const [requireLogin, setRequireLogin] = useState(false);
   const [codeInput, setCodeInput] = useState(() => (initialCode ?? "").toUpperCase().slice(0, 6));
   const [copied, setCopied] = useState("");
   const [playing, setPlaying] = useState(false);
@@ -123,6 +168,13 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
       onHome();
     };
     const g = client.room?.game ?? game;
+    const roomCode = client.room?.code ?? "";
+    // ACU 结算花名册：引擎 id → CapacityMesh uid（uid 空 = AI/游客，只记账不转账）
+    const rosterById: RosterPlayer[] = (client.room?.players ?? []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      uid: p.uid || undefined,
+    }));
     if (g === "mahjong") {
       const ui = isHost ? client.hostMj?.snapshotFor(client.you) ?? null : client.remoteMj.snap;
       const engine = isHost
@@ -131,7 +183,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
           : null
         : client.remoteMj;
       if (ui && engine) {
-        const session: MahjongSession = { ui, engine };
+        const session: MahjongSession = { ui, engine, roster: rosterById, roomCode, trustedSettlement: false };
         return <MahjongApp session={session} onHome={back} />;
       }
     } else if (g === "poker") {
@@ -142,7 +194,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
           : null
         : client.remotePoker;
       if (ui && engine) {
-        const session: PokerSession = { ui, engine };
+        const session: PokerSession = { ui, engine, roster: rosterById, roomCode, trustedSettlement: false };
         return <PokerApp session={session} onHome={back} />;
       }
     } else {
@@ -154,7 +206,13 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
         ? client.hostGuandan?.snapshotFor(my?.seat ?? 0) ?? null
         : client.remote.snap;
       if (engine && snap) {
-        const session: GuandanSession = { snap, engine };
+        // 掼蛋引擎按座位号（0-3）认人 → 花名册 id 用座位号字符串
+        const roster: RosterPlayer[] = client.seats.map((s) => ({
+          id: String(s.seat),
+          name: s.name,
+          uid: rosterById.find((r) => r.id === s.id)?.uid,
+        }));
+        const session: GuandanSession = { snap, engine, roster, roomCode, trustedSettlement: false };
         return <GuandanApp session={session} onHome={back} />;
       }
     }
@@ -164,23 +222,25 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
   const inRoom = !!room;
 
   return (
-    <div className="h-full flex flex-col items-center py-6 px-4 relative overflow-hidden">
-      <header className="flex items-center gap-2.5 shrink-0">
-        <h1 className="text-2xl font-black tracking-widest text-gold-300">{GAME_ICON[game]} {t.title}</h1>
+    <div className="cm-room-shell">
+      <header className="cm-room-header">
+        <div className="cm-room-brand"><span>{game === "mahjong" ? "萬" : game === "poker" ? "♠" : "A"}</span><div><small>CAPACITYMESH · PRIVATE ROOM</small><h1>{t.title}</h1></div></div>
+        <div className="cm-room-header-actions">
         <button
-          className="text-xs px-3 py-1 rounded-full border border-gold-500/40 text-gold-300 hover:bg-white/10 transition"
+          className="cm-toolbar-button"
           onClick={() => setLang(lang === "zh" ? "en" : "zh")}
         >
           {lang === "zh" ? "EN" : "中文"}
         </button>
         <button
-          className="text-xs px-3 py-1 rounded-full border border-white/15 text-emerald-200/80 hover:bg-white/10 transition"
+          className="cm-toolbar-button"
           onClick={() => { client.leave(); onHome(); }}
         >
           {t.back}
         </button>
+        </div>
       </header>
-      <p className="text-sm text-emerald-200/60 mt-2">{t.subtitle}</p>
+      <p className="cm-room-subtitle">{t.subtitle}</p>
 
       {client.status === "connecting" && (
         <div className="flex-1 grid place-items-center text-emerald-200/60 text-sm">{t.connecting}</div>
@@ -198,13 +258,20 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
       )}
 
       {client.status === "open" && !inRoom && (
-        <main className="flex-1 w-full max-w-md flex flex-col justify-center gap-5 min-h-0 overflow-y-auto scroll-thin py-4">
+        <main className="cm-room-form scroll-thin">
+          {client.matching && (
+            <div className="cm-match-status">
+              <span className="cm-status-dot is-online" />
+              <strong>{t.matching}</strong>
+              <button className="cm-toolbar-button" onClick={() => client.cancelMatch()}>{t.cancelMatch}</button>
+            </div>
+          )}
           {client.errorMsg && (
             <div className="text-xs px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-100 font-bold text-center">
               {tErr(client.errorMsg)}
             </div>
           )}
-          <div className="rounded-2xl border border-white/10 p-5 flex flex-col gap-3" style={{ background: "var(--color-panel)" }}>
+          <div className="cm-room-panel">
             <label className="text-xs text-emerald-200/60">{t.name}</label>
             <input
               className="w-full rounded-xl px-3 py-2 bg-black/30 border border-white/15 text-sm outline-none focus:border-gold-500/60"
@@ -226,17 +293,37 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
               ))}
             </div>
             <p className="text-[11px] text-emerald-200/45">{t.needLeast(minPlayers)}</p>
+            <label className="text-xs text-emerald-200/60">{t.conditions}</label>
+            <div className="cm-stake-options">
+              {[0, 100, 500, 1000].map((amount) => (
+                <button key={amount} className={stakeAcu === amount ? "is-active" : ""} onClick={() => { setStakeAcu(amount); if (amount > 0) setRequireLogin(true); }}>
+                  {amount === 0 ? t.casual : t.stake(amount)}
+                </button>
+              ))}
+            </div>
+            <label className="cm-room-check"><input type="checkbox" checked={requireLogin} disabled={stakeAcu > 0} onChange={(e) => setRequireLogin(e.target.checked)} /><span>{t.loginRequired}</span></label>
+            <p className="cm-fair-play-note">✓ {t.fairPlay}<br />✓ {t.reconnectGrace}</p>
+            {stakeAcu > 0 && <p className="cm-stake-warning">{t.stakePending}</p>}
             <motion.button
-              className="mt-1 py-2.5 rounded-2xl font-black bg-gold-500 hover:bg-gold-400 text-slate-900 glow-gold"
+              className="cm-primary-button mt-1"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => client.create(game, name || t.namePh, minPlayers)}
+              onClick={() => client.create(game, name || t.namePh, minPlayers, user?.uid ?? "", { stakeAcu, requireLogin })}
             >
               {t.create}
             </motion.button>
+            <motion.button
+              className="cm-secondary-button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              disabled={client.matching}
+              onClick={() => client.match(game, name || t.namePh, minPlayers, user?.uid ?? "", { stakeAcu, requireLogin })}
+            >
+              {t.match}
+            </motion.button>
           </div>
 
-          <div className="rounded-2xl border border-white/10 p-5 flex flex-col gap-3" style={{ background: "var(--color-panel)" }}>
+          <div className="cm-room-panel">
             <label className="text-xs text-emerald-200/60">{t.join}</label>
             <input
               className="w-full rounded-xl px-3 py-2 bg-black/30 border border-white/15 text-sm uppercase tracking-[0.3em] outline-none focus:border-gold-500/60 text-center"
@@ -245,15 +332,15 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
               maxLength={6}
               onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && codeInput.length === 6) client.join(codeInput, name || t.namePh);
+                if (e.key === "Enter" && codeInput.length === 6) client.join(codeInput, name || t.namePh, user?.uid ?? "");
               }}
             />
             <motion.button
-              className="py-2.5 rounded-2xl font-black bg-emerald-600 hover:bg-emerald-500 text-white"
+              className="cm-secondary-button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               disabled={codeInput.length < 6}
-              onClick={() => client.join(codeInput, name || t.namePh)}
+              onClick={() => client.join(codeInput, name || t.namePh, user?.uid ?? "")}
             >
               {t.joinBtn}
             </motion.button>
@@ -262,13 +349,13 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
       )}
 
       {client.status === "open" && inRoom && (
-        <main className="flex-1 w-full max-w-md flex flex-col items-center justify-center gap-5 min-h-0">
+        <main className="cm-room-waiting">
           {client.errorMsg && (
             <div className="text-xs px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-100 font-bold">
               {tErr(client.errorMsg)}
             </div>
           )}
-          <div className="w-full rounded-2xl border border-gold-500/40 p-6 flex flex-col items-center gap-3" style={{ background: "var(--color-panel)" }}>
+          <div className="cm-room-code-panel">
             <span className="text-xs text-emerald-200/60">{t.invite}</span>
             <div className="text-4xl font-black tracking-[0.35em] text-gold-300">{room!.code}</div>
             <div className="flex gap-2">
@@ -292,13 +379,13 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
             </div>
           </div>
 
-          <div className="w-full rounded-2xl border border-white/10 p-4" style={{ background: "var(--color-panel)" }}>
+          <div className="cm-room-roster">
             <div className="text-xs text-emerald-200/60 mb-2">
-              {t.players} {room!.players.length}/{maxPlayers} · {t.needLeast(room!.minPlayers)}
+              {t.players} {room!.players.length}/{maxPlayers} · {room!.conditions.stakeAcu ? t.stake(room!.conditions.stakeAcu) : t.casual}
             </div>
             <div className="flex flex-col gap-1.5">
               {room!.players.map((p) => (
-                <div key={p.id} className="flex items-center gap-2 text-sm">
+                <div key={p.id} className={`flex items-center gap-2 text-sm ${p.online === false ? "opacity-55" : ""}`}>
                   <span className="w-7 h-7 rounded-full grid place-items-center bg-felt-700 border border-gold-500/40 text-xs font-bold">
                     {p.name[0]}
                   </span>
@@ -309,6 +396,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
                   {p.id === client.you && (
                     <span className="px-1.5 rounded bg-sky-500/30 text-sky-200 text-[10px] font-bold">you</span>
                   )}
+                  <span className={`ml-auto text-[9px] font-bold ${p.online === false ? "text-amber-300" : p.ready ? "text-lime-300" : "text-emerald-200/35"}`}>{p.online === false ? t.offline : p.ready ? `✓ ${t.ready}` : t.ready}</span>
                 </div>
               ))}
               {Array.from({ length: Math.max(0, room!.minPlayers - room!.players.length) }).map((_, i) => (
@@ -322,19 +410,24 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
 
           {client.isHost() ? (
             <motion.button
-              className="w-full py-3 rounded-2xl text-lg font-black bg-gold-500 hover:bg-gold-400 text-slate-900 glow-gold disabled:opacity-40"
+              className="cm-primary-button w-full"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
-              disabled={room!.players.length < room!.minPlayers}
+              disabled={room!.players.length < room!.minPlayers || room!.players.some((p) => !p.ready || p.online === false)}
               onClick={() => client.requestStart()}
             >
               {t.start}
             </motion.button>
           ) : (
-            <div className="text-sm text-emerald-200/60">{t.waitingHost}</div>
+            <div className="flex gap-2 w-full">
+              <button className="cm-primary-button flex-1" onClick={() => client.setReady(!room!.players.find((p) => p.id === client.you)?.ready)}>
+                {room!.players.find((p) => p.id === client.you)?.ready ? t.cancelReady : t.ready}
+              </button>
+              <div className="text-sm text-emerald-200/60 self-center">{t.waitingHost}</div>
+            </div>
           )}
           <button
-            className="text-xs px-5 py-2 rounded-full border border-white/15 text-emerald-200/80 hover:bg-white/10"
+            className="cm-secondary-button"
             onClick={() => { client.leave(); onHome(); }}
           >
             {t.leave}

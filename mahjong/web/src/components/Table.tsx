@@ -1,4 +1,5 @@
 import type { Kind } from "../../../src/domain/tiles";
+import { motion } from "motion/react";
 import { TileFace } from "./Tile";
 import { Seat, River } from "./Seat";
 import { Scaled } from "./Scaled";
@@ -16,15 +17,21 @@ import type { T, Lang } from "../i18n";
 const W = 750, H = 600;
 
 export function Table({
-  seats, actingId, wildKind, doraKind, lang, t,
+  seats, actingId, wildKind, doraKind, handNumber, wallLeft, myTurn, lang, t,
 }: {
   seats: SeatView[];
   actingId: string | null;
   wildKind: Kind | null;
   doraKind: Kind | null;
+  handNumber: number;
+  wallLeft: number;
+  myTurn: boolean;
   lang: Lang;
   t: T;
 }) {
+  const actingIndex = seats.findIndex((p) => p.id === actingId);
+  const actingSeat = actingIndex >= 0 ? seats[actingIndex] : null;
+  const actingName = actingSeat ? (actingSeat.isYou ? t.you : actingSeat.name) : "—";
   const seat = (i: number) => (
     <Seat
       p={seats[i]!}
@@ -66,24 +73,28 @@ export function Table({
                 placeItems: "center",
               }}
             >
-              <div style={{ gridColumn: 2, gridRow: 1 }}><River tiles={seats[2]!.discards} dir="h" /></div>
-              <div style={{ gridColumn: 1, gridRow: 2 }}><River tiles={seats[3]!.discards} dir="v" /></div>
-              <div style={{ gridColumn: 2, gridRow: 2 }} className="flex items-center gap-1 flex-wrap justify-center">
-                {wildKind !== null && (
-                  <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg" style={{ background: "rgb(0 0 0 / 0.4)" }}>
-                    <span className="text-[8px] text-gold-300/80">{t.wild}</span>
-                    <TileFace k={wildKind} size="xs" wild />
+              <div style={{ gridColumn: 2, gridRow: 1 }}><River tiles={seats[2]!.discards} dir="h" active={actingIndex === 2} /></div>
+              <div style={{ gridColumn: 1, gridRow: 2 }}><River tiles={seats[3]!.discards} dir="v" active={actingIndex === 3} /></div>
+              <div style={{ gridColumn: 2, gridRow: 2 }} className="cm-table-center">
+                <motion.div
+                  className={`cm-turn-orbit is-seat-${Math.max(actingIndex, 0)} ${myTurn ? "is-you" : ""}`}
+                  animate={myTurn ? { scale: [1, 1.035, 1] } : undefined}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <i /><i /><i /><i />
+                  <div className="cm-center-status">
+                    <div className="cm-center-kicker">{lang === "zh" ? `第 ${handNumber} 局` : `HAND ${handNumber}`}</div>
+                    <strong>{myTurn ? (lang === "zh" ? "轮到你出牌" : "YOUR TURN") : actingName}</strong>
+                    <span>{lang === "zh" ? `牌墙余 ${wallLeft} 张` : `${wallLeft} TILES LEFT`}</span>
                   </div>
-                )}
-                {doraKind !== null && (
-                  <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg" style={{ background: "rgb(0 0 0 / 0.4)" }}>
-                    <span className="text-[8px] text-gold-300/80">{t.dora}</span>
-                    <TileFace k={doraKind} size="xs" />
-                  </div>
-                )}
+                </motion.div>
+                {(wildKind !== null || doraKind !== null) && <div className="cm-center-indicators">
+                  {wildKind !== null && <div><span>{t.wild}</span><TileFace k={wildKind} size="xs" wild /></div>}
+                  {doraKind !== null && <div><span>{t.dora}</span><TileFace k={doraKind} size="xs" /></div>}
+                </div>}
               </div>
-              <div style={{ gridColumn: 3, gridRow: 2 }}><River tiles={seats[1]!.discards} dir="v" /></div>
-              <div style={{ gridColumn: 2, gridRow: 3 }}><River tiles={seats[0]!.discards} dir="h" /></div>
+              <div style={{ gridColumn: 3, gridRow: 2 }}><River tiles={seats[1]!.discards} dir="v" active={actingIndex === 1} /></div>
+              <div style={{ gridColumn: 2, gridRow: 3 }}><River tiles={seats[0]!.discards} dir="h" active={actingIndex === 0} /></div>
             </div>
           </div>
 

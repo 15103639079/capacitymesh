@@ -10,12 +10,22 @@ import { Seat } from "./components/Seat";
 import { ActionBar } from "./components/ActionBar";
 import { DICT, localizeNotice, handDesc, type Lang, type T } from "./i18n";
 import { useNarrow } from "../useNarrow";
+import MatchSettle from "../acu/MatchSettle";
+import type { RosterPlayer } from "../acu/settlement";
 import type { EngineLike } from "./room";
+import { useGameVoice, VoiceButton } from "../voice";
 
 export interface GuandanSession {
   snap: EngineSnapshot;
   engine: EngineLike;
+  /** 好友房花名册（座位号字符串 → CapacityMesh uid）；单机无此字段，不走 ACU 结算 */
+  roster?: RosterPlayer[];
+  roomCode?: string;
+  trustedSettlement?: boolean;
 }
+
+/** 整场输赢注：赢队每人 +STAKES，输队每人 −STAKES（ACU） */
+const MATCH_STAKES = 100;
 
 function pickLargestHint(hand: CardT[], level: number): CardT | null {
   if (hand.length === 0) return null;
@@ -83,6 +93,11 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
   const selDesc = useMemo(() => describeSelection(selectedCards, snap.level, t), [selectedCards, snap.level, t]);
 
   const myTurn = snap.phase === "playing" && snap.currentTurn === snap.mySeat;
+  const voice = useGameVoice(
+    snap.phase === "matchEnd" ? `gd-done-${snap.roundNumber}-${snap.matchWinner}` : myTurn ? `gd-turn-${snap.roundNumber}-${Object.keys(snap.roundActions).length}` : "",
+    snap.phase === "matchEnd" ? (lang === "zh" ? "本场结束，请查看结算" : "Match complete. Review the result") : (lang === "zh" ? "轮到你出牌" : "Your turn"),
+    lang,
+  );
 
   // 出牌倒计时（与引擎限时同步，纯展示）
   const [timeLeft, setTimeLeft] = useState(HUMAN_TURN_MS / 1000);
@@ -149,6 +164,7 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
   }
 
   const myTeam = snap.mySeat % 2;
+  const matchWinner = snap.matchWinner; // 0=南北队 1=东西队；null=还没打完
   // 座位旋转：自己永远坐底，左/上/右 = 顺时针下家/对家/上家
   const others: number[] = [(snap.mySeat + 1) % 4, (snap.mySeat + 2) % 4, (snap.mySeat + 3) % 4];
 
@@ -166,15 +182,16 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
   const myPlay = snap.roundActions[snap.mySeat];
 
   return (
-    <div className="h-full flex flex-col items-center py-2 px-3 relative overflow-hidden">
+    <div className="cm-game-screen">
       {/* header */}
-      <header className="flex items-center gap-2.5 flex-wrap justify-center shrink-0 mb-1">
-        <h1 className="text-lg font-black tracking-widest text-gold-300">{t.title}</h1>
+      <header className="cm-game-toolbar">
+        <h1 className="cm-game-title"><span>A</span>{t.title}</h1>
         {started && (
-          <span className="text-xs text-emerald-200/60">{t.handInfo(snap.roundNumber, levelTag(snap.level))}</span>
+          <span className="cm-toolbar-meta">{t.handInfo(snap.roundNumber, levelTag(snap.level))}</span>
         )}
+        <VoiceButton enabled={voice.enabled} toggle={voice.toggle} lang={lang} />
         <button
-          className="text-xs px-3 py-1 rounded-full border border-white/15 text-emerald-200/80 hover:bg-white/10 transition"
+          className="cm-toolbar-button"
           onClick={onHome}
         >
           {t.home}
@@ -182,13 +199,13 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
         {started && (
           <>
             <button
-              className="text-xs px-3 py-1 rounded-full border border-white/15 text-emerald-200/80 hover:bg-white/10 transition"
+              className="cm-toolbar-button"
               onClick={() => engine.startMatch()}
             >
               {t.newMatch}
             </button>
             <button
-              className={`text-xs px-3 py-1 rounded-full border transition ${arranged ? "border-gold-500/60 text-gold-300 bg-white/10" : "border-white/15 text-emerald-200/80 hover:bg-white/10"}`}
+              className={`cm-toolbar-button ${arranged ? "is-active" : ""}`}
               title={t.arrange}
               onClick={() => {
                 setArranged((v) => !v);
@@ -201,7 +218,7 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
           </>
         )}
         <button
-          className="text-xs px-3 py-1 rounded-full border border-gold-500/40 text-gold-300 hover:bg-white/10 transition"
+          className="cm-toolbar-button"
           onClick={() => setLang(lang === "zh" ? "en" : "zh")}
         >
           {lang === "zh" ? "EN" : "中文"}
@@ -215,8 +232,8 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
       </header>
 
       {!started ? (
-        <main className="flex-1 w-full flex flex-col items-center justify-center gap-4 min-h-0">
-          <div className="text-6xl leading-none">🃏</div>
+        <main className="cm-game-stage flex flex-col items-center justify-center gap-4">
+          <div className="cm-game-empty-mark">A</div>
           <h2 className="text-3xl font-black tracking-widest text-gold-300">{t.title}</h2>
           <p className="text-sm text-emerald-200/60">{t.subtitle}</p>
           <p className="text-xs text-emerald-200/45 leading-5 text-center">
@@ -227,7 +244,7 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
             {t.rules3}
           </p>
           <motion.button
-            className="px-10 py-2.5 rounded-2xl text-lg font-black bg-gold-500 hover:bg-gold-400 text-slate-900 glow-gold"
+            className="cm-deal-button"
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.96 }}
             onClick={() => engine.startMatch()}
@@ -238,7 +255,7 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
       ) : (
         <>
           {/* table */}
-          <main className="flex-1 w-full min-h-0 flex flex-col items-stretch gap-1">
+          <main className="cm-game-stage flex flex-col items-stretch gap-1">
             <div className="flex justify-center shrink-0">
               <Seat info={seatInfo(others[1]!)} t={t} />
             </div>
@@ -296,7 +313,7 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
           </main>
 
           {/* footer: my play + hand + actions */}
-          <footer className="shrink-0 w-full flex flex-col items-center gap-1 pb-1">
+          <footer className="cm-game-controls">
             <div className="flex justify-center items-end" style={{ minHeight: 52 }}>
               {myPlay && <PlayedCards act={myPlay} level={snap.level} t={t} />}
             </div>
@@ -323,6 +340,22 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
               ))}
               </div>
             </div>
+            {/* 好友房真人局：整场结束 → ACU 玩家互转结算（赢队 +注 / 输队 −注） */}
+            {snap.phase === "matchEnd" && session?.roster && session.trustedSettlement && matchWinner !== null && (
+              <div className="flex justify-center mt-1">
+                <MatchSettle
+                  nets={[0, 1, 2, 3].map((seat) => ({
+                    id: String(seat),
+                    name: nameOf(seat),
+                    delta: seat % 2 === matchWinner ? MATCH_STAKES : -MATCH_STAKES,
+                  }))}
+                  roster={session.roster}
+                  seed={`guandan-${session.roomCode ?? "local"}-m${snap.teamLevels[0]}-${snap.teamLevels[1]}`}
+                  memo={`guandan room ${session.roomCode ?? "-"} match ${snap.teamLevels[0]}:${snap.teamLevels[1]}`}
+                  lang={lang}
+                />
+              </div>
+            )}
             <ActionBar
               phase={snap.phase}
               tributePending={tributePending}
