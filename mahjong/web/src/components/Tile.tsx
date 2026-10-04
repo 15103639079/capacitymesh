@@ -22,7 +22,7 @@ export function tileSrc(k: Kind): string {
 }
 
 export function TileFace({
-  k, size = "md", dim, wild, selected, drawn, latest, onClick, delay = 0,
+  k, size = "md", dim, wild, selected, drawn, latest, onClick, delay = 0, lang = "zh",
 }: {
   k: Kind;
   size?: TileSize;
@@ -33,6 +33,7 @@ export function TileFace({
   latest?: boolean;
   onClick?: () => void;
   delay?: number;
+  lang?: "zh" | "en";
 }) {
   const s = SIZE[size];
   return (
@@ -45,11 +46,11 @@ export function TileFace({
       whileHover={onClick ? { y: -5, scale: 1.06 } : undefined}
       whileTap={onClick ? { scale: 0.93 } : undefined}
       onClick={onClick}
-      title={tileLabel(k, "zh")}
+      title={tileLabel(k, lang)}
     >
       <img
         src={tileSrc(k)}
-        alt={tileLabel(k, "zh")}
+        alt={tileLabel(k, lang)}
         draggable={false}
         className="w-full h-full select-none pointer-events-none"
         style={{ filter: "drop-shadow(0 1px 2px rgb(0 0 0 / 0.35))" }}

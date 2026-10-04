@@ -89,8 +89,8 @@ export function ActionBar({
             onClick={() => act({ type: "chi", pair })}
           >
             <span className="text-sm font-black">{t.chi} {src}</span>
-            <TileFace k={pair[0]} size="xs" />
-            <TileFace k={pair[1]} size="xs" />
+            <TileFace k={pair[0]} size="xs" lang={lang} />
+            <TileFace k={pair[1]} size="xs" lang={lang} />
           </button>
         ))}
         <Btn label={t.pass} onClick={() => act({ type: "pass" })} />

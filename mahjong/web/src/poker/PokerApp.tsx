@@ -6,7 +6,7 @@ import { Seat } from "./components/Seat";
 import { ActionBar } from "./components/ActionBar";
 import { WinnerOverlay } from "./components/WinnerOverlay";
 import { StrengthHud } from "./components/StrengthHud";
-import { DICT, localizeLog, type Lang } from "./i18n";
+import { DICT, localizeLog, localizePlayerName, type Lang } from "./i18n";
 import MatchSettle from "../acu/MatchSettle";
 import type { RosterPlayer } from "../acu/settlement";
 import { useGameVoiceEvents, VoiceButton, type VoiceCue } from "../voice";
@@ -32,16 +32,17 @@ function pokerLogCue(line: string, key: string, lang: Lang): VoiceCue | null {
   }
   const action = line.match(/^(.*) (fold|check|call|raise|all-in)(?: (\d+))?$/);
   if (action) {
-    const [, name, kind, amount] = action;
+    const [, rawName, kind, amount] = action;
+    const name = localizePlayerName(rawName!, lang);
     const zhAction: Record<string, string> = { fold: "弃牌", check: "过牌", call: "跟注", raise: "加注", "all-in": "全下" };
     const enAction: Record<string, string> = { fold: "folds", check: "checks", call: "calls", raise: "raises", "all-in": "is all in" };
     const sound = kind === "fold" || kind === "check" ? "pass" : kind === "all-in" ? "bomb" : kind === "raise" ? "call" : "card";
     return { key, sound, text: zh ? `${name}${zhAction[kind]}${amount ? amount : ""}` : `${name} ${enAction[kind]}${amount ? ` ${amount}` : ""}` };
   }
   const foldWin = line.match(/^(.*) wins (\d+) \(fold\)$/);
-  if (foldWin) return { key, sound: "win", interrupt: true, text: zh ? `${foldWin[1]}赢得${foldWin[2]}` : `${foldWin[1]} wins ${foldWin[2]}` };
+  if (foldWin) return { key, sound: "win", interrupt: true, text: zh ? `${localizePlayerName(foldWin[1]!, lang)}赢得${foldWin[2]}` : `${localizePlayerName(foldWin[1]!, lang)} wins ${foldWin[2]}` };
   const award = line.match(/^(.*) receives (\d+)/);
-  if (award) return { key, sound: "win", interrupt: true, text: zh ? `${award[1]}赢得${award[2]}` : `${award[1]} receives ${award[2]}` };
+  if (award) return { key, sound: "win", interrupt: true, text: zh ? `${localizePlayerName(award[1]!, lang)}赢得${award[2]}` : `${localizePlayerName(award[1]!, lang)} receives ${award[2]}` };
   return null;
 }
 
@@ -58,7 +59,7 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
     const start = Math.max(0, ui.log.length - 3);
     const logCues = ui.log.slice(start).map((line, index) => pokerLogCue(line, `poker-log-${ui.handNumber}-${ui.logOffset + start + index}-${line}`, lang));
     const turnCue: VoiceCue | null = myTurn
-      ? { key: `poker-turn-${ui.handNumber}-${ui.street}-${ui.pot}-${ui.prompt?.playerId}`, sound: "turn", text: lang === "zh" ? `轮到你行动，底池${ui.pot}` : `Your turn. Pot ${ui.pot}` }
+      ? { key: `poker-turn-${ui.handNumber}-${ui.street}-${ui.pot}-${ui.prompt?.playerId}`, sound: "turn", text: lang === "zh" ? `轮到你行动，底池${ui.pot}` : `Your turn. Pot ${ui.pot}`, replayOnMount: true }
       : null;
     return [...logCues, turnCue];
   }, [lang, myTurn, ui]);
@@ -99,7 +100,7 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
         >
           {lang === "zh" ? "EN" : "中文"}
         </button>
-        <VoiceButton enabled={voice.enabled} toggle={voice.toggle} lang={lang} />
+        <VoiceButton mode={voice.mode} toggle={voice.toggle} lang={lang} />
       </header>
 
       {/* table */}
@@ -112,11 +113,12 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
               index={rel(i)}
               acting={ui.phase === "acting" && ui.prompt?.playerId === p.id}
               winAmount={ui.result?.awards.find((a) => a.playerId === p.id)?.amount}
+              lang={lang}
               t={t}
             />
           ))}
           {ui.phase === "done" && ui.result && (
-            <WinnerOverlay result={ui.result} players={ui.players} onNext={() => engine.startHand()} t={t} />
+            <WinnerOverlay result={ui.result} players={ui.players} onNext={() => engine.startHand()} lang={lang} t={t} />
           )}
         </Table>
       </main>

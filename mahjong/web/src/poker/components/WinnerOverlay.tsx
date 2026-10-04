@@ -4,18 +4,18 @@ import type { UIState } from "../game";
 import { HUMAN } from "../game";
 import { seatPos } from "./Seat";
 import { ChipStack } from "./ChipStack";
-import type { T } from "../i18n";
+import { localizePlayerName, type Lang, type T } from "../i18n";
 
 export function WinnerOverlay({
-  result, players, onNext, t,
+  result, players, onNext, lang, t,
 }: {
-  result: HandResult; players: UIState["players"]; onNext: () => void; t: T;
+  result: HandResult; players: UIState["players"]; onNext: () => void; lang: Lang; t: T;
 }) {
   const winners = result.awards.map((a) => {
     const p = players.find((x) => x.id === a.playerId);
     return {
       ...a,
-      name: a.playerId === HUMAN ? t.you : (p?.name ?? a.playerId),
+      name: a.playerId === HUMAN ? t.you : localizePlayerName(p?.name ?? a.playerId, lang),
       pos: seatPos(Math.max(0, players.findIndex((x) => x.id === a.playerId))),
     };
   });

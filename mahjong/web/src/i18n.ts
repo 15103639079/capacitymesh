@@ -229,6 +229,16 @@ const en: typeof zh = {
 export const DICT: Record<Lang, typeof zh> = { zh, en };
 export type T = typeof zh;
 
+const PLAYER_NAMES: Record<Lang, Record<string, string>> = {
+  zh: { You: "你", Lin: "林", Chen: "陈", Wang: "王" },
+  en: { "你": "You", "林": "Lin", "陈": "Chen", "王": "Wang" },
+};
+
+/** Translate only the built-in table names; real player nicknames stay untouched. */
+export function localizePlayerName(name: string, lang: Lang): string {
+  return PLAYER_NAMES[lang][name] ?? name;
+}
+
 /** Log line soft-localization (action tokens → zh). */
 const LOG_ZH: [RegExp, string][] = [
   [/\bvoid=/g, "定缺="],
@@ -248,6 +258,9 @@ const LOG_ZH: [RegExp, string][] = [
 ];
 export function localizeLog(line: string, lang: Lang): string {
   let s = line;
+  for (const [name, localized] of Object.entries(PLAYER_NAMES[lang])) {
+    s = s.replace(new RegExp(`\\b${name}\\b`, "g"), localized);
+  }
   if (lang === "zh") for (const [re, rep] of LOG_ZH) s = s.replace(re, rep);
   return s;
 }

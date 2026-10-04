@@ -75,6 +75,16 @@ const en: typeof zh = {
 export const DICT: Record<Lang, typeof zh> = { zh, en };
 export type T = typeof zh;
 
+const PLAYER_NAMES: Record<Lang, Record<string, string>> = {
+  zh: { You: "你", Bob: "鲍勃", Carol: "卡萝", Dave: "戴夫", Eve: "伊芙", Frank: "弗兰克" },
+  en: { "你": "You", "鲍勃": "Bob", "卡萝": "Carol", "戴夫": "Dave", "伊芙": "Eve", "弗兰克": "Frank" },
+};
+
+/** Translate only the built-in table names; real player nicknames stay untouched. */
+export function localizePlayerName(name: string, lang: Lang): string {
+  return PLAYER_NAMES[lang][name] ?? name;
+}
+
 const LOG_ZH: [RegExp, string][] = [
   [/\bfold\b/g, "弃牌"],
   [/\bcheck\b/g, "过牌"],
@@ -87,7 +97,10 @@ const LOG_ZH: [RegExp, string][] = [
 
 /** Localize engine log line (names are English tokens; action words translated in zh). */
 export function localizeLog(line: string, lang: Lang): string {
-  let s = line.replace(/You/g, DICT[lang].you);
+  let s = line;
+  for (const [name, localized] of Object.entries(PLAYER_NAMES[lang])) {
+    s = s.replace(new RegExp(`\\b${name}\\b`, "g"), localized);
+  }
   if (lang === "zh") for (const [re, rep] of LOG_ZH) s = s.replace(re, rep);
   return s;
 }

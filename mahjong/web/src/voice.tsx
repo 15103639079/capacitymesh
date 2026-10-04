@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const STORAGE_KEY = "cm-game-voice";
+const MODES = ["full", "sfx", "off"] as const;
+export type VoiceMode = typeof MODES[number];
 
 export type SoundCue = "tile" | "card" | "pass" | "call" | "turn" | "deal" | "bomb" | "win" | "alert";
 
@@ -9,9 +11,17 @@ export interface VoiceCue {
   text?: string;
   sound?: SoundCue;
   interrupt?: boolean;
+  replayOnMount?: boolean;
 }
 
 let audioContext: AudioContext | null = null;
+let speechQueueDepth = 0;
+let voiceCatalog: SpeechSynthesisVoice[] = [];
+
+function storedMode(value = localStorage.getItem(STORAGE_KEY)): VoiceMode {
+  if (value === "on") return "full";
+  return MODES.includes(value as VoiceMode) ? value as VoiceMode : "full";
+}
 
 function context() {
   if (!audioContext) {
@@ -26,6 +36,12 @@ if (typeof document !== "undefined") {
   const unlock = () => { void context()?.resume(); };
   document.addEventListener("pointerdown", unlock, { once: true, capture: true });
   document.addEventListener("keydown", unlock, { once: true, capture: true });
+}
+
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  const refreshVoices = () => { voiceCatalog = window.speechSynthesis.getVoices(); };
+  refreshVoices();
+  window.speechSynthesis.addEventListener?.("voiceschanged", refreshVoices);
 }
 
 function tone(ctx: AudioContext, at: number, frequency: number, duration: number, volume: number, type: OscillatorType = "sine", endFrequency = frequency) {
@@ -110,7 +126,8 @@ function preferredVoice(lang: "zh" | "en") {
   const preferred = lang === "zh"
     ? ["Xiaoxiao", "Tingting", "Meijia", "Sinji", "Google 普通话", "Chinese"]
     : ["Ava", "Samantha", "Serena", "Daniel", "Google US English", "English"];
-  return (window.speechSynthesis?.getVoices() ?? [])
+  const voices = voiceCatalog.length ? voiceCatalog : (window.speechSynthesis?.getVoices() ?? []);
+  return voices
     .filter((voice) => voice.lang.toLowerCase().startsWith(wanted))
     .sort((a, b) => {
       const score = (voice: SpeechSynthesisVoice) => {
@@ -123,46 +140,76 @@ function preferredVoice(lang: "zh" | "en") {
 
 function speak(text: string, lang: "zh" | "en", interrupt = false) {
   if (!("speechSynthesis" in window) || !text) return;
-  if (interrupt) window.speechSynthesis.cancel();
+  if (interrupt || speechQueueDepth >= 4) {
+    window.speechSynthesis.cancel();
+    speechQueueDepth = 0;
+  }
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = lang === "zh" ? "zh-CN" : "en-US";
   utterance.voice = preferredVoice(lang) ?? null;
   utterance.rate = lang === "zh" ? 1.04 : 1.02;
   utterance.pitch = 1.02;
   utterance.volume = 0.86;
+  speechQueueDepth += 1;
+  const completed = () => { speechQueueDepth = Math.max(0, speechQueueDepth - 1); };
+  utterance.onend = completed;
+  utterance.onerror = completed;
   window.speechSynthesis.speak(utterance);
 }
 
 export function useGameVoiceEvents(cues: Array<VoiceCue | null | undefined>, lang: "zh" | "en") {
-  const [enabled, setEnabled] = useState(() => localStorage.getItem(STORAGE_KEY) !== "off");
+  const [mode, setMode] = useState<VoiceMode>(() => storedMode());
   const seen = useRef<string[]>([]);
+  const firstPass = useRef(true);
+  const activeLanguage = useRef(lang);
   const signature = cues.map((cue) => cue?.key ?? "").join("|");
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off");
-    if (!enabled) window.speechSynthesis?.cancel();
-  }, [enabled]);
+    localStorage.setItem(STORAGE_KEY, mode);
+    if (mode !== "full") {
+      window.speechSynthesis?.cancel();
+      speechQueueDepth = 0;
+    }
+  }, [mode]);
 
   useEffect(() => {
-    const fresh = cues.filter((cue): cue is VoiceCue => Boolean(cue?.key) && !seen.current.includes(cue!.key));
-    for (const cue of fresh) {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY) setMode(storedMode(event.newValue));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  useEffect(() => {
+    if (activeLanguage.current === lang) return;
+    activeLanguage.current = lang;
+    window.speechSynthesis?.cancel();
+    speechQueueDepth = 0;
+  }, [lang]);
+
+  useEffect(() => {
+    const unseen = cues.filter((cue): cue is VoiceCue => Boolean(cue?.key) && !seen.current.includes(cue!.key));
+    const fresh = firstPass.current ? unseen.filter((cue) => cue.replayOnMount) : unseen;
+    firstPass.current = false;
+    for (const cue of unseen) {
       seen.current.push(cue.key);
       if (seen.current.length > 80) seen.current.shift();
     }
-    if (!enabled) return;
+    if (mode === "off") return;
     for (const cue of fresh) {
       playSound(cue.sound);
-      if (cue.text) speak(cue.text, lang, cue.interrupt);
+      if (mode === "full" && cue.text) speak(cue.text, lang, cue.interrupt);
     }
   // cue content is represented by signature; depending on the array itself would replay on every render.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, lang, signature]);
+  }, [lang, mode, signature]);
 
   return {
-    enabled,
+    mode,
+    enabled: mode !== "off",
     toggle: () => {
       void context()?.resume();
-      setEnabled((value) => !value);
+      setMode((current) => MODES[(MODES.indexOf(current) + 1) % MODES.length]!);
     },
   };
 }
@@ -171,10 +218,14 @@ export function useGameVoice(cueKey: string, text: string, lang: "zh" | "en", so
   return useGameVoiceEvents(cueKey ? [{ key: cueKey, text, sound }] : [], lang);
 }
 
-export function VoiceButton({ enabled, toggle, lang }: { enabled: boolean; toggle: () => void; lang: "zh" | "en" }) {
+export function VoiceButton({ mode, toggle, lang }: { mode: VoiceMode; toggle: () => void; lang: "zh" | "en" }) {
+  const labels = lang === "zh"
+    ? { full: "完整播报", sfx: "仅音效", off: "静音" }
+    : { full: "Full voice", sfx: "Sounds only", off: "Muted" };
+  const icons = { full: "🔊", sfx: "♪", off: "🔇" };
   return (
-    <button className={`cm-toolbar-button ${enabled ? "is-accent" : ""}`} onClick={toggle} title={lang === "zh" ? "动作语音与牌桌音效" : "Action voice and table sounds"}>
-      {enabled ? "🔊" : "🔇"} {lang === "zh" ? "牌桌语音" : "Table voice"}
+    <button className={`cm-toolbar-button ${mode === "full" ? "is-accent" : mode === "sfx" ? "is-active" : ""}`} onClick={toggle} title={lang === "zh" ? "依次切换：完整播报、仅音效、静音" : "Cycle full voice, sounds only, and muted"} aria-label={`${lang === "zh" ? "牌桌声音" : "Table audio"} · ${labels[mode]}`}>
+      {icons[mode]} {labels[mode]}
     </button>
   );
 }

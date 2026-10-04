@@ -1,13 +1,13 @@
 import { motion } from "motion/react";
 import { TileFace, TileBack } from "./Tile";
 import type { SeatView } from "../game";
-import type { T, Lang } from "../i18n";
+import { localizePlayerName, type T, type Lang } from "../i18n";
 
 const VOID_ZH: Record<string, string> = { pin: "筒", man: "万", sou: "条" };
 const VOID_EN: Record<string, string> = { pin: "Pin", man: "Man", sou: "Sou" };
 
 function Nameplate({ p, acting, lang, t }: { p: SeatView; acting: boolean; lang: Lang; t: T }) {
-  const name = p.isYou ? t.you : p.name;
+  const name = p.isYou ? t.you : localizePlayerName(p.name, lang);
   return (
     <motion.div
       animate={acting ? { scale: [1, 1.05, 1] } : {}}
@@ -30,7 +30,7 @@ function Nameplate({ p, acting, lang, t }: { p: SeatView; acting: boolean; lang:
           {p.riichi && <span className="px-0.5 rounded bg-rose-500/40 text-rose-100 text-[8px] font-bold shrink-0">{t.riichiOn}</span>}
           {p.baoRisk && <span className="px-0.5 rounded bg-orange-500/50 text-orange-100 text-[8px] font-black shrink-0">{t.bao}</span>}
           {p.baoWarn && <span className="px-0.5 rounded bg-amber-500/40 text-amber-100 text-[8px] font-black shrink-0">{t.baoWarn}</span>}
-          {p.baoOwnerName && <span className="px-0.5 rounded bg-orange-600/60 text-orange-50 text-[8px] font-black shrink-0">{t.baoTo(p.baoOwnerName)}</span>}
+          {p.baoOwnerName && <span className="px-0.5 rounded bg-orange-600/60 text-orange-50 text-[8px] font-black shrink-0">{t.baoTo(localizePlayerName(p.baoOwnerName, lang))}</span>}
           {p.won && <span className="px-0.5 rounded bg-emerald-500/40 text-emerald-100 text-[8px] font-bold shrink-0">{t.hu}</span>}
         </div>
         <div className="text-[11px] text-gold-300 font-bold flex items-center gap-1">
@@ -42,7 +42,7 @@ function Nameplate({ p, acting, lang, t }: { p: SeatView; acting: boolean; lang:
 }
 
 /** Melds wrap onto ≤2 rows inside the 156px seat column (2 gangs/row worst case). */
-function Melds({ melds }: { melds: SeatView["melds"] }) {
+function Melds({ melds, lang }: { melds: SeatView["melds"]; lang: Lang }) {
   if (melds.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-[3px] shrink-0 max-w-full justify-center">
@@ -50,12 +50,12 @@ function Melds({ melds }: { melds: SeatView["melds"] }) {
         <div key={i} className="flex flex-col items-center gap-[1px]">
           <div className="flex gap-[1px] px-[3px] py-[2px] rounded bg-black/40 border border-white/10">
             {m.tiles.map((k, j) => (
-              <TileFace key={`${k}-${j}`} k={k} size="xs" />
+              <TileFace key={`${k}-${j}`} k={k} size="xs" lang={lang} />
             ))}
           </div>
           {/* 包三道·指名：标出这副露是谁打的牌 */}
           {m.fromName && (
-            <span className="text-[8px] leading-none text-amber-200/70 font-bold">←{m.fromName}</span>
+            <span className="text-[8px] leading-none text-amber-200/70 font-bold">←{localizePlayerName(m.fromName, lang)}</span>
           )}
         </div>
       ))}
@@ -64,13 +64,13 @@ function Melds({ melds }: { melds: SeatView["melds"] }) {
 }
 
 /** 补花区：花牌明牌拿上来摆在自家名下（xs 面牌，最多 8 张一行内放下） */
-function Flowers({ flowers }: { flowers: SeatView["flowers"] }) {
+function Flowers({ flowers, lang }: { flowers: SeatView["flowers"]; lang: Lang }) {
   if (flowers.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-[1px] px-[3px] py-[2px] rounded bg-amber-500/15 border border-amber-400/20 max-w-full justify-center shrink-0">
       <span className="text-[8px] leading-[19px] text-amber-200/80 font-black mr-0.5">✿</span>
       {flowers.map((k, i) => (
-        <TileFace key={`${k}-${i}`} k={k} size="xs" />
+        <TileFace key={`${k}-${i}`} k={k} size="xs" lang={lang} />
       ))}
     </div>
   );
@@ -88,8 +88,8 @@ export function Seat({
     <div className="flex flex-col items-center gap-1 max-w-full">
       {index === 0 ? (
         <>
-          <Melds melds={p.melds} />
-          <Flowers flowers={p.flowers} />
+          <Melds melds={p.melds} lang={lang} />
+          <Flowers flowers={p.flowers} lang={lang} />
           <Nameplate p={p} acting={acting} lang={lang} t={t} />
         </>
       ) : (
@@ -100,8 +100,8 @@ export function Seat({
             ))}
           </div>
           <Nameplate p={p} acting={acting} lang={lang} t={t} />
-          <Melds melds={p.melds} />
-          <Flowers flowers={p.flowers} />
+          <Melds melds={p.melds} lang={lang} />
+          <Flowers flowers={p.flowers} lang={lang} />
         </>
       )}
     </div>
@@ -109,7 +109,7 @@ export function Seat({
 }
 
 /** Discard river — `h`: 6-wide rows; `v`: 6-tall columns (side seats). */
-export function River({ tiles, dir = "h", active = false }: { tiles: number[]; dir?: "h" | "v"; active?: boolean }) {
+export function River({ tiles, dir = "h", active = false, lang = "zh" }: { tiles: number[]; dir?: "h" | "v"; active?: boolean; lang?: Lang }) {
   return (
     <div
       className={`grid gap-[1px] ${active ? "cm-river-active" : ""}`}
@@ -121,7 +121,7 @@ export function River({ tiles, dir = "h", active = false }: { tiles: number[]; d
     >
       {tiles.map((k, i) => (
         <div key={`${k}-${i}`} className={i === tiles.length - 1 ? "cm-latest-discard" : ""}>
-          <TileFace k={k} size="xs" latest={i === tiles.length - 1} />
+          <TileFace k={k} size="xs" latest={i === tiles.length - 1} lang={lang} />
         </div>
       ))}
     </div>

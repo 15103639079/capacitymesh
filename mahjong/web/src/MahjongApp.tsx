@@ -6,7 +6,7 @@ import { ActionBar } from "./components/ActionBar";
 import { ResultOverlay } from "./components/ResultOverlay";
 import { RuleSettings } from "./components/RuleSettings";
 import { TileFace } from "./components/Tile";
-import { DICT, localizeLog, type Lang } from "./i18n";
+import { DICT, localizeLog, localizePlayerName, type Lang } from "./i18n";
 import { useNarrow } from "./useNarrow";
 import MatchSettle from "./acu/MatchSettle";
 import type { RosterPlayer } from "./acu/settlement";
@@ -26,8 +26,7 @@ export interface MahjongSession {
 }
 
 function spokenName(name: string, lang: Lang) {
-  if (name === "You" || name === "你") return lang === "zh" ? "你" : "You";
-  return name;
+  return localizePlayerName(name, lang);
 }
 
 function mahjongLogCue(line: string, key: string, lang: Lang, ui: UIState): VoiceCue | null {
@@ -53,7 +52,9 @@ function mahjongLogCue(line: string, key: string, lang: Lang, ui: UIState): Voic
   if (line.includes(" bao-decline")) return { key, sound: "pass", text: zh ? `${name}暂不报牌` : `${name} declines the declaration` };
   if (line.includes(" void=")) {
     const suit = line.split("void=")[1];
-    const suitName = zh ? ({ man: "万", pin: "筒", sou: "条" }[suit] ?? suit) : suit;
+    const suitName = zh
+      ? (({ man: "万", pin: "筒", sou: "条" } as Record<string, string>)[suit] ?? suit)
+      : (({ man: "characters", pin: "dots", sou: "bamboo" } as Record<string, string>)[suit] ?? suit);
     return { key, sound: "card", text: zh ? `${name}定缺${suitName}` : `${name} sets void suit ${suitName}` };
   }
   return null;
@@ -90,9 +91,10 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
           text: ui.prompt.playerId === ui.myId
             ? (lang === "zh" ? `你摸${tileLabel(ui.prompt.drawn, lang)}` : `You draw ${tileLabel(ui.prompt.drawn, lang)}`)
             : (lang === "zh" ? `${spokenName(ui.seats.find((seat) => seat.id === ui.prompt?.playerId)?.name ?? "", lang)}摸牌` : `${spokenName(ui.seats.find((seat) => seat.id === ui.prompt?.playerId)?.name ?? "", lang)} draws`),
+          replayOnMount: ui.prompt.playerId === ui.myId,
         }
       : null;
-    const turnCue: VoiceCue | null = myTurn && !drawCue ? { key: `mj-turn-${ui.handNumber}-${ui.wallLeft}-${ui.logOffset + ui.log.length}`, sound: "turn", text: lang === "zh" ? "轮到你出牌" : "Your turn" } : null;
+    const turnCue: VoiceCue | null = myTurn && !drawCue ? { key: `mj-turn-${ui.handNumber}-${ui.wallLeft}-${ui.logOffset + ui.log.length}`, sound: "turn", text: lang === "zh" ? "轮到你出牌" : "Your turn", replayOnMount: true } : null;
     const resultCue: VoiceCue | null = ui.phase === "done" && ui.result?.draw
       ? { key: `mj-draw-end-${ui.handNumber}`, sound: "alert", interrupt: true, text: lang === "zh" ? "本局流局" : "Drawn hand" }
       : null;
@@ -173,7 +175,7 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
         >
           {t.langBtn}
         </button>
-        <VoiceButton enabled={voice.enabled} toggle={voice.toggle} lang={lang} />
+        <VoiceButton mode={voice.mode} toggle={voice.toggle} lang={lang} />
       </header>
 
       {/* table */}
@@ -207,7 +209,7 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
             baoMelds={ui.rules.baoMelds ?? 3}
             nameOf={(id) => {
               const s = ui.seats.find((x) => x.id === id);
-              return s ? (s.isYou ? t.you : s.name) : id;
+              return s ? (s.isYou ? t.you : localizePlayerName(s.name, lang)) : id;
             }}
           />
         ) : ui.phase === "idle" ? (
@@ -237,7 +239,7 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
               >
                 <span className="text-[10px] font-black text-amber-300">{t.buHua}</span>
                 {drewFlowers.map((k, i) => (
-                  <TileFace key={`f${k}-${i}`} k={k} size="xs" delay={i * 0.06} />
+                  <TileFace key={`f${k}-${i}`} k={k} size="xs" delay={i * 0.06} lang={lang} />
                 ))}
               </motion.div>
             )}
@@ -254,6 +256,7 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
                   drawn={c.drawn}
                   onClick={myTurn ? () => onDiscard(c.k) : undefined}
                   delay={i * 0.015}
+                  lang={lang}
                 />
               </div>
             ))}

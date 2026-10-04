@@ -41,9 +41,10 @@ function pickSmallestReturn(hand: CardT[], level: number): CardT | null {
 }
 
 function guandanHistoryCue(entry: HistoryEntry, snap: EngineSnapshot, lang: Lang, t: T): VoiceCue | null {
-  const names = snap.playerNames ?? ["你", "西家", "北家", "东家"];
-  const seat = names.findIndex((name) => entry.message.startsWith(name));
-  const name = seat === snap.mySeat ? (lang === "zh" ? "你" : "You") : (names[seat] ?? "Player");
+  const sourceNames = snap.playerNames ?? ["你", "西家", "北家", "东家"];
+  const seat = sourceNames.findIndex((name) => entry.message.startsWith(name));
+  const displayNames = snap.playerNames ?? t.seatNames;
+  const name = seat === snap.mySeat ? t.seatNames[0] : (displayNames[seat] ?? (lang === "zh" ? "玩家" : "Player"));
   const key = `gd-history-${snap.roundNumber}-${entry.id}`;
   if (entry.kind === "play") {
     const action = seat >= 0 ? snap.roundActions[seat] : undefined;
@@ -56,8 +57,16 @@ function guandanHistoryCue(entry: HistoryEntry, snap: EngineSnapshot, lang: Lang
   if (entry.kind === "tribute") return { key, sound: "call", text: lang === "zh" ? entry.message : `${name} pays tribute` };
   if (entry.kind === "return") return { key, sound: "call", text: lang === "zh" ? entry.message : `${name} returns tribute` };
   if (entry.kind === "finish") return { key, sound: "win", text: lang === "zh" ? entry.message : `${name} finishes` };
-  if (entry.kind === "round") return { key, sound: entry.message.includes("赢得整场") ? "win" : "deal", interrupt: entry.message.includes("赢得整场"), text: localizeNotice(entry.message, lang) };
-  if (entry.kind === "info") return { key, sound: "alert", text: localizeNotice(entry.message, lang) };
+  if (entry.kind === "round") {
+    if (lang === "zh") return { key, sound: entry.message.includes("赢得整场") ? "win" : "deal", interrupt: entry.message.includes("赢得整场"), text: entry.message };
+    const roundStart = entry.message.match(/第 (\d+) 局开始 · 级牌 ([^ ·]+)/);
+    const text = entry.message.includes("赢得整场") ? "Match complete"
+      : entry.message.includes("已到 A") ? "Ace level reached. Win one more round to finish"
+        : entry.message.startsWith("本局排名") ? "Round complete"
+          : roundStart ? `Round ${roundStart[1]}. Level ${roundStart[2]}` : "Round update";
+    return { key, sound: entry.message.includes("赢得整场") ? "win" : "deal", interrupt: entry.message.includes("赢得整场"), text };
+  }
+  if (entry.kind === "info") return { key, sound: "alert", text: lang === "zh" ? entry.message : "Game notice" };
   return null;
 }
 
@@ -121,12 +130,12 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
     const historyCues = snap.history.slice(-3).map((entry) => guandanHistoryCue(entry, snap, lang, t));
     const latestHistory = snap.history[snap.history.length - 1];
     const turnCue: VoiceCue | null = myTurn
-      ? { key: `gd-turn-${snap.roundNumber}-${snap.currentTurn}-${latestHistory?.id ?? 0}`, sound: "turn", text: lang === "zh" ? "轮到你出牌" : "Your turn" }
+      ? { key: `gd-turn-${snap.roundNumber}-${snap.currentTurn}-${latestHistory?.id ?? 0}`, sound: "turn", text: lang === "zh" ? "轮到你出牌" : "Your turn", replayOnMount: true }
       : null;
     const tributeCue: VoiceCue | null = tributePending
-      ? { key: `gd-tribute-${snap.roundNumber}-${snap.pendingTributes.find((item) => item.from === snap.mySeat)?.to}`, sound: "alert", text: lang === "zh" ? "请选择最大的牌进贡" : "Choose your highest card for tribute" }
+      ? { key: `gd-tribute-${snap.roundNumber}-${snap.pendingTributes.find((item) => item.from === snap.mySeat)?.to}`, sound: "alert", text: lang === "zh" ? "请选择最大的牌进贡" : "Choose your highest card for tribute", replayOnMount: true }
       : returnPending
-        ? { key: `gd-return-${snap.roundNumber}-${snap.pendingReturns.find((item) => item.from === snap.mySeat)?.to}`, sound: "alert", text: lang === "zh" ? "请选择十及以下的牌还贡" : "Choose a card ten or lower to return" }
+        ? { key: `gd-return-${snap.roundNumber}-${snap.pendingReturns.find((item) => item.from === snap.mySeat)?.to}`, sound: "alert", text: lang === "zh" ? "请选择十及以下的牌还贡" : "Choose a card ten or lower to return", replayOnMount: true }
         : null;
     return [...historyCues, tributeCue, turnCue];
   }, [lang, myTurn, returnPending, snap, t, tributePending]);
@@ -220,7 +229,7 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
         {started && (
           <span className="cm-toolbar-meta">{t.handInfo(snap.roundNumber, levelTag(snap.level))}</span>
         )}
-        <VoiceButton enabled={voice.enabled} toggle={voice.toggle} lang={lang} />
+        <VoiceButton mode={voice.mode} toggle={voice.toggle} lang={lang} />
         <button
           className="cm-toolbar-button"
           onClick={onHome}

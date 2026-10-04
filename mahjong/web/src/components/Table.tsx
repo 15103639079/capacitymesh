@@ -4,7 +4,7 @@ import { TileFace } from "./Tile";
 import { Seat, River } from "./Seat";
 import { Scaled } from "./Scaled";
 import type { SeatView } from "../game";
-import type { T, Lang } from "../i18n";
+import { localizePlayerName, type T, type Lang } from "../i18n";
 
 /**
  * Fixed 750×600 design canvas, scaled to fit any viewport (see Scaled).
@@ -31,7 +31,7 @@ export function Table({
 }) {
   const actingIndex = seats.findIndex((p) => p.id === actingId);
   const actingSeat = actingIndex >= 0 ? seats[actingIndex] : null;
-  const actingName = actingSeat ? (actingSeat.isYou ? t.you : actingSeat.name) : "—";
+  const actingName = actingSeat ? (actingSeat.isYou ? t.you : localizePlayerName(actingSeat.name, lang)) : "—";
   const seat = (i: number) => (
     <Seat
       p={seats[i]!}
@@ -73,8 +73,8 @@ export function Table({
                 placeItems: "center",
               }}
             >
-              <div style={{ gridColumn: 2, gridRow: 1 }}><River tiles={seats[2]!.discards} dir="h" active={actingIndex === 2} /></div>
-              <div style={{ gridColumn: 1, gridRow: 2 }}><River tiles={seats[3]!.discards} dir="v" active={actingIndex === 3} /></div>
+              <div style={{ gridColumn: 2, gridRow: 1 }}><River tiles={seats[2]!.discards} dir="h" active={actingIndex === 2} lang={lang} /></div>
+              <div style={{ gridColumn: 1, gridRow: 2 }}><River tiles={seats[3]!.discards} dir="v" active={actingIndex === 3} lang={lang} /></div>
               <div style={{ gridColumn: 2, gridRow: 2 }} className="cm-table-center">
                 <motion.div
                   className={`cm-turn-orbit is-seat-${Math.max(actingIndex, 0)} ${myTurn ? "is-you" : ""}`}
@@ -89,12 +89,12 @@ export function Table({
                   </div>
                 </motion.div>
                 {(wildKind !== null || doraKind !== null) && <div className="cm-center-indicators">
-                  {wildKind !== null && <div><span>{t.wild}</span><TileFace k={wildKind} size="xs" wild /></div>}
-                  {doraKind !== null && <div><span>{t.dora}</span><TileFace k={doraKind} size="xs" /></div>}
+                  {wildKind !== null && <div><span>{t.wild}</span><TileFace k={wildKind} size="xs" wild lang={lang} /></div>}
+                  {doraKind !== null && <div><span>{t.dora}</span><TileFace k={doraKind} size="xs" lang={lang} /></div>}
                 </div>}
               </div>
-              <div style={{ gridColumn: 3, gridRow: 2 }}><River tiles={seats[1]!.discards} dir="v" active={actingIndex === 1} /></div>
-              <div style={{ gridColumn: 2, gridRow: 3 }}><River tiles={seats[0]!.discards} dir="h" active={actingIndex === 0} /></div>
+              <div style={{ gridColumn: 3, gridRow: 2 }}><River tiles={seats[1]!.discards} dir="v" active={actingIndex === 1} lang={lang} /></div>
+              <div style={{ gridColumn: 2, gridRow: 3 }}><River tiles={seats[0]!.discards} dir="h" active={actingIndex === 0} lang={lang} /></div>
             </div>
           </div>
 

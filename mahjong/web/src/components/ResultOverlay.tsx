@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import type { HandResult } from "../../../src/engine/gamestate";
 import { tileLabel } from "../../../src/domain/tiles";
-import type { T, Lang } from "../i18n";
+import { localizePlayerName, type T, type Lang } from "../i18n";
 import type { SeatView } from "../game";
 
 export function ResultOverlay({
@@ -11,7 +11,7 @@ export function ResultOverlay({
 }) {
   const nameOf = (id: string) => {
     const s = seats.find((x) => x.id === id);
-    return s ? (id === "you" ? t.you : s.name) : id;
+    return s ? (id === "you" ? t.you : localizePlayerName(s.name, lang)) : id;
   };
   return (
     <div className="absolute inset-0 z-30 grid place-items-center bg-black/60 backdrop-blur-sm">

@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import { PlayingCard } from "./Card";
 import { ChipStack } from "./ChipStack";
 import type { UIState } from "../game";
-import type { T } from "../i18n";
+import { localizePlayerName, type Lang, type T } from "../i18n";
 
 type P = UIState["players"][number];
 
@@ -13,14 +13,14 @@ export function seatPos(index: number): { x: number; y: number } {
 }
 
 export function Seat({
-  p, index, acting, winAmount, t,
+  p, index, acting, winAmount, lang, t,
 }: {
-  p: P; index: number; acting: boolean; winAmount?: number; t: T;
+  p: P; index: number; acting: boolean; winAmount?: number; lang: Lang; t: T;
 }) {
   const isHero = p.isHero;
   const pos = seatPos(index);
   const dim = p.folded ? "opacity-40" : "opacity-100";
-  const name = isHero ? t.you : p.name;
+  const name = isHero ? t.you : localizePlayerName(p.name, lang);
 
   // hero anchors at the table bottom and grows upward — never spills onto the HUD/action bar
   const style = isHero
