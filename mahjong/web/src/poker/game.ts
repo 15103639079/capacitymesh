@@ -39,6 +39,7 @@ export interface UIState {
     cards: Card[];
   }[];
   log: string[];
+  logOffset: number;
   /** 本手净筹码输赢（收局时 chips 差），用于 ACU 结算；收局前为 null */
   handNets: Record<string, number> | null;
 }
@@ -105,6 +106,7 @@ function snapshot(
       cards: p.id === viewerId || phase === "done" ? p.cards.slice() : [],
     })),
     log: gs.log.slice(-12),
+    logOffset: Math.max(0, gs.log.length - 12),
     handNets,
   };
 }

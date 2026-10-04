@@ -4,7 +4,7 @@ import { useGuandan } from "./game";
 import { sortCards } from "../../../../guandan/src/game/rules";
 import { arrangeHand } from "../../../../guandan/src/game/arrange";
 import { rankLabel as levelTag, HUMAN_TURN_MS, type EngineSnapshot } from "../../../../guandan/src/game/engine";
-import type { Card as CardT } from "../../../../guandan/src/game/types";
+import type { Card as CardT, HistoryEntry } from "../../../../guandan/src/game/types";
 import { CardFace, describeSelection } from "./components/Card";
 import { Seat } from "./components/Seat";
 import { ActionBar } from "./components/ActionBar";
@@ -13,7 +13,7 @@ import { useNarrow } from "../useNarrow";
 import MatchSettle from "../acu/MatchSettle";
 import type { RosterPlayer } from "../acu/settlement";
 import type { EngineLike } from "./room";
-import { useGameVoice, VoiceButton } from "../voice";
+import { useGameVoiceEvents, VoiceButton, type VoiceCue } from "../voice";
 import { ThemeToggle } from "../theme";
 
 export interface GuandanSession {
@@ -38,6 +38,27 @@ function pickSmallestReturn(hand: CardT[], level: number): CardT | null {
   const legal = hand.filter((c) => c.rank <= 10 && c.rank !== level);
   const pool = legal.length > 0 ? legal : hand;
   return sortCards(pool, level)[pool.length - 1]!;
+}
+
+function guandanHistoryCue(entry: HistoryEntry, snap: EngineSnapshot, lang: Lang, t: T): VoiceCue | null {
+  const names = snap.playerNames ?? ["你", "西家", "北家", "东家"];
+  const seat = names.findIndex((name) => entry.message.startsWith(name));
+  const name = seat === snap.mySeat ? (lang === "zh" ? "你" : "You") : (names[seat] ?? "Player");
+  const key = `gd-history-${snap.roundNumber}-${entry.id}`;
+  if (entry.kind === "play") {
+    const action = seat >= 0 ? snap.roundActions[seat] : undefined;
+    const type = action?.hand?.type ?? "Single";
+    const description = handDesc(type, action?.hand?.bombCount, t);
+    const isBomb = type === "Bomb" || type === "StraightFlush" || type === "FourKings";
+    return { key, sound: isBomb ? "bomb" : "card", text: lang === "zh" ? `${name}出${description}` : `${name} plays ${description}` };
+  }
+  if (entry.kind === "pass") return { key, sound: "pass", text: lang === "zh" ? `${name}不要` : `${name} passes` };
+  if (entry.kind === "tribute") return { key, sound: "call", text: lang === "zh" ? entry.message : `${name} pays tribute` };
+  if (entry.kind === "return") return { key, sound: "call", text: lang === "zh" ? entry.message : `${name} returns tribute` };
+  if (entry.kind === "finish") return { key, sound: "win", text: lang === "zh" ? entry.message : `${name} finishes` };
+  if (entry.kind === "round") return { key, sound: entry.message.includes("赢得整场") ? "win" : "deal", interrupt: entry.message.includes("赢得整场"), text: localizeNotice(entry.message, lang) };
+  if (entry.kind === "info") return { key, sound: "alert", text: localizeNotice(entry.message, lang) };
+  return null;
 }
 
 /** 已出的牌 + 牌型说明 */
@@ -94,11 +115,22 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
   const selDesc = useMemo(() => describeSelection(selectedCards, snap.level, t), [selectedCards, snap.level, t]);
 
   const myTurn = snap.phase === "playing" && snap.currentTurn === snap.mySeat;
-  const voice = useGameVoice(
-    snap.phase === "matchEnd" ? `gd-done-${snap.roundNumber}-${snap.matchWinner}` : myTurn ? `gd-turn-${snap.roundNumber}-${Object.keys(snap.roundActions).length}` : "",
-    snap.phase === "matchEnd" ? (lang === "zh" ? "本场结束，请查看结算" : "Match complete. Review the result") : (lang === "zh" ? "轮到你出牌" : "Your turn"),
-    lang,
-  );
+  const tributePending = snap.phase === "tribute" && snap.pendingTributes.some((x) => x.from === snap.mySeat && !x.card);
+  const returnPending = snap.phase === "returnTribute" && snap.pendingReturns.some((x) => x.from === snap.mySeat && !x.card);
+  const voiceCues = useMemo(() => {
+    const historyCues = snap.history.slice(-3).map((entry) => guandanHistoryCue(entry, snap, lang, t));
+    const latestHistory = snap.history[snap.history.length - 1];
+    const turnCue: VoiceCue | null = myTurn
+      ? { key: `gd-turn-${snap.roundNumber}-${snap.currentTurn}-${latestHistory?.id ?? 0}`, sound: "turn", text: lang === "zh" ? "轮到你出牌" : "Your turn" }
+      : null;
+    const tributeCue: VoiceCue | null = tributePending
+      ? { key: `gd-tribute-${snap.roundNumber}-${snap.pendingTributes.find((item) => item.from === snap.mySeat)?.to}`, sound: "alert", text: lang === "zh" ? "请选择最大的牌进贡" : "Choose your highest card for tribute" }
+      : returnPending
+        ? { key: `gd-return-${snap.roundNumber}-${snap.pendingReturns.find((item) => item.from === snap.mySeat)?.to}`, sound: "alert", text: lang === "zh" ? "请选择十及以下的牌还贡" : "Choose a card ten or lower to return" }
+        : null;
+    return [...historyCues, tributeCue, turnCue];
+  }, [lang, myTurn, returnPending, snap, t, tributePending]);
+  const voice = useGameVoiceEvents(voiceCues, lang);
 
   // 出牌倒计时（与引擎限时同步，纯展示）
   const [timeLeft, setTimeLeft] = useState(HUMAN_TURN_MS / 1000);
@@ -109,8 +141,6 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
     return () => clearInterval(id);
   }, [myTurn, snap.currentTurn, snap.roundNumber]);
   const mustPlay = myTurn && (!snap.lastHand || snap.lastHand.playerIndex === snap.mySeat);
-  const tributePending = snap.phase === "tribute" && snap.pendingTributes.some((x) => x.from === snap.mySeat && !x.card);
-  const returnPending = snap.phase === "returnTribute" && snap.pendingReturns.some((x) => x.from === snap.mySeat && !x.card);
   const started = snap.roundNumber > 0;
 
   function toggle(card: CardT) {

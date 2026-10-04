@@ -442,6 +442,7 @@ export function* runHand(gs: GameState, random: () => number): Generator<Prompt,
           fromCount: baoCountFrom(gs, op.id, p.id),
           chi: [], peng: false, gang: false, hu: true,
         };
+        if (a.type === "pass") logLine(gs, `${op.name} pass`);
         if (a.type !== "hu") continue;
         const score = winScoreFor(gs, oi, false, k, true, false);
         if (!score) continue;
@@ -512,6 +513,7 @@ export function* runHand(gs: GameState, random: () => number): Generator<Prompt,
         if (a.type === "gang" && !opts.gang) continue;
         if (a.type === "chi" && !opts.chi.some((c) => c[0] === a.pair?.[0] && c[1] === a.pair?.[1])) continue;
         if (!["hu", "peng", "gang", "chi", "pass"].includes(a.type)) continue;
+        if (a.type === "pass") logLine(gs, `${op.name} pass`);
         responses.push({ idx: oi, action: a, opts });
       }
 

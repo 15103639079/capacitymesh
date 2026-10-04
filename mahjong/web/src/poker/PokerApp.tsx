@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { useHoldem, type UIState, type PokerEngineLike } from "./game";
 import { Table } from "./components/Table";
@@ -9,7 +9,7 @@ import { StrengthHud } from "./components/StrengthHud";
 import { DICT, localizeLog, type Lang } from "./i18n";
 import MatchSettle from "../acu/MatchSettle";
 import type { RosterPlayer } from "../acu/settlement";
-import { useGameVoice, VoiceButton } from "../voice";
+import { useGameVoiceEvents, VoiceButton, type VoiceCue } from "../voice";
 import { ThemeToggle } from "../theme";
 
 export interface PokerSession {
@@ -21,6 +21,30 @@ export interface PokerSession {
   trustedSettlement?: boolean;
 }
 
+function pokerLogCue(line: string, key: string, lang: Lang): VoiceCue | null {
+  const zh = lang === "zh";
+  if (/^--- hand \d+ ---$/.test(line)) return { key, sound: "deal", text: zh ? "新一手开始" : "New hand" };
+  if (line.startsWith("blinds:")) return { key, sound: "deal", text: zh ? "大小盲注已下" : "Blinds posted" };
+  const street = line.match(/^(flop|turn|river):/i)?.[1]?.toLowerCase();
+  if (street) {
+    const names: Record<string, [string, string]> = { flop: ["翻牌", "Flop"], turn: ["转牌", "Turn"], river: ["河牌", "River"] };
+    return { key, sound: "deal", text: zh ? names[street]![0] : names[street]![1] };
+  }
+  const action = line.match(/^(.*) (fold|check|call|raise|all-in)(?: (\d+))?$/);
+  if (action) {
+    const [, name, kind, amount] = action;
+    const zhAction: Record<string, string> = { fold: "弃牌", check: "过牌", call: "跟注", raise: "加注", "all-in": "全下" };
+    const enAction: Record<string, string> = { fold: "folds", check: "checks", call: "calls", raise: "raises", "all-in": "is all in" };
+    const sound = kind === "fold" || kind === "check" ? "pass" : kind === "all-in" ? "bomb" : kind === "raise" ? "call" : "card";
+    return { key, sound, text: zh ? `${name}${zhAction[kind]}${amount ? amount : ""}` : `${name} ${enAction[kind]}${amount ? ` ${amount}` : ""}` };
+  }
+  const foldWin = line.match(/^(.*) wins (\d+) \(fold\)$/);
+  if (foldWin) return { key, sound: "win", interrupt: true, text: zh ? `${foldWin[1]}赢得${foldWin[2]}` : `${foldWin[1]} wins ${foldWin[2]}` };
+  const award = line.match(/^(.*) receives (\d+)/);
+  if (award) return { key, sound: "win", interrupt: true, text: zh ? `${award[1]}赢得${award[2]}` : `${award[1]} receives ${award[2]}` };
+  return null;
+}
+
 export default function PokerApp({ onHome, session }: { onHome: () => void; session?: PokerSession }) {
   const local = useHoldem(!session);
   const ui = session ? session.ui : local.ui;
@@ -30,11 +54,15 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("lang-v2") as Lang) || "en");
   const t = DICT[lang];
   const myTurn = ui.phase === "acting" && ui.prompt?.playerId === ui.myId;
-  const voice = useGameVoice(
-    ui.phase === "done" ? `poker-done-${ui.handNumber}` : myTurn ? `poker-turn-${ui.handNumber}-${ui.log.length}` : "",
-    ui.phase === "done" ? (lang === "zh" ? "本手结束，请查看赢家" : "Hand complete. Review the winner") : (lang === "zh" ? "轮到你下注" : "Your turn to act"),
-    lang,
-  );
+  const voiceCues = useMemo(() => {
+    const start = Math.max(0, ui.log.length - 3);
+    const logCues = ui.log.slice(start).map((line, index) => pokerLogCue(line, `poker-log-${ui.handNumber}-${ui.logOffset + start + index}-${line}`, lang));
+    const turnCue: VoiceCue | null = myTurn
+      ? { key: `poker-turn-${ui.handNumber}-${ui.street}-${ui.pot}-${ui.prompt?.playerId}`, sound: "turn", text: lang === "zh" ? `轮到你行动，底池${ui.pot}` : `Your turn. Pot ${ui.pot}` }
+      : null;
+    return [...logCues, turnCue];
+  }, [lang, myTurn, ui]);
+  const voice = useGameVoiceEvents(voiceCues, lang);
 
   useEffect(() => {
     localStorage.setItem("lang-v2", lang);

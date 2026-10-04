@@ -49,6 +49,7 @@ export interface UIState {
   doraKind: Kind | null;
   seats: SeatView[];
   log: string[];
+  logOffset: number;
   rules: RuleSet;
   currentId: string | null;
 }
@@ -178,6 +179,7 @@ function snapshot(gs: GameState, prompt: Prompt | null, result: HandResult | nul
       cardCount: p.hand.length,
     })),
     log: gs.log.slice(-14),
+    logOffset: Math.max(0, gs.log.length - 14),
     rules: gs.rules,
     currentId: prompt?.playerId ?? null,
   };

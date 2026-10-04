@@ -11,8 +11,8 @@ import { useNarrow } from "./useNarrow";
 import MatchSettle from "./acu/MatchSettle";
 import type { RosterPlayer } from "./acu/settlement";
 import type { RuleSet } from "../../src/engine/rules";
-import type { Kind } from "../../src/domain/tiles";
-import { useGameVoice, VoiceButton } from "./voice";
+import { tileLabel, type Kind } from "../../src/domain/tiles";
+import { useGameVoiceEvents, VoiceButton, type VoiceCue } from "./voice";
 import { ThemeToggle } from "./theme";
 
 export interface MahjongSession {
@@ -23,6 +23,40 @@ export interface MahjongSession {
   roomCode?: string;
   /** 只有服务器权威赛果签名通过后才能开放 ACU 结算。 */
   trustedSettlement?: boolean;
+}
+
+function spokenName(name: string, lang: Lang) {
+  if (name === "You" || name === "你") return lang === "zh" ? "你" : "You";
+  return name;
+}
+
+function mahjongLogCue(line: string, key: string, lang: Lang, ui: UIState): VoiceCue | null {
+  const seat = ui.seats.find((player) => line.startsWith(`${player.name} `));
+  const name = spokenName(seat?.name ?? line.split(" ")[0] ?? "", lang);
+  const zh = lang === "zh";
+  if (line.includes(" discard")) {
+    const tile = seat?.discards[seat.discards.length - 1];
+    return { key, sound: "tile", text: zh ? `${name}打${tile === undefined ? "牌" : tileLabel(tile, lang)}` : `${name} discards${tile === undefined ? "" : ` ${tileLabel(tile, lang)}`}` };
+  }
+  if (line.includes(" pass")) return { key, sound: "pass", text: zh ? `${name}过` : `${name} passes` };
+  if (line.includes(" riichi")) return { key, sound: "alert", text: zh ? `${name}立直` : `${name} declares ready` };
+  if (line.includes(" an-gang")) return { key, sound: "call", text: zh ? `${name}暗杠` : `${name} concealed kong` };
+  if (line.includes(" bu-gang")) return { key, sound: "call", text: zh ? `${name}补杠` : `${name} added kong` };
+  if (line.includes(" rob-kong")) return { key, sound: "win", interrupt: true, text: zh ? `${name}抢杠胡` : `${name} wins by robbing the kong` };
+  if (line.includes(" tsumo")) return { key, sound: "win", interrupt: true, text: zh ? `${name}自摸` : `${name} wins by self draw` };
+  if (line.includes(" ron")) return { key, sound: "win", interrupt: true, text: zh ? `${name}胡了` : `${name} wins` };
+  if (line.includes(" gang ←")) return { key, sound: "call", text: zh ? `${name}杠` : `${name} kong` };
+  if (line.includes(" peng ←")) return { key, sound: "call", text: zh ? `${name}碰` : `${name} pong` };
+  if (line.includes(" chi ←")) return { key, sound: "call", text: zh ? `${name}吃` : `${name} chow` };
+  if (line.includes(" flower")) return { key, sound: "call", text: zh ? `${name}补花` : `${name} reveals a flower` };
+  if (line.includes(" bao ←")) return { key, sound: "alert", text: zh ? `${name}报牌，包牌成立` : `${name} declares liability` };
+  if (line.includes(" bao-decline")) return { key, sound: "pass", text: zh ? `${name}暂不报牌` : `${name} declines the declaration` };
+  if (line.includes(" void=")) {
+    const suit = line.split("void=")[1];
+    const suitName = zh ? ({ man: "万", pin: "筒", sou: "条" }[suit] ?? suit) : suit;
+    return { key, sound: "card", text: zh ? `${name}定缺${suitName}` : `${name} sets void suit ${suitName}` };
+  }
+  return null;
 }
 
 export default function MahjongApp({ onHome, session }: { onHome: () => void; session?: MahjongSession }) {
@@ -46,11 +80,25 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
   const myTurn = ui.phase === "acting" && ui.prompt?.kind === "turn" && ui.prompt.playerId === ui.myId;
   const drawn: Kind | null = ui.prompt?.kind === "turn" ? ui.prompt.drawn : null;
   const drewFlowers: Kind[] = ui.prompt?.kind === "turn" ? ui.prompt.drewFlowers : [];
-  const voice = useGameVoice(
-    ui.phase === "done" ? `mj-done-${ui.handNumber}` : myTurn ? `mj-turn-${ui.handNumber}-${ui.log.length}` : "",
-    ui.phase === "done" ? (lang === "zh" ? "本局结束，请查看结算" : "Hand complete. Review the result") : (lang === "zh" ? "轮到你出牌" : "Your turn"),
-    lang,
-  );
+  const voiceCues = useMemo(() => {
+    const start = Math.max(0, ui.log.length - 2);
+    const logCues = ui.log.slice(start).map((line, index) => mahjongLogCue(line, `mj-log-${ui.handNumber}-${ui.logOffset + start + index}-${line}`, lang, ui));
+    const drawCue: VoiceCue | null = ui.prompt?.kind === "turn" && ui.prompt.drawn !== null
+      ? {
+          key: `mj-draw-${ui.handNumber}-${ui.wallLeft}-${ui.prompt.playerId}-${ui.prompt.drawn}`,
+          sound: "tile",
+          text: ui.prompt.playerId === ui.myId
+            ? (lang === "zh" ? `你摸${tileLabel(ui.prompt.drawn, lang)}` : `You draw ${tileLabel(ui.prompt.drawn, lang)}`)
+            : (lang === "zh" ? `${spokenName(ui.seats.find((seat) => seat.id === ui.prompt?.playerId)?.name ?? "", lang)}摸牌` : `${spokenName(ui.seats.find((seat) => seat.id === ui.prompt?.playerId)?.name ?? "", lang)} draws`),
+        }
+      : null;
+    const turnCue: VoiceCue | null = myTurn && !drawCue ? { key: `mj-turn-${ui.handNumber}-${ui.wallLeft}-${ui.logOffset + ui.log.length}`, sound: "turn", text: lang === "zh" ? "轮到你出牌" : "Your turn" } : null;
+    const resultCue: VoiceCue | null = ui.phase === "done" && ui.result?.draw
+      ? { key: `mj-draw-end-${ui.handNumber}`, sound: "alert", interrupt: true, text: lang === "zh" ? "本局流局" : "Drawn hand" }
+      : null;
+    return [...logCues, drawCue, turnCue, resultCue];
+  }, [lang, myTurn, ui]);
+  const voice = useGameVoiceEvents(voiceCues, lang);
 
   // 座位旋转：自己永远坐底（好友房里自己不一定是一号位）
   const seats = useMemo(() => {
