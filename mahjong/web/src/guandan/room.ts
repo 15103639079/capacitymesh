@@ -256,7 +256,15 @@ export class RoomClient {
       this.errorMsg = "无法连接服务器";
       this.emit();
     };
-    ws.onmessage = (e) => this.onMessage(JSON.parse(e.data));
+    ws.onmessage = (e) => {
+      try {
+        this.onMessage(JSON.parse(e.data));
+      } catch {
+        this.status = "error";
+        this.errorMsg = "服务器返回了无效消息";
+        this.emit();
+      }
+    };
   }
 
   private onMessage(m: Record<string, unknown>) {

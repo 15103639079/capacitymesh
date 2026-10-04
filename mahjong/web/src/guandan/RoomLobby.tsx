@@ -22,6 +22,7 @@ const T = {
     conditions: "对局条件",
     casual: "休闲局 · 0 ACU",
     stake: (n: number) => `每人 ${n} ACU`,
+    stakeSoon: "安全托管即将开放",
     loginRequired: "仅登录账户可加入",
     fairPlay: "防重放 · 动作限流 · 隐藏手牌隔离",
     reconnectGrace: "网络中断保留座位 45 秒",
@@ -66,6 +67,7 @@ const T = {
       "房间已解散": "房间已解散",
       "resume-expired": "恢复凭证已过期，请重新加入房间",
       "host-disconnected": "房主在牌局中断线，当前对局已安全结束",
+      "server-busy": "当前房间较多，请稍后重试",
     } as Record<string, string>,
   },
   en: {
@@ -77,6 +79,7 @@ const T = {
     conditions: "Match conditions",
     casual: "Casual · 0 ACU",
     stake: (n: number) => `${n} ACU per player`,
+    stakeSoon: "Secure escrow coming soon",
     loginRequired: "Signed-in accounts only",
     fairPlay: "Replay protection · rate limits · private hands",
     reconnectGrace: "Seats are held for 45 seconds after disconnect",
@@ -121,6 +124,7 @@ const T = {
       "房间已解散": "Room closed",
       "resume-expired": "The reconnect window expired. Join the room again.",
       "host-disconnected": "The host disconnected during play, so the match ended safely.",
+      "server-busy": "The room service is busy. Try again shortly.",
     } as Record<string, string>,
   },
 };
@@ -298,8 +302,14 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
             <label className="text-xs text-emerald-200/60">{t.conditions}</label>
             <div className="cm-stake-options">
               {[0, 100, 500, 1000].map((amount) => (
-                <button key={amount} className={stakeAcu === amount ? "is-active" : ""} onClick={() => { setStakeAcu(amount); if (amount > 0) setRequireLogin(true); }}>
-                  {amount === 0 ? t.casual : t.stake(amount)}
+                <button
+                  key={amount}
+                  className={`${stakeAcu === amount ? "is-active" : ""} ${amount > 0 ? "is-disabled" : ""}`}
+                  disabled={amount > 0}
+                  title={amount > 0 ? t.stakeSoon : undefined}
+                  onClick={() => { setStakeAcu(amount); if (amount > 0) setRequireLogin(true); }}
+                >
+                  {amount === 0 ? t.casual : <>{t.stake(amount)} · {t.stakeSoon}</>}
                 </button>
               ))}
             </div>

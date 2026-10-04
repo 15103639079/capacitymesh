@@ -92,3 +92,36 @@ test('伪造或过期的恢复凭证会被拒绝', async () => {
   assert.equal(error.clearResume, true);
   client.ws.close();
 });
+
+test('自动匹配隔离登录条件，并清理昵称控制字符', async () => {
+  const restricted = await connect();
+  restricted.ws.send(JSON.stringify({
+    t: 'match', game: 'mahjong', name: '\u0000 受限玩家\n', uid: 'CMLOGIN01', minPlayers: 2,
+    conditions: { stakeAcu: 0, requireLogin: true },
+  }));
+  const restrictedQueue = await restricted.next((m) => m.t === 'matching');
+  assert.equal(restrictedQueue.position, 1);
+
+  const guest = await connect();
+  guest.ws.send(JSON.stringify({
+    t: 'match', game: 'mahjong', name: '普通玩家', minPlayers: 2,
+    conditions: { stakeAcu: 0, requireLogin: false },
+  }));
+  const guestQueue = await guest.next((m) => m.t === 'matching');
+  assert.equal(guestQueue.position, 1);
+  const crossed = await Promise.race([
+    restricted.next((m) => m.matched === true, 250).then(() => true).catch(() => false),
+    guest.next((m) => m.matched === true, 250).then(() => true).catch(() => false),
+  ]);
+  assert.equal(crossed, false);
+  restricted.ws.send(JSON.stringify({ t: 'cancelMatch' }));
+  guest.ws.send(JSON.stringify({ t: 'cancelMatch' }));
+  restricted.ws.close();
+  guest.ws.close();
+
+  const host = await connect();
+  host.ws.send(JSON.stringify({ t: 'create', game: 'mahjong', name: '\u0000  房主\n', minPlayers: 2, conditions: { stakeAcu: 0 } }));
+  const room = await host.next((m) => m.t === 'room' && m.you);
+  assert.equal(room.players[0].name, '房主');
+  host.ws.send(JSON.stringify({ t: 'leave' }));
+});

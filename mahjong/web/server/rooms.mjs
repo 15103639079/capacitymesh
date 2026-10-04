@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, '..', 'dist');
@@ -26,6 +26,8 @@ const MIME = {
 const rooms = new Map(); // code -> room
 const queues = new Map(); // game:stake:minPlayers -> waiting sockets
 const RECONNECT_GRACE_MS = 45_000;
+const MAX_ROOMS = 1_000;
+const MAX_QUEUE_ENTRIES = 2_000;
 
 // 每个游戏独立好友房：房间按游戏分型（人数上限 / 座位顺序不同）
 const GAMES = {
@@ -40,10 +42,16 @@ function id() {
 function makeCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code;
-  do {
-    code = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-  } while (rooms.has(code));
+  do code = Array.from({ length: 6 }, () => chars[randomInt(chars.length)]).join('');
+  while (rooms.has(code));
   return code;
+}
+function safeName(value, fallback) {
+  const name = String(value || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 12);
+  return name || fallback;
+}
+function safeUid(value) {
+  return String(value || '').trim().slice(0, 64);
 }
 function send(ws, obj) {
   if (ws?.readyState === 1) ws.send(JSON.stringify(obj));
@@ -204,8 +212,9 @@ wss.on('connection', (ws) => {
       if (me) return;
       const game = GAMES[m.game] ? m.game : 'guandan';
       const rule = conditions(m.conditions);
-      const uid = String(m.uid || '').slice(0, 64);
+      const uid = safeUid(m.uid);
       if (rule.requireLogin && !uid) return send(ws, { t: 'error', msg: 'login-required' });
+      if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', msg: 'server-busy' });
       const code = makeCode();
       const room = {
         code,
@@ -218,7 +227,7 @@ wss.on('connection', (ws) => {
         players: [],
       };
       rooms.set(code, room);
-      me = { room, id: room.host, name: String(m.name || '房主').slice(0, 12), uid, ready: true, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url'), ws };
+      me = { room, id: room.host, name: safeName(m.name, '房主'), uid, ready: true, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url'), ws };
       room.players.push(me);
       send(ws, playerPayload(me));
       return;
@@ -230,10 +239,10 @@ wss.on('connection', (ws) => {
       if (!room) return send(ws, { t: 'error', msg: 'room-not-found' });
       if (room.started) return send(ws, { t: 'error', msg: 'already-started' });
       if (room.players.length >= GAMES[room.game].max) return send(ws, { t: 'error', msg: 'room-full' });
-      const uid = String(m.uid || '').slice(0, 64);
+      const uid = safeUid(m.uid);
       if (room.conditions.requireLogin && !uid) return send(ws, { t: 'error', msg: 'login-required' });
       if (uid && room.players.some((p) => p.uid === uid)) return send(ws, { t: 'error', msg: 'duplicate-account' });
-      me = { room, id: id(), name: String(m.name || '玩家').slice(0, 12), uid, ready: false, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url'), ws };
+      me = { room, id: id(), name: safeName(m.name, '玩家'), uid, ready: false, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url'), ws };
       room.players.push(me);
       broadcast(room, { t: 'room', ...roomView(room) });
       send(ws, playerPayload(me));
@@ -244,10 +253,13 @@ wss.on('connection', (ws) => {
       if (me || queuedKey) return;
       const game = GAMES[m.game] ? m.game : 'guandan';
       const rule = conditions(m.conditions);
-      if (rule.requireLogin && !String(m.uid || '')) return send(ws, { t: 'error', msg: 'login-required' });
+      const uid = safeUid(m.uid);
+      if (rule.requireLogin && !uid) return send(ws, { t: 'error', msg: 'login-required' });
       const minPlayers = Math.min(GAMES[game].max, Math.max(2, Number(m.minPlayers) || GAMES[game].max));
-      queuedKey = `${game}:${rule.stakeAcu}:${minPlayers}`;
-      const entry = { ws, id: id(), name: String(m.name || '玩家').slice(0, 12), uid: String(m.uid || '').slice(0, 64), ready: true, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url') };
+      queuedKey = `${game}:${rule.stakeAcu}:${minPlayers}:${rule.requireLogin ? 'login' : 'guest'}`;
+      const queueSize = [...queues.values()].reduce((total, entries) => total + entries.length, 0);
+      if (queueSize >= MAX_QUEUE_ENTRIES) return send(ws, { t: 'error', msg: 'server-busy' });
+      const entry = { ws, id: id(), name: safeName(m.name, '玩家'), uid, ready: true, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url') };
       entry.activate = (room) => { entry.room = room; me = entry; queuedKey = ''; };
       const queue = queues.get(queuedKey) || [];
       if (entry.uid && queue.some((x) => x.uid === entry.uid)) return send(ws, { t: 'error', msg: 'duplicate-account' });
@@ -257,6 +269,7 @@ wss.on('connection', (ws) => {
       if (queue.length >= minPlayers) {
         const matched = queue.splice(0, minPlayers);
         if (queue.length) queues.set(queuedKey, queue); else queues.delete(queuedKey);
+        if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', msg: 'server-busy' });
         const code = makeCode();
         const room = { code, game, host: matched[0].id, minPlayers, started: false, revision: 0, conditions: rule, players: [] };
         rooms.set(code, room);
