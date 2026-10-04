@@ -12,6 +12,12 @@ Environment=CAPACITYMESH_MASTER_KEY_FILE=/etc/capacitymesh/master.key
 EnvironmentFile=-/etc/capacitymesh/capacitymesh.env
 Environment=CAPACITYMESH_SIGNUP_GRANT_POOL=xiaomi-mimo/mimo-v2.5-pro/prepaid
 Environment=CAPACITYMESH_SIGNUP_GRANT_CREDITS=70000000
+Environment=CAPACITYMESH_INFERENCE_RETENTION_DAYS=30
+# Pro 会员生产支付（实际值写入 /etc/capacitymesh/capacitymesh.env，不要提交到 Git）
+# CAPACITYMESH_PUBLIC_URL=https://your-domain.example
+# CAPACITYMESH_STRIPE_SECRET_KEY=sk_live_...
+# CAPACITYMESH_STRIPE_WEBHOOK_SECRET=whsec_...
+# CAPACITYMESH_STRIPE_PRO_PRICE_ID=price_...  # Stripe 中配置 USD 8.00/月循环价格
 Environment=CAPACITYMESH_HOST=127.0.0.1
 Environment=CAPACITYMESH_PORT=8787
 Environment=PYTHONUNBUFFERED=1

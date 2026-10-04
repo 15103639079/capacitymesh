@@ -1,0 +1,13 @@
+[Unit]
+Description=Game Lounge rooms (mahjong / poker / guandan) on 8790
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/game-lounge
+Environment=PORT=8790
+ExecStart=/usr/bin/node /opt/game-lounge/server/rooms.mjs
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

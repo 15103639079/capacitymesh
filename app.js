@@ -102,6 +102,9 @@ const userAccountLabel = document.querySelector('#user-account-label');
 const userAccountRole = document.querySelector('#user-account-role');
 const userAvatar = document.querySelector('#user-avatar');
 const overviewDate = document.querySelector('#overview-date');
+const proMembershipCard = document.querySelector('#pro-membership-card');
+const proCheckoutButton = document.querySelector('#pro-checkout');
+const proStatus = document.querySelector('#pro-status');
 const productionMode = window.location.protocol === 'https:';
 const rememberedUserKey = 'capacitymesh:last-user';
 let currentUser = (() => {
@@ -121,7 +124,7 @@ let rateMetadata = null;
 function rememberUser(user) {
   currentUser = user || null;
   try {
-    if (currentUser) storage?.setItem(rememberedUserKey, JSON.stringify({ id: currentUser.id, uid: currentUser.uid, email: currentUser.email, phone: currentUser.phone || '', role: currentUser.role || 'member', display_name: currentUser.display_name || '', avatar_color: currentUser.avatar_color || '', avatar_data: currentUser.avatar_data || '' }));
+    if (currentUser) storage?.setItem(rememberedUserKey, JSON.stringify({ id: currentUser.id, uid: currentUser.uid, email: currentUser.email, phone: currentUser.phone || '', role: currentUser.role || 'member', display_name: currentUser.display_name || '', avatar_color: currentUser.avatar_color || '', avatar_data: currentUser.avatar_data || '', membership: currentUser.membership || { plan: 'free', status: 'inactive' } }));
     else storage?.removeItem(rememberedUserKey);
   } catch { /* Cookie remains authoritative when local storage is unavailable. */ }
 }
@@ -520,8 +523,12 @@ Object.assign(i18n.it, {catalogScope:'Ambito catalogo',popularModels:'Modelli po
 Object.assign(i18n['zh-CN'], {navOverview:'总览',navMembers:'成员与权限',navRouting:'智能路由',navSettings:'规则设置',availableQuota:'共享池可用额度',running:'运行中',howItWorks:'看它怎么运作',modelMix:'模型额度分布',manageModels:'管理模型',recentActivity:'最近活动',viewAll:'查看全部',safety:'安全边界',safetyCopy:'每次调用都经过额度校验与审计，只能严格使用匹配的模型容量池。',noPasswords:'不托管模型账号密码',viewRules:'查看规则设置',complianceTitle:'关于合规使用',routingTitle:'让系统选择最合适的容量池',timeShiftTitle:'时间差调度'});
 Object.assign(i18n['zh-CN'], {profileKicker:'个人主页',profileTitle:'账户资料',profileName:'显示名称',profileUid:'公开 UID',profileEmail:'邮箱',profileSave:'保存资料',profileSaved:'资料已保存',profileAvatarTooLarge:'头像图片不能超过 240KB',profileAvatarInvalid:'请选择 PNG、JPG 或 WebP 图片'});
 
-Object.assign(i18n['zh-CN'], {planFreeTier:'免费 API 额度（真实调用后按 20% 入账）',freeTierHint:'仅接入供应商允许共享的官方免费 API；最多每日 20 次、100 万 token。按真实回执赚取普通贡献的 20% ACU，次数额度不预先换币。'});
-Object.assign(i18n.en, {planFreeTier:'Free API quota (20% earning after use)',freeTierHint:'Official free APIs only, subject to provider sharing terms. At most 1M tokens/day; earn 20% ACU only after verified use. No advance credit for call counts.'});
+Object.assign(i18n['zh-CN'], {planFreeTier:'Pro 免费 API 额度（真实调用后完整入账）',freeTierHint:'仅限有效 Pro，且供应商明确允许共享的官方免费 API；最多每日 20 次、100 万 token。只对真实回执按公开模型换算率结算，不预支 ACU。'});
+Object.assign(i18n.en, {planFreeTier:'Pro free API quota (full verified rate)',freeTierHint:'Active Pro only. Official free APIs must permit sharing. Up to 20 calls and 1M tokens/day; ACU settles at the published model rate only after a verified receipt.'});
+Object.assign(i18n['zh-CN'], {navGameLounge:'游戏大厅',gameNetworkKicker:'ACU 游戏清算网络',gameNetworkTitle:'同一个账户，进入三张可审计牌桌。',gameNetworkCopy:'麻将、德州扑克和掼蛋复用当前登录会话与 ACU 余额；好友局输赢直接进入双方账本，并保留交易哈希。',gameNetworkSession:'无需重复登录',gameNetworkAudit:'逐笔审计结算',gameNetworkRooms:'真人好友房',enterGameLounge:'进入游戏大厅'});
+Object.assign(i18n.en, {navGameLounge:'Game lounge',gameNetworkKicker:'ACU GAME SETTLEMENT NETWORK',gameNetworkTitle:'One account. Three auditable tables.',gameNetworkCopy:'Mahjong, Texas Hold’em, and Guandan reuse your current session and ACU balance. Private-room results settle directly to both ledgers with a transaction hash.',gameNetworkSession:'No second sign-in',gameNetworkAudit:'Audited settlement',gameNetworkRooms:'Private rooms',enterGameLounge:'Enter game lounge'});
+Object.assign(i18n['zh-CN'], {proKicker:'CAPACITYMESH PRO',proTitle:'完整模型，不降级路由。',proCopy:'解锁合规免费额度模型入池；调用严格匹配目标模型，真实回执按公开模型换算率获得完整 ACU。',proBenefitModels:'满血模型池',proBenefitRouting:'严格同模型路由',proBenefitRate:'完整 ACU 换算率',openPro:'立即以 $8 开通 Pro',proActive:'Pro 已生效',proSecureCheckout:'Stripe 安全月付，可随时取消',proLoginFirst:'登录后开通 Pro',proPaymentUnavailable:'支付配置尚未上线',proCheckoutFailed:'无法创建支付页面',proLimitedOffer:'限时优惠 · 立省 60%'});
+Object.assign(i18n.en, {proKicker:'CAPACITYMESH PRO',proTitle:'Full models. No silent downgrade.',proCopy:'Unlock compliant free-tier capacity pools, strict target-model routing, and full published ACU rates for verified usage.',proBenefitModels:'Full-capability pools',proBenefitRouting:'Strict model routing',proBenefitRate:'Full verified ACU rate',openPro:'Get Pro for $8 now',proActive:'Pro active',proSecureCheckout:'Secure monthly Stripe billing · cancel anytime',proLoginFirst:'Sign in to get Pro',proPaymentUnavailable:'Payments are not configured',proCheckoutFailed:'Unable to create checkout',proLimitedOffer:'LIMITED OFFER · SAVE 60%'});
 let currentLocale = 'zh-CN';
 const translate = (key, fallback = key) => i18n[currentLocale]?.[key] ?? i18n['zh-CN']?.[key] ?? i18n.en?.[key] ?? fallback;
 const translatedText = (key, fallback) => translate(key, fallback || key);
@@ -1064,8 +1071,14 @@ rateCatalogScope?.addEventListener('change', renderRateBoard);
 function updateConsumerApiExample() {
   if (!consumerApiExample) return;
   const pool = consumerModelSelect?.value || 'MODEL_POOL_ID';
+  const publicOrigin = location.protocol === 'http:' || location.protocol === 'https:' ? location.origin : 'https://你的正式域名';
+  const baseUrl = `${publicOrigin}/v1`;
+  const baseElement = document.querySelector('.api-endpoint code');
+  if (baseElement) baseElement.textContent = baseUrl;
   consumerApiExample.textContent = `curl https://8-210-123-2.sslip.io/v1/chat/completions \\\n+  -H "Authorization: Bearer cm_YOUR_KEY" \\\n+  -H "Content-Type: application/json" \\\n+  -d '{"model":"${pool}","messages":[{"role":"user","content":"你好"}],"stream":false}'`;
-  consumerApiExample.textContent = consumerApiExample.textContent.replace(/\n\+/g, '\n');
+  consumerApiExample.textContent = consumerApiExample.textContent
+    .replace('https://8-210-123-2.sslip.io/v1', baseUrl)
+    .replace(/\n\+/g, '\n');
 }
 
 function renderConsumerModels() {
@@ -1575,13 +1588,24 @@ transferForm?.addEventListener('submit', async (event) => {
   if (!recipient) return (transferError.textContent = translate('transferRecipientRequired'), transferError.hidden = false);
   if (!Number.isInteger(amount) || amount < 1) return (transferError.textContent = translate('transferInvalidAmount'), transferError.hidden = false);
   const button = transferForm.querySelector('button[type="submit"]');
+  const transferSignature = JSON.stringify([recipient, amount, memo || '']);
+  if (transferForm.dataset.transferSignature !== transferSignature) {
+    transferForm.dataset.transferSignature = transferSignature;
+    transferForm.dataset.idempotencyKey = 'web-transfer-' + (crypto.randomUUID?.() || (Date.now() + '-' + Math.random().toString(16).slice(2)));
+  }
   transferError.hidden = true;
   button.disabled = true;
   try {
-    const result = await apiRequest('/api/transfers', { method: 'POST', body: JSON.stringify({ recipient, amount, memo }) });
+    const result = await apiRequest('/api/transfers', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': transferForm.dataset.idempotencyKey },
+      body: JSON.stringify({ recipient, amount, memo })
+    });
     transferRecipient.value = '';
     transferAmount.value = '';
     transferMemo.value = '';
+    delete transferForm.dataset.transferSignature;
+    delete transferForm.dataset.idempotencyKey;
     await syncServerState();
     renderLedgerState();
     showToast(translate('transferSucceeded') + ' · ' + result.tx_hash.slice(0, 10));
@@ -1750,6 +1774,14 @@ function paintAvatar(element, user = currentUser) {
     element.textContent = user ? userInitials(user) : '—';
   }
 }
+function renderMembershipState() {
+  if (!proMembershipCard || !proCheckoutButton || !proStatus) return;
+  const active = currentUser?.membership?.plan === 'pro' && ['active', 'trialing'].includes(currentUser?.membership?.status);
+  proMembershipCard.classList.toggle('is-active', Boolean(active));
+  proCheckoutButton.disabled = Boolean(active);
+  proCheckoutButton.textContent = translate(active ? 'proActive' : 'openPro');
+  proStatus.textContent = translate(active ? 'proActive' : currentUser ? 'proSecureCheckout' : 'proLoginFirst');
+}
 function renderAuthState() {
   const loggedIn = Boolean(currentUser);
   authForm.hidden = loggedIn; authSession.hidden = !loggedIn;
@@ -1767,6 +1799,7 @@ function renderAuthState() {
   document.querySelectorAll('[data-auth-label]').forEach((node) => { node.textContent = translate(loggedIn ? 'authAccount' : 'authLogin'); });
   document.querySelectorAll('[data-auth-open]').forEach((button) => button.setAttribute('aria-label', translate(loggedIn ? 'authAccount' : 'authLogin')));
   renderCompanyOverview();
+  renderMembershipState();
 }
 function setAuthMode(mode) {
   authMode = mode; authConfirmField.hidden = mode !== 'register'; authConfirm.required = mode === 'register';
@@ -1889,14 +1922,42 @@ authForm?.addEventListener('submit', async (event) => {
     authPassword.value = ''; authConfirm.value = ''; if (authPhone) authPhone.value = '';
     closeAuth(); renderAuthState(); await syncServerState();
     showToast(translate(authMode === 'register' ? 'authRegistered' : 'authLogin'));
+    if (authReturnPath) window.location.assign(authReturnPath);
   } catch (error) {
     const key = { EMAIL_EXISTS: 'authExists', PHONE_EXISTS: 'authPhoneExists', INVALID_PHONE: 'authInvalidPhone', INVALID_CREDENTIALS: 'authInvalid', WEAK_PASSWORD: 'authPasswordShort', HTTPS_REQUIRED: 'serverAccountNote' }[error.code];
     authError.textContent = key ? translate(key) : error.message;
     authError.hidden = false;
   } finally { authSubmit.disabled = false; }
 });
+proCheckoutButton?.addEventListener('click', async () => {
+  if (!currentUser) return openAuth();
+  proCheckoutButton.disabled = true;
+  try {
+    const result = await apiRequest('/api/membership/checkout', { method: 'POST', body: '{}' });
+    const checkout = new URL(result.checkout_url);
+    if (checkout.protocol !== 'https:' || checkout.hostname !== 'checkout.stripe.com') throw new Error(translate('proCheckoutFailed'));
+    window.location.assign(checkout.href);
+  } catch (error) {
+    proCheckoutButton.disabled = false;
+    const message = error.code === 'PAYMENTS_NOT_CONFIGURED' ? translate('proPaymentUnavailable') : error.message || translate('proCheckoutFailed');
+    showToast(message);
+  }
+});
+document.querySelectorAll('[data-pro-target]').forEach((button) => button.addEventListener('click', () => {
+  setView('overview', { keepScroll: true });
+  window.requestAnimationFrame(() => {
+    proMembershipCard?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    proMembershipCard?.classList.add('is-highlighted');
+    window.setTimeout(() => proMembershipCard?.classList.remove('is-highlighted'), 1400);
+  });
+}));
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && authBackdrop && !authBackdrop.hidden) closeAuth(); if (event.key === 'Escape' && profileBackdrop && !profileBackdrop.hidden) closeProfile(); });
 renderAuthState();
+
+const authParams = new URLSearchParams(window.location.search);
+const requestedAuth = authParams.get('auth');
+const rawAuthReturn = authParams.get('return') || '';
+const authReturnPath = rawAuthReturn.startsWith('/') && !rawAuthReturn.startsWith('//') ? rawAuthReturn : '';
 
 async function initializeSession(attempt = 0) {
   if (!productionMode) return;
@@ -1905,10 +1966,12 @@ async function initializeSession(attempt = 0) {
     rememberUser(result.user);
     renderAuthState();
     await syncServerState();
+    if (authReturnPath) window.location.assign(authReturnPath);
   } catch (error) {
     if (error.status === 401 || ['AUTH_REQUIRED', 'SESSION_EXPIRED'].includes(error.code)) {
       rememberUser(null);
       renderAuthState();
+      if (requestedAuth === 'login') openAuth();
       return;
     }
     if (attempt < 2) {

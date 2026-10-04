@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import hashlib
+import hmac
 import base64
 import json
 import os
@@ -16,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse
 from dateutil import tz
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -34,10 +35,18 @@ SIGNUP_GRANT_CREDITS = int(os.environ.get("CAPACITYMESH_SIGNUP_GRANT_CREDITS", "
 MAX_COMPLETION_TOKENS = 8192
 HOSTED_RUNNING_TIMEOUT = int(os.environ.get("CAPACITYMESH_HOSTED_RUNNING_TIMEOUT", "600"))
 HOSTED_ASSIGNMENT_WAIT = int(os.environ.get("CAPACITYMESH_HOSTED_ASSIGNMENT_WAIT", "45"))
+INFERENCE_RETENTION_DAYS = int(os.environ.get("CAPACITYMESH_INFERENCE_RETENTION_DAYS", "30"))
+RETENTION_CLEANUP_INTERVAL = 60 * 60
 RATE_VERSION = "2026-09-20-settlement-aligned"
 FREE_TIER_EARN_NUMERATOR = 1
 FREE_TIER_EARN_DENOMINATOR = 5
 FREE_TIER_DAILY_CALL_LIMIT = 20
+PRO_LIST_PRICE_USD_CENTS = 2000
+PRO_OFFER_PRICE_USD_CENTS = 800
+STRIPE_SECRET_KEY = os.environ.get("CAPACITYMESH_STRIPE_SECRET_KEY", "").strip()
+STRIPE_WEBHOOK_SECRET = os.environ.get("CAPACITYMESH_STRIPE_WEBHOOK_SECRET", "").strip()
+STRIPE_PRO_PRICE_ID = os.environ.get("CAPACITYMESH_STRIPE_PRO_PRICE_ID", "").strip()
+PUBLIC_URL = os.environ.get("CAPACITYMESH_PUBLIC_URL", "").strip().rstrip("/")
 CATALOG_VERSION = "2026-09-20"
 UNIVERSAL_ACU_ACCOUNT = "acu/universal"
 PUBLIC_UID_PREFIX = "CM"
@@ -566,6 +575,11 @@ class Database(object):
                 avatar_color TEXT NOT NULL DEFAULT '',
                 avatar_data TEXT NOT NULL DEFAULT '',
                 password_hash TEXT NOT NULL,
+                membership_plan TEXT NOT NULL DEFAULT 'free',
+                membership_status TEXT NOT NULL DEFAULT 'inactive',
+                membership_period_end INTEGER NOT NULL DEFAULT 0,
+                stripe_customer_id TEXT,
+                stripe_subscription_id TEXT,
                 created_at INTEGER NOT NULL
             );
             CREATE TABLE IF NOT EXISTS sessions (
@@ -676,6 +690,13 @@ class Database(object):
                 memo TEXT NOT NULL DEFAULT '',
                 previous_hash TEXT NOT NULL,
                 tx_hash TEXT NOT NULL UNIQUE,
+                idempotency_key TEXT,
+                created_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS membership_events (
+                event_id TEXT PRIMARY KEY,
+                event_type TEXT NOT NULL,
+                user_id TEXT,
                 created_at INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS ledger_user_pool ON ledger_entries(user_id, pool, created_at);
@@ -702,6 +723,14 @@ class Database(object):
             connection.execute("ALTER TABLE hosted_credentials ADD COLUMN timezone_name TEXT NOT NULL DEFAULT 'UTC'")
         if "authorization_reference" not in credential_columns:
             connection.execute("ALTER TABLE hosted_credentials ADD COLUMN authorization_reference TEXT NOT NULL DEFAULT ''")
+        transfer_columns = {row["name"] for row in connection.execute("PRAGMA table_info(user_transfers)").fetchall()}
+        if "idempotency_key" not in transfer_columns:
+            connection.execute("ALTER TABLE user_transfers ADD COLUMN idempotency_key TEXT")
+        connection.execute(
+            """CREATE UNIQUE INDEX IF NOT EXISTS transfers_sender_idempotency
+               ON user_transfers(sender_id, idempotency_key)
+               WHERE idempotency_key IS NOT NULL AND idempotency_key != ''"""
+        )
         if "sharing_mode" not in credential_columns:
             connection.execute("ALTER TABLE hosted_credentials ADD COLUMN sharing_mode TEXT NOT NULL DEFAULT 'exclusive'")
         connection.execute(
@@ -725,6 +754,16 @@ class Database(object):
             connection.execute("ALTER TABLE users ADD COLUMN avatar_data TEXT NOT NULL DEFAULT ''")
         if "role" not in user_columns:
             connection.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'member'")
+        if "membership_plan" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN membership_plan TEXT NOT NULL DEFAULT 'free'")
+        if "membership_status" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN membership_status TEXT NOT NULL DEFAULT 'inactive'")
+        if "membership_period_end" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN membership_period_end INTEGER NOT NULL DEFAULT 0")
+        if "stripe_customer_id" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN stripe_customer_id TEXT")
+        if "stripe_subscription_id" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT")
         for row in connection.execute("SELECT id FROM users WHERE public_uid IS NULL OR public_uid = ''").fetchall():
             while True:
                 public_uid = new_public_uid()
@@ -755,16 +794,52 @@ class ApiError(Exception):
 
 
 class CapacityMeshApp(object):
-    def __init__(self, db_path=DB_PATH, master_key=None, provider_configs=None, signup_grant_pool=SIGNUP_GRANT_POOL, signup_grant_credits=SIGNUP_GRANT_CREDITS, owner_email=PLATFORM_OWNER_EMAIL):
+    def __init__(self, db_path=DB_PATH, master_key=None, provider_configs=None, signup_grant_pool=SIGNUP_GRANT_POOL, signup_grant_credits=SIGNUP_GRANT_CREDITS, owner_email=PLATFORM_OWNER_EMAIL, inference_retention_days=INFERENCE_RETENTION_DAYS):
         self.db = Database(db_path)
         self.cipher = SecretCipher(master_key)
         self.provider_configs = provider_configs or PROVIDER_CONFIGS
+        self.inference_retention_days = max(0, int(inference_retention_days))
+        self.retention_cleanup_lock = threading.Lock()
+        self.last_retention_cleanup = 0
         self.owner_email = str(owner_email or "").strip().lower()
         self.signup_grant_pool = signup_grant_pool
         self.signup_grant_credits = max(0, int(signup_grant_credits))
         self.promote_platform_owner()
         self.backfill_signup_grants()
         self.normalize_hosted_credentials()
+        self.cleanup_sensitive_inference_data()
+
+    def cleanup_sensitive_inference_data(self):
+        if self.inference_retention_days <= 0:
+            return 0
+        cutoff = now() - self.inference_retention_days * 86400
+        connection = self.db.connect()
+        try:
+            changed = connection.execute(
+                """UPDATE inference_requests
+                   SET prompt = '[已按保留策略清理]', request_json = NULL,
+                       response_json = NULL, error = CASE WHEN error IS NULL THEN NULL ELSE '[已按保留策略清理]' END
+                   WHERE status IN ('succeeded', 'failed') AND completed_at IS NOT NULL AND completed_at < ?
+                     AND (prompt != '[已按保留策略清理]' OR request_json IS NOT NULL OR response_json IS NOT NULL
+                          OR (error IS NOT NULL AND error != '[已按保留策略清理]'))""",
+                (cutoff,),
+            ).rowcount
+            connection.commit()
+            self.last_retention_cleanup = now()
+            return changed
+        finally:
+            connection.close()
+
+    def maybe_cleanup_sensitive_inference_data(self):
+        if self.inference_retention_days <= 0 or now() - self.last_retention_cleanup < RETENTION_CLEANUP_INTERVAL:
+            return
+        if not self.retention_cleanup_lock.acquire(False):
+            return
+        try:
+            if now() - self.last_retention_cleanup >= RETENTION_CLEANUP_INTERVAL:
+                self.cleanup_sensitive_inference_data()
+        finally:
+            self.retention_cleanup_lock.release()
 
     def provider_base_url(self, provider, api_key, default_url):
         if provider == "Xiaomi MiMo":
@@ -850,6 +925,7 @@ class CapacityMeshApp(object):
 
     def user_payload(self, row):
         email = row["email"]
+        active_pro = row["membership_plan"] == "pro" and row["membership_status"] in ("active", "trialing") and int(row["membership_period_end"] or 0) > now()
         return {
             "id": row["id"],
             "uid": row["public_uid"],
@@ -859,7 +935,123 @@ class CapacityMeshApp(object):
             "display_name": row["display_name"] or email.split("@")[0],
             "avatar_color": row["avatar_color"] or "",
             "avatar_data": row["avatar_data"] or "",
+            "membership": {
+                "plan": "pro" if active_pro else "free",
+                "status": row["membership_status"] if active_pro else "inactive",
+                "current_period_end": int(row["membership_period_end"] or 0),
+                "strict_model_routing": bool(active_pro),
+                "free_tier_pool_access": bool(active_pro),
+            },
         }
+
+    def is_pro(self, user):
+        return user.get("membership_plan") == "pro" and user.get("membership_status") in ("active", "trialing") and int(user.get("membership_period_end") or 0) > now()
+
+    def membership_offer(self, user=None):
+        active = bool(user and self.is_pro(user))
+        return {
+            "plan": "pro",
+            "active": active,
+            "status": user.get("membership_status", "inactive") if user else "inactive",
+            "current_period_end": int(user.get("membership_period_end") or 0) if user else 0,
+            "currency": "usd",
+            "list_price_cents": PRO_LIST_PRICE_USD_CENTS,
+            "offer_price_cents": PRO_OFFER_PRICE_USD_CENTS,
+            "billing_period": "month",
+            "benefits": ["strict_model_routing", "free_tier_pool_access", "full_verified_acu_rate"],
+            "checkout_available": bool(STRIPE_SECRET_KEY and STRIPE_PRO_PRICE_ID and PUBLIC_URL),
+        }
+
+    def create_membership_checkout(self, user):
+        if self.is_pro(user):
+            raise ApiError(409, "ALREADY_PRO", "当前账户已是 Pro 会员")
+        if not STRIPE_SECRET_KEY or not STRIPE_PRO_PRICE_ID or not PUBLIC_URL:
+            raise ApiError(503, "PAYMENTS_NOT_CONFIGURED", "会员支付尚未完成生产配置")
+        form = urlencode({
+            "mode": "subscription",
+            "line_items[0][price]": STRIPE_PRO_PRICE_ID,
+            "line_items[0][quantity]": "1",
+            "customer_email": user["email"],
+            "client_reference_id": user["id"],
+            "subscription_data[metadata][capacitymesh_user_id]": user["id"],
+            "success_url": PUBLIC_URL + "/?membership=success",
+            "cancel_url": PUBLIC_URL + "/?membership=cancelled",
+            "allow_promotion_codes": "false",
+        }).encode("utf-8")
+        request = Request("https://api.stripe.com/v1/checkout/sessions", data=form, method="POST")
+        request.add_header("Authorization", "Bearer " + STRIPE_SECRET_KEY)
+        request.add_header("Content-Type", "application/x-www-form-urlencoded")
+        try:
+            with urlopen(request, timeout=15) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except HTTPError as error:
+            raise ApiError(502, "PAYMENT_PROVIDER_ERROR", "支付服务暂时不可用", error.code)
+        if not payload.get("url") or not payload.get("id"):
+            raise ApiError(502, "INVALID_CHECKOUT_RESPONSE", "支付服务返回无效")
+        return {"checkout_url": payload["url"], "checkout_session_id": payload["id"]}
+
+    def handle_stripe_webhook(self, raw_body, signature):
+        if not STRIPE_WEBHOOK_SECRET:
+            raise ApiError(503, "WEBHOOK_NOT_CONFIGURED", "支付回调尚未配置")
+        fields = {}
+        for item in str(signature or "").split(","):
+            key, _, value = item.partition("=")
+            fields.setdefault(key, []).append(value)
+        try:
+            timestamp = int((fields.get("t") or [""])[0])
+        except ValueError:
+            raise ApiError(400, "INVALID_WEBHOOK_SIGNATURE", "支付回调签名无效")
+        if abs(now() - timestamp) > 300:
+            raise ApiError(400, "STALE_WEBHOOK", "支付回调已过期")
+        expected = hmac.new(STRIPE_WEBHOOK_SECRET.encode(), (str(timestamp) + ".").encode() + raw_body, hashlib.sha256).hexdigest()
+        if not any(hmac.compare_digest(expected, candidate) for candidate in fields.get("v1", [])):
+            raise ApiError(400, "INVALID_WEBHOOK_SIGNATURE", "支付回调签名无效")
+        try:
+            event = json.loads(raw_body.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            raise ApiError(400, "INVALID_JSON", "支付回调内容无效")
+        event_id = str(event.get("id", ""))
+        event_type = str(event.get("type", ""))
+        obj = ((event.get("data") or {}).get("object") or {})
+        if not event_id or not event_type:
+            raise ApiError(400, "INVALID_WEBHOOK", "支付回调缺少事件信息")
+        user_id = str((obj.get("metadata") or {}).get("capacitymesh_user_id") or obj.get("client_reference_id") or "")
+        connection = self.db.connect()
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            if connection.execute("SELECT 1 FROM membership_events WHERE event_id = ?", (event_id,)).fetchone():
+                connection.commit()
+                return {"received": True, "duplicate": True}
+            checkout_paid = obj.get("payment_status") in ("paid", "no_payment_required") and str(obj.get("currency", "")).lower() == "usd" and int(obj.get("amount_total") or 0) == PRO_OFFER_PRICE_USD_CENTS
+            subscription_items = (((obj.get("items") or {}).get("data")) or [])
+            subscription_prices = [str(((item.get("price") or {}).get("id") or "")) for item in subscription_items]
+            valid_subscription = not STRIPE_PRO_PRICE_ID or STRIPE_PRO_PRICE_ID in subscription_prices
+            if event_type == "checkout.session.completed" and user_id and checkout_paid and obj.get("subscription"):
+                connection.execute(
+                    "UPDATE users SET membership_plan = 'pro', membership_status = 'active', membership_period_end = MAX(membership_period_end, ?), stripe_customer_id = COALESCE(?, stripe_customer_id), stripe_subscription_id = COALESCE(?, stripe_subscription_id) WHERE id = ?",
+                    (now() + 31 * 86400, obj.get("customer"), obj.get("subscription"), user_id),
+                )
+            elif event_type.startswith("customer.subscription."):
+                if not user_id and obj.get("id"):
+                    row = connection.execute("SELECT id FROM users WHERE stripe_subscription_id = ?", (obj.get("id"),)).fetchone()
+                    user_id = row["id"] if row else ""
+                if user_id and valid_subscription:
+                    status = str(obj.get("status", "inactive"))
+                    item_period_ends = [int(item.get("current_period_end") or 0) for item in subscription_items]
+                    period_end = max([int(obj.get("current_period_end") or 0)] + item_period_ends)
+                    plan = "pro" if status in ("active", "trialing") else "free"
+                    connection.execute(
+                        "UPDATE users SET membership_plan = ?, membership_status = ?, membership_period_end = ?, stripe_customer_id = COALESCE(?, stripe_customer_id), stripe_subscription_id = COALESCE(?, stripe_subscription_id) WHERE id = ?",
+                        (plan, status, period_end, obj.get("customer"), obj.get("id"), user_id),
+                    )
+            connection.execute("INSERT INTO membership_events VALUES (?, ?, ?, ?)", (event_id, event_type, user_id or None, now()))
+            connection.commit()
+            return {"received": True, "duplicate": False}
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
 
     def session_user(self, headers):
         raw = headers.get("Cookie", "")
@@ -1047,6 +1239,8 @@ class CapacityMeshApp(object):
             raise ApiError(400, "INVALID_TIMEZONE", "请选择有效的 IANA 时区")
         daily_cap = int(body.get("daily_cap", 0))
         if plan == "free-tier":
+            if not self.is_pro(user):
+                raise ApiError(403, "PRO_REQUIRED", "接入免费额度模型池需要有效的 CapacityMesh Pro 会员")
             daily_cap = min(daily_cap, 1000000)
         if start < 0 or start > 1439 or end < 0 or end > 1439 or offset < -720 or offset > 840:
             raise ApiError(400, "INVALID_SCHEDULE", "共享时间配置无效")
@@ -1900,8 +2094,31 @@ class CapacityMeshApp(object):
             raise ApiError(404, "RECIPIENT_NOT_FOUND", "收款账号不存在")
         return row
 
-    def transfer_credits(self, user, body):
+    def transfer_payload(self, row):
+        return {
+            "id": row["id"],
+            "amount": int(row["amount"]),
+            "memo": row["memo"],
+            "sender": {"id": row["sender_id"], "uid": row["sender_uid"], "email": row["sender_email"]},
+            "recipient": {
+                "id": row["recipient_id"],
+                "uid": row["recipient_uid"],
+                "email": row["recipient_email"],
+                "phone": row["recipient_phone"] or "",
+            },
+            "sender_balance": int(row["sender_balance"]),
+            "recipient_balance": int(row["recipient_balance"]),
+            "previous_hash": row["previous_hash"],
+            "tx_hash": row["tx_hash"],
+            "created_at": row["created_at"],
+            "network": "capacitymesh_internal_hash_chain",
+        }
+
+    def transfer_credits(self, user, body, idempotency_key=""):
         recipient_identifier = body.get("recipient", body.get("recipient_id", ""))
+        idempotency_key = str(idempotency_key or "").strip()
+        if len(idempotency_key) > 128:
+            raise ApiError(400, "INVALID_IDEMPOTENCY_KEY", "幂等键不能超过 128 个字符")
         try:
             amount = int(body.get("amount", 0))
         except (TypeError, ValueError):
@@ -1915,6 +2132,22 @@ class CapacityMeshApp(object):
         connection = self.db.connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
+            if idempotency_key:
+                existing = connection.execute(
+                    """SELECT transfers.*, sender.public_uid AS sender_uid, sender.email AS sender_email,
+                              recipient.public_uid AS recipient_uid, recipient.email AS recipient_email,
+                              recipient.phone AS recipient_phone,
+                              (SELECT COALESCE(SUM(credits), 0) FROM ledger_entries WHERE user_id = transfers.sender_id) AS sender_balance,
+                              (SELECT COALESCE(SUM(credits), 0) FROM ledger_entries WHERE user_id = transfers.recipient_id) AS recipient_balance
+                       FROM user_transfers transfers
+                       JOIN users sender ON sender.id = transfers.sender_id
+                       JOIN users recipient ON recipient.id = transfers.recipient_id
+                       WHERE transfers.sender_id = ? AND transfers.idempotency_key = ?""",
+                    (user["id"], idempotency_key),
+                ).fetchone()
+                if existing:
+                    connection.commit()
+                    return self.transfer_payload(existing)
             sender = connection.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
             recipient = self.resolve_transfer_recipient(connection, recipient_identifier)
             if recipient["id"] == sender["id"]:
@@ -1950,8 +2183,8 @@ class CapacityMeshApp(object):
                 """
                 INSERT INTO user_transfers (
                     id, sender_id, recipient_id, sender_entry_id, recipient_entry_id,
-                    amount, memo, previous_hash, tx_hash, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    amount, memo, previous_hash, tx_hash, idempotency_key, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     transfer_id,
@@ -1963,6 +2196,7 @@ class CapacityMeshApp(object):
                     memo,
                     previous_hash,
                     tx_hash,
+                    idempotency_key or None,
                     created_at,
                 ),
             )
@@ -2100,7 +2334,7 @@ class CapacityMeshApp(object):
                 "INSERT INTO receipts VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (receipt_id, node["provider"], provider_receipt_id, node["id"], request_id, input_tokens, output_tokens, now()),
             )
-            earned = max(1, (actual * FREE_TIER_EARN_NUMERATOR) // FREE_TIER_EARN_DENOMINATOR) if node["plan"] == "free-tier" and actual else actual
+            earned = actual
             entries = [
                 ("led_" + uuid.uuid4().hex, request["requester_id"], request["pool"], "release", request["reserved_credits"], request_id, receipt_id, now()),
                 ("led_" + uuid.uuid4().hex, request["requester_id"], request["pool"], "debit", -actual, request_id, receipt_id, now()),
@@ -2187,6 +2421,12 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError):
             raise ApiError(400, "INVALID_JSON", "JSON 格式错误")
 
+    def raw_body(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        if length > 1024 * 1024:
+            raise ApiError(413, "BODY_TOO_LARGE", "请求体过大")
+        return self.rfile.read(length) if length else b""
+
     def send_json(self, status, payload, extra_headers=None):
         data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         self.send_response(status)
@@ -2247,6 +2487,16 @@ class Handler(BaseHTTPRequestHandler):
             return 200, {"status": "ok", "service": "capacitymesh-api", "time": now()}, {}
         if self.command == "GET" and path == "/api/rates":
             return 200, app.model_rates(), {}
+        if self.command == "GET" and path == "/api/membership":
+            try:
+                user = app.session_user(self.headers)
+            except ApiError as error:
+                if error.status != 401:
+                    raise
+                user = None
+            return 200, app.membership_offer(user), {}
+        if self.command == "POST" and path == "/api/membership/checkout":
+            return 201, app.create_membership_checkout(app.session_user(self.headers)), {}
         if self.command == "POST" and path == "/api/auth/register":
             result = app.register(body)
             secure = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""
@@ -2299,7 +2549,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "GET" and path == "/api/transfers/chain":
             return 200, app.transfer_chain(app.session_user(self.headers)), {}
         if self.command == "POST" and path == "/api/transfers":
-            return 201, app.transfer_credits(app.session_user(self.headers), body), {}
+            key = self.headers.get("Idempotency-Key", "").strip()
+            return 201, app.transfer_credits(app.session_user(self.headers), body, key), {}
         if self.command == "POST" and path == "/api/inference":
             key = self.headers.get("Idempotency-Key", "").strip()
             if not key:
@@ -2324,6 +2575,12 @@ class Handler(BaseHTTPRequestHandler):
     def handle_request(self):
         request_id = "http_" + uuid.uuid4().hex[:16]
         try:
+            self.server.app.maybe_cleanup_sensitive_inference_data()
+            if self.command == "POST" and urlparse(self.path).path == "/api/webhooks/stripe":
+                result = self.server.app.handle_stripe_webhook(self.raw_body(), self.headers.get("Stripe-Signature", ""))
+                result["request_id"] = request_id
+                self.send_json(200, result)
+                return
             if self.command == "POST" and urlparse(self.path).path == "/v1/chat/completions":
                 self.handle_openai_chat(request_id)
                 return

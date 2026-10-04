@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily CapacityMesh database backup
+
+[Timer]
+OnCalendar=*-*-* 03:20:00
+Persistent=true
+RandomizedDelaySec=20m
+Unit=capacitymesh-backup.service
+
+[Install]
+WantedBy=timers.target

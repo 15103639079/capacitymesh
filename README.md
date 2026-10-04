@@ -38,13 +38,27 @@
 
 ## 本地运行
 
-静态页面可用于本地预览，但账户、真实容量和清算功能必须通过 HTTPS 生产服务使用。预览命令：
+本地联合预览使用同一个 `4173` 入口，将平台 API 转发到 `8787`，将游戏页面和 WebSocket 转发到 `8790`。因此平台登录后进入游戏无需再次登录。
 
 ```bash
-python3 -m http.server 4173
+# 终端 1：CapacityMesh API（示例使用临时数据库与本地预览密钥）
+python3 - <<'PY'
+import base64, os
+with open('/tmp/capacitymesh-preview.key', 'wb') as f:
+    f.write(base64.urlsafe_b64encode(os.urandom(32)))
+PY
+CAPACITYMESH_DB=/tmp/capacitymesh-preview.db \
+CAPACITYMESH_MASTER_KEY_FILE=/tmp/capacitymesh-preview.key \
+python3 server/app.py
+
+# 终端 2：平台同源预览网关
+node scripts/local-preview.mjs
+
+# 终端 3：在 game-lounge/mahjong/web 下启动游戏服务
+npm run serve
 ```
 
-然后打开 http://127.0.0.1:4173/
+然后只从 http://127.0.0.1:4173/ 进入平台和游戏。临时数据库、密钥与日志不会写入 Git。
 
 ## 产品落地路线
 

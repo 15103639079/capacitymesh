@@ -8,7 +8,11 @@
 - `GET /v1/workspaces/current`：获取当前工作区、角色和策略。
 - `GET /v1/ledger/balance`：返回已确认余额、预占余额和可用余额。
 - `GET /v1/ledger/entries?cursor=&type=`：游标分页读取只追加账本。
+- `GET /api/membership`：公开读取 Pro 方案价格；已登录时同时返回当前会员状态与到期时间。
+- `POST /api/membership/checkout`：已登录用户创建 Stripe 月订阅结账会话。当前促销价 USD 8/月，页面标示原价 USD 20；未配置正式支付密钥时返回 `PAYMENTS_NOT_CONFIGURED`。
+- `POST /api/webhooks/stripe`：Stripe 签名回调。服务端同时校验签名时效、USD 币种、8 美元金额与指定 Price ID，且按 Stripe event id 幂等处理。
 - `POST /api/transfers`：当前试运行接口；已登录用户用 `recipient`（公开 UID、手机号或邮箱）、`amount`、可选 `memo` 发起站内 ACU 转账。成功后返回双方账户、余额、上一笔哈希和本笔 `tx_hash`。
+- 游戏结算和网页转账应发送 `Idempotency-Key`。同一付款账户重复提交同一个键时返回原转账与原 `tx_hash`，不重复写入双方账本；键最长 128 个字符。
 - `GET /api/transfers/chain`：读取当前用户相关的站内转账哈希链记录，返回每笔 `previous_hash`、`tx_hash` 和 `chain_valid` 校验结果，便于后续扩展为多节点见证或外部审计。
 
 站内转账只改变 CapacityMesh 内部通用 ACU 账本，不提供提现、法币兑换、稳定币锚定、链上发行可转让资产或公开交易能力。未来如果做链上能力，只能先做内部账本哈希锚定与储备证明，不改变 ACU 的闭环服务属性。常见错误包括 `RECIPIENT_NOT_FOUND`、`SELF_TRANSFER`、`INSUFFICIENT_BALANCE`、`INVALID_AMOUNT` 和 `INVALID_PHONE`。
@@ -28,6 +32,8 @@
 
 用量事件至少包含：`node_id`、`provider`、`model`、`input_tokens`、`output_tokens`、`started_at`、`completed_at`、`provider_receipt_id`、`request_hash`。
 贡献任意支持模型都会按该模型当前版本换算率进入同一个通用 ACU 余额；账本分录仍保留来源池，便于审计贡献来自哪个供应商、模型和套餐。
+
+有效 Pro 可以接入供应商条款允许共享的 `free-tier` 官方免费 API。免费额度不会预先生成 ACU；只有真实请求完成并取得供应商用量回执后，才按该模型公开换算率完整入账。非 Pro 创建 `free-tier` 节点返回 `PRO_REQUIRED`。会员身份不会改变模型换算率，也不会产生无回执奖励。
 
 ## 路由与兑付
 

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import json
+import hashlib
+import hmac
 import os
 import tempfile
 import threading
@@ -210,6 +212,19 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         contributor, contributor_user = self.register("free-node@example.com")
         requester, requester_user = self.register("free-requester@example.com")
         self.app.provider_configs = {"Xiaomi MiMo": {"base_url": "https://unused.test/v1", "protocol": "openai", "models": {"MiMo-V2.5": "mimo-v2.5"}}}
+        denied_status, denied = contributor.call("POST", "/api/credentials", {
+            "provider": "Xiaomi MiMo", "model": "MiMo-V2.5", "plan": "free-tier",
+            "license": "personal-api", "scope": "network", "api_key": "sk-free-test-key",
+            "window_start": 0, "window_end": 0, "timezone_offset": 0, "daily_cap": 5000000,
+        })
+        self.assertEqual((denied_status, denied["error"]["code"]), (403, "PRO_REQUIRED"))
+        connection = self.app.db.connect()
+        connection.execute(
+            "UPDATE users SET membership_plan = 'pro', membership_status = 'active', membership_period_end = ? WHERE id = ?",
+            (now() + 86400, contributor_user["id"]),
+        )
+        connection.commit()
+        connection.close()
         status, credential = contributor.call("POST", "/api/credentials", {
             "provider": "Xiaomi MiMo", "model": "MiMo-V2.5", "plan": "free-tier",
             "license": "personal-api", "scope": "network", "api_key": "sk-free-test-key",
@@ -224,12 +239,57 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         created = self.app.create_inference(requester_user, {"pool": credential["pool"], "prompt": "hello", "max_tokens": 32}, "free-usage")
         _, node = self.app.claim_hosted(created["id"])
         settled = self.app.complete_node(node, {"request_id": created["id"], "provider_receipt_id": "free-receipt-1", "input_tokens": 100, "output_tokens": 50, "response": {"id": "free-receipt-1"}})
-        self.assertEqual(settled["credits"], 21)
+        self.assertEqual(settled["credits"], 105)
         connection = self.app.db.connect()
         debit = connection.execute("SELECT credits FROM ledger_entries WHERE request_id = ? AND kind = 'debit'", (created["id"],)).fetchone()[0]
         credit = connection.execute("SELECT credits FROM ledger_entries WHERE request_id = ? AND kind = 'credit'", (created["id"],)).fetchone()[0]
         connection.close()
-        self.assertEqual((debit, credit), (-105, 21))
+        self.assertEqual((debit, credit), (-105, 105))
+
+    def test_pro_membership_webhook_is_signed_idempotent_and_exposed(self):
+        client, user = self.register("pro-member@example.com")
+        before_status, before = client.call("GET", "/api/membership")
+        self.assertEqual((before_status, before["active"], before["offer_price_cents"], before["list_price_cents"]), (200, False, 800, 2000))
+        event = {
+            "id": "evt_pro_001",
+            "type": "customer.subscription.updated",
+            "data": {"object": {
+                "id": "sub_001", "customer": "cus_001", "status": "active",
+                "metadata": {"capacitymesh_user_id": user["id"]},
+                "items": {"data": [{"price": {"id": "price_pro"}, "current_period_end": now() + 30 * 86400}]},
+            }},
+        }
+        raw = json.dumps(event).encode()
+        timestamp = now()
+        signature = hmac.new(b"whsec_test", (str(timestamp) + ".").encode() + raw, hashlib.sha256).hexdigest()
+        with patch("app.STRIPE_WEBHOOK_SECRET", "whsec_test"), patch("app.STRIPE_PRO_PRICE_ID", "price_pro"):
+            status, result = client.call("POST", "/api/webhooks/stripe", event, {"Stripe-Signature": "t=%d,v1=%s" % (timestamp, signature)})
+            duplicate_status, duplicate = client.call("POST", "/api/webhooks/stripe", event, {"Stripe-Signature": "t=%d,v1=%s" % (timestamp, signature)})
+            bad_status, bad = client.call("POST", "/api/webhooks/stripe", event, {"Stripe-Signature": "t=%d,v1=bad" % timestamp})
+        self.assertEqual((status, result["received"], duplicate_status, duplicate["duplicate"]), (200, True, 200, True))
+        me_status, me = client.call("GET", "/api/auth/me")
+        self.assertEqual((me_status, me["user"]["membership"]["plan"], me["user"]["membership"]["strict_model_routing"]), (200, "pro", True))
+        self.assertEqual((bad_status, bad["error"]["code"]), (400, "INVALID_WEBHOOK_SIGNATURE"))
+
+    def test_pro_checkout_uses_configured_monthly_price(self):
+        client, user = self.register("pro-checkout@example.com")
+        captured = {}
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return json.dumps({"id": "cs_test_001", "url": "https://checkout.stripe.com/c/pay_test"}).encode()
+        def fake_open(request, timeout):
+            captured["url"] = request.full_url
+            captured["body"] = request.data.decode()
+            captured["authorization"] = request.get_header("Authorization")
+            return Response()
+        with patch("app.STRIPE_SECRET_KEY", "sk_test_001"), patch("app.STRIPE_PRO_PRICE_ID", "price_8usd_monthly"), patch("app.PUBLIC_URL", "https://capacity.example"), patch("app.urlopen", fake_open):
+            status, checkout = client.call("POST", "/api/membership/checkout", {})
+        self.assertEqual((status, checkout["checkout_session_id"]), (201, "cs_test_001"))
+        self.assertEqual(captured["url"], "https://api.stripe.com/v1/checkout/sessions")
+        self.assertIn("line_items%5B0%5D%5Bprice%5D=price_8usd_monthly", captured["body"])
+        self.assertIn("client_reference_id=" + user["id"], captured["body"])
+        self.assertEqual(captured["authorization"], "Bearer sk_test_001")
 
     def test_acu_earned_from_one_model_redeems_another_model_by_rate(self):
         contributor, contributor_user = self.register("cross-model-node@example.com")
@@ -279,7 +339,12 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             "recipient": bob_user["uid"],
             "amount": 125,
             "memo": "按 UID 转账",
-        })
+        }, {"Idempotency-Key": "game-room-abc-hand-1"})
+        duplicate_status, duplicate = alice.call("POST", "/api/transfers", {
+            "recipient": carol_user["uid"],
+            "amount": 999,
+            "memo": "相同幂等键不得重复扣款",
+        }, {"Idempotency-Key": "game-room-abc-hand-1"})
         second_status, second = alice.call("POST", "/api/transfers", {
             "recipient": "+8613911112222",
             "amount": 75,
@@ -289,7 +354,8 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
             "recipient": "carol-transfer@example.com",
             "amount": 50,
         })
-        self.assertEqual((first_status, second_status, third_status), (201, 201, 201))
+        self.assertEqual((first_status, duplicate_status, second_status, third_status), (201, 201, 201, 201))
+        self.assertEqual((duplicate["id"], duplicate["tx_hash"]), (first["id"], first["tx_hash"]))
         self.assertEqual(first["network"], "capacitymesh_internal_hash_chain")
         self.assertEqual(second["previous_hash"], first["tx_hash"])
         self.assertEqual(third["previous_hash"], second["tx_hash"])
@@ -547,6 +613,37 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         third = self.app.create_inference(consumer_user, {"pool": allowed["pool"], "prompt": "third", "max_tokens": 32}, "exclusive-third")
         credential, node = self.app.claim_hosted(third["id"])
         self.assertEqual((credential, node), (None, None))
+
+    def test_sensitive_inference_content_is_pruned_without_deleting_audit_records(self):
+        _, user = self.register("retention@example.com")
+        pool = "alibaba-cloud/qwen3.8-flash/prepaid"
+        self.seed_pool(user["id"], pool, 10000)
+        created = self.app.create_inference(user, {
+            "pool": pool, "prompt": "private prompt", "max_tokens": 32,
+            "request_payload": {"messages": [{"role": "user", "content": "private context"}]},
+        }, "retention-request")
+        connection = self.app.db.connect()
+        connection.execute(
+            """UPDATE inference_requests SET status = 'succeeded', response_json = ?, error = ?, completed_at = ?
+               WHERE id = ?""",
+            (json.dumps({"private": "response"}), "private upstream detail", now() - 31 * 86400, created["id"]),
+        )
+        connection.commit()
+        connection.close()
+
+        self.app.inference_retention_days = 30
+        self.assertEqual(self.app.cleanup_sensitive_inference_data(), 1)
+        connection = self.app.db.connect()
+        row = connection.execute(
+            "SELECT prompt, request_json, response_json, error, status FROM inference_requests WHERE id = ?",
+            (created["id"],),
+        ).fetchone()
+        connection.close()
+        self.assertEqual(
+            (row["prompt"], row["request_json"], row["response_json"], row["error"], row["status"]),
+            ("[已按保留策略清理]", None, None, "[已按保留策略清理]", "succeeded"),
+        )
+        self.assertEqual(self.app.cleanup_sensitive_inference_data(), 0)
 
 
 if __name__ == "__main__":
