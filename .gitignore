@@ -9,3 +9,7 @@ node_modules/
 
 # 本地部署临时包
 *.tar.gz
+
+# Python 运行缓存
+__pycache__/
+*.py[cod]

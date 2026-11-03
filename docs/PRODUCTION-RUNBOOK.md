@@ -27,13 +27,26 @@ journalctl -u capacitymesh-api -n 100 --no-pager
 
 ## 备份
 
-先让 SQLite 生成一致性备份，再复制到异地存储：
+`capacitymesh-backup.timer` 每日使用 SQLite 在线备份生成一致性压缩文件，默认保留 14 天。检查任务和最近备份：
 
 ```bash
-sqlite3 /var/lib/capacitymesh/capacitymesh.db ".backup '/var/lib/capacitymesh/backup.db'"
+systemctl is-enabled capacitymesh-backup.timer
+systemctl is-active capacitymesh-backup.timer
+systemctl status capacitymesh-backup.service --no-pager
+ls -lh /var/backups/capacitymesh/
 ```
 
-不要在服务运行时直接复制正在写入的 `.db` 文件。
+恢复演练前先解压到临时目录并执行 `PRAGMA integrity_check`，不要直接覆盖生产数据库。生产备份仍应同步到异地对象存储；本机备份无法覆盖整台服务器损坏或云账号故障。
+
+## 上线前自检
+
+在仓库根目录执行：
+
+```bash
+deploy/preflight.sh https://你的正式域名
+```
+
+脚本会检查 Python 依赖、语法、自动化测试、部署文件、HTTPS、健康接口和关键安全响应头。任一检查失败都会返回非零状态，禁止继续发布。
 
 ## 数据不变量
 

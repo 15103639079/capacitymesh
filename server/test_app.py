@@ -250,13 +250,19 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         client, user = self.register("pro-member@example.com")
         before_status, before = client.call("GET", "/api/membership")
         self.assertEqual((before_status, before["active"], before["offer_price_cents"], before["list_price_cents"]), (200, False, 800, 2000))
+        connection = self.app.db.connect()
+        connection.execute(
+            "INSERT INTO membership_checkout_sessions VALUES (?, ?, ?, 'pending', ?, NULL)",
+            ("cs_pro_001", user["id"], "price_pro", now()),
+        )
+        connection.commit()
+        connection.close()
         event = {
             "id": "evt_pro_001",
-            "type": "customer.subscription.updated",
+            "type": "checkout.session.completed",
             "data": {"object": {
-                "id": "sub_001", "customer": "cus_001", "status": "active",
-                "metadata": {"capacitymesh_user_id": user["id"]},
-                "items": {"data": [{"price": {"id": "price_pro"}, "current_period_end": now() + 30 * 86400}]},
+                "id": "cs_pro_001", "customer": "cus_001", "subscription": "sub_001",
+                "client_reference_id": user["id"], "payment_status": "paid", "currency": "usd", "amount_total": 800,
             }},
         }
         raw = json.dumps(event).encode()
@@ -270,6 +276,24 @@ class CapacityMeshIntegrationTest(unittest.TestCase):
         me_status, me = client.call("GET", "/api/auth/me")
         self.assertEqual((me_status, me["user"]["membership"]["plan"], me["user"]["membership"]["strict_model_routing"]), (200, "pro", True))
         self.assertEqual((bad_status, bad["error"]["code"]), (400, "INVALID_WEBHOOK_SIGNATURE"))
+
+    def test_pro_webhook_cannot_activate_an_unissued_checkout_session(self):
+        client, user = self.register("forged-pro@example.com")
+        event = {
+            "id": "evt_forged_checkout",
+            "type": "checkout.session.completed",
+            "data": {"object": {
+                "id": "cs_not_issued_by_capacitymesh", "customer": "cus_fake", "subscription": "sub_fake",
+                "client_reference_id": user["id"], "payment_status": "paid", "currency": "usd", "amount_total": 800,
+            }},
+        }
+        raw = json.dumps(event).encode()
+        timestamp = now()
+        signature = hmac.new(b"whsec_test", (str(timestamp) + ".").encode() + raw, hashlib.sha256).hexdigest()
+        with patch("app.STRIPE_WEBHOOK_SECRET", "whsec_test"), patch("app.STRIPE_PRO_PRICE_ID", "price_pro"):
+            status, result = client.call("POST", "/api/webhooks/stripe", event, {"Stripe-Signature": "t=%d,v1=%s" % (timestamp, signature)})
+        me_status, me = client.call("GET", "/api/auth/me")
+        self.assertEqual((status, result["received"], me_status, me["user"]["membership"]["plan"]), (200, True, 200, "free"))
 
     def test_pro_checkout_uses_configured_monthly_price(self):
         client, user = self.register("pro-checkout@example.com")

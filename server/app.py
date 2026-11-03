@@ -699,6 +699,14 @@ class Database(object):
                 user_id TEXT,
                 created_at INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS membership_checkout_sessions (
+                session_id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL REFERENCES users(id),
+                price_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                completed_at INTEGER
+            );
             CREATE INDEX IF NOT EXISTS ledger_user_pool ON ledger_entries(user_id, pool, created_at);
             CREATE INDEX IF NOT EXISTS transfers_sender ON user_transfers(sender_id, created_at);
             CREATE INDEX IF NOT EXISTS transfers_recipient ON user_transfers(recipient_id, created_at);
@@ -988,6 +996,15 @@ class CapacityMeshApp(object):
             raise ApiError(502, "PAYMENT_PROVIDER_ERROR", "支付服务暂时不可用", error.code)
         if not payload.get("url") or not payload.get("id"):
             raise ApiError(502, "INVALID_CHECKOUT_RESPONSE", "支付服务返回无效")
+        connection = self.db.connect()
+        try:
+            connection.execute(
+                "INSERT INTO membership_checkout_sessions VALUES (?, ?, ?, 'pending', ?, NULL)",
+                (str(payload["id"]), user["id"], STRIPE_PRO_PRICE_ID, now()),
+            )
+            connection.commit()
+        finally:
+            connection.close()
         return {"checkout_url": payload["url"], "checkout_session_id": payload["id"]}
 
     def handle_stripe_webhook(self, raw_body, signature):
@@ -1015,7 +1032,7 @@ class CapacityMeshApp(object):
         obj = ((event.get("data") or {}).get("object") or {})
         if not event_id or not event_type:
             raise ApiError(400, "INVALID_WEBHOOK", "支付回调缺少事件信息")
-        user_id = str((obj.get("metadata") or {}).get("capacitymesh_user_id") or obj.get("client_reference_id") or "")
+        user_id = ""
         connection = self.db.connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
@@ -1026,13 +1043,25 @@ class CapacityMeshApp(object):
             subscription_items = (((obj.get("items") or {}).get("data")) or [])
             subscription_prices = [str(((item.get("price") or {}).get("id") or "")) for item in subscription_items]
             valid_subscription = not STRIPE_PRO_PRICE_ID or STRIPE_PRO_PRICE_ID in subscription_prices
-            if event_type == "checkout.session.completed" and user_id and checkout_paid and obj.get("subscription"):
+            checkout = None
+            if event_type == "checkout.session.completed" and obj.get("id"):
+                checkout = connection.execute(
+                    "SELECT * FROM membership_checkout_sessions WHERE session_id = ? AND status = 'pending'",
+                    (str(obj.get("id")),),
+                ).fetchone()
+                if checkout and checkout["price_id"] == STRIPE_PRO_PRICE_ID:
+                    user_id = checkout["user_id"]
+            if event_type == "checkout.session.completed" and checkout and user_id and checkout_paid and obj.get("subscription"):
                 connection.execute(
                     "UPDATE users SET membership_plan = 'pro', membership_status = 'active', membership_period_end = MAX(membership_period_end, ?), stripe_customer_id = COALESCE(?, stripe_customer_id), stripe_subscription_id = COALESCE(?, stripe_subscription_id) WHERE id = ?",
                     (now() + 31 * 86400, obj.get("customer"), obj.get("subscription"), user_id),
                 )
+                connection.execute(
+                    "UPDATE membership_checkout_sessions SET status = 'completed', completed_at = ? WHERE session_id = ?",
+                    (now(), checkout["session_id"]),
+                )
             elif event_type.startswith("customer.subscription."):
-                if not user_id and obj.get("id"):
+                if obj.get("id"):
                     row = connection.execute("SELECT id FROM users WHERE stripe_subscription_id = ?", (obj.get("id"),)).fetchone()
                     user_id = row["id"] if row else ""
                 if user_id and valid_subscription:

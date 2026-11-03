@@ -10,7 +10,7 @@
 - `GET /v1/ledger/entries?cursor=&type=`：游标分页读取只追加账本。
 - `GET /api/membership`：公开读取 Pro 方案价格；已登录时同时返回当前会员状态与到期时间。
 - `POST /api/membership/checkout`：已登录用户创建 Stripe 月订阅结账会话。当前促销价 USD 8/月，页面标示原价 USD 20；未配置正式支付密钥时返回 `PAYMENTS_NOT_CONFIGURED`。
-- `POST /api/webhooks/stripe`：Stripe 签名回调。服务端同时校验签名时效、USD 币种、8 美元金额与指定 Price ID，且按 Stripe event id 幂等处理。
+- `POST /api/webhooks/stripe`：Stripe 签名回调。服务端同时校验签名时效、USD 币种、8 美元金额、指定 Price ID，以及 Checkout Session 是否由平台为该用户签发且尚未消费；按 Stripe event id 幂等处理。
 - `POST /api/transfers`：当前试运行接口；已登录用户用 `recipient`（公开 UID、手机号或邮箱）、`amount`、可选 `memo` 发起站内 ACU 转账。成功后返回双方账户、余额、上一笔哈希和本笔 `tx_hash`。
 - 游戏结算和网页转账应发送 `Idempotency-Key`。同一付款账户重复提交同一个键时返回原转账与原 `tx_hash`，不重复写入双方账本；键最长 128 个字符。
 - `GET /api/transfers/chain`：读取当前用户相关的站内转账哈希链记录，返回每笔 `previous_hash`、`tx_hash` 和 `chain_valid` 校验结果，便于后续扩展为多节点见证或外部审计。
