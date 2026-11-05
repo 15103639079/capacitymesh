@@ -28,7 +28,9 @@ trap 'rm -f "$RENDERED_NGINX"' EXIT
 sed "s/__PUBLIC_HOST__/$PUBLIC_HOST/g" "$CM/deploy/nginx.conf" > "$RENDERED_NGINX"
 
 echo "==> 1/5 平台静态资源（含游戏大厅入口）"
-rsync -az "$CM/index.html" "$CM/app.js" "$CM/styles.css" "$CM/responsive-polish.css" "$SSH_TARGET:/var/www/capacitymesh/"
+rsync -az "$CM/index.html" "$CM/app.js" "$CM/styles.css" "$CM/responsive-polish.css" "$CM/atelier.css" "$SSH_TARGET:/var/www/capacitymesh/"
+
+rsync -az "$CM/assets/" "$SSH_TARGET:/var/www/capacitymesh/assets/"
 
 echo "==> 2/5 nginx 同源反代（/game/ + /ws → 8790）"
 scp -q "$RENDERED_NGINX" "$SSH_TARGET:/tmp/capacitymesh.conf"
@@ -42,9 +44,9 @@ echo "==> 4/5 房间服务（8790，systemd 保活）"
 scp -q "$GAME_WEB/server/rooms.mjs" "$SSH_TARGET:/opt/game-lounge/server/rooms.mjs"
 ssh "$SSH_TARGET" 'cd /opt/game-lounge && { [ -d node_modules/ws ] || npm install ws --silent; }'
 scp -q "$CM/deploy/game-lounge.service" "$SSH_TARGET:/etc/systemd/system/game-lounge.service"
-ssh "$SSH_TARGET" 'systemctl daemon-reload && systemctl enable --now game-lounge && sleep 1 && systemctl is-active game-lounge'
+ssh "$SSH_TARGET" 'systemctl daemon-reload && systemctl enable game-lounge && systemctl restart game-lounge && sleep 1 && systemctl is-active game-lounge'
 
 echo "==> 5/5 健康检查"
-ssh "$SSH_TARGET" "curl -fsSI http://127.0.0.1/game/ | head -1; curl -fsSI https://127.0.0.1/game/ -H 'Host: $PUBLIC_HOST' | head -1"
+ssh "$SSH_TARGET" "curl -fsS http://127.0.0.1:8790/healthz && curl -fsSI --resolve '$PUBLIC_HOST:443:127.0.0.1' https://$PUBLIC_HOST/game/"
 
 echo "完成 → 打开 https://$PUBLIC_HOST/ 侧边栏『游戏大厅』"
