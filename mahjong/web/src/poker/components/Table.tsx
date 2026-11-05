@@ -14,7 +14,7 @@ export function Table({
   const narrow = useNarrow();
   return (
     <div
-      className="relative aspect-[16/10] mx-auto"
+      className="cm-poker-table relative aspect-[16/10] mx-auto"
       style={{ width: "min(100%, 56rem, calc((100dvh - 300px) * 1.6))" }}
     >
       {/* felt oval */}

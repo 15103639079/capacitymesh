@@ -1,6 +1,6 @@
 // ACU 账户状态 —— 让大厅和三个游戏共享同一份「游戏积分 = ACU」。
 //
-// 语义：玩家在 CapacityMesh 的 ACU 余额就是游戏积分。游戏里赢 → 真实 ACU 增加；
+// 语义：玩家在 weavetoken 的 ACU 余额就是游戏积分。游戏里赢 → 真实 ACU 增加；
 //      输 → 减少。跟平台完全通用（同一份账本，同一份余额）。
 //
 // 这里只管账户状态 + 读写余额的入口。真实的 ACU 资金划转（结算）由 settlement.ts
@@ -27,7 +27,7 @@ export interface AcuState {
   /** 可用 ACU —— 就是游戏里的积分 */
   balance: number;
   error: string | null;
-  /** 会话保持中，网络故障不清除登录态（对应 CapacityMesh 文案：keep signed-in） */
+  /** 会话保持中，网络故障不清除登录态（对应 weavetoken 文案：keep signed-in） */
   checking: boolean;
 
   login: (email: string, password: string) => Promise<boolean>;
@@ -66,7 +66,7 @@ export function AcuProvider({ children }: { children: ReactNode }) {
         setError(null);
       } else {
         setStatus((prev) => (prev === "authed" ? "authed" : "error"));
-        setError(e instanceof Error ? e.message : "连接 CapacityMesh 失败");
+        setError(e instanceof Error ? e.message : "连接 weavetoken 失败");
       }
     } finally {
       setChecking(false);

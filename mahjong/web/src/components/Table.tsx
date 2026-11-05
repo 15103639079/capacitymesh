@@ -1,7 +1,7 @@
 import type { Kind } from "../../../src/domain/tiles";
 import { motion } from "motion/react";
 import { TileFace } from "./Tile";
-import { Seat, River } from "./Seat";
+import { Seat, River, Nameplate } from "./Seat";
 import { Scaled } from "./Scaled";
 import type { SeatView } from "../game";
 import { localizePlayerName, type T, type Lang } from "../i18n";
@@ -43,6 +43,8 @@ export function Table({
   );
 
   return (
+    <div className="cm-mahjong-table-wrap relative h-full w-full">
+    <div className="cm-scaled-board h-full w-full">
     <Scaled w={W} h={H}>
       <div className="relative h-full w-full felt-ring rounded-[12%] overflow-hidden">
         <div
@@ -108,5 +110,8 @@ export function Table({
         </div>
       </div>
     </Scaled>
+    </div>
+    {seats.map((player, index) => <div key={player.id} className={`cm-mahjong-seat-label is-seat-${index}`}><Nameplate p={player} acting={actingId === player.id} lang={lang} t={t} /></div>)}
+    </div>
   );
 }

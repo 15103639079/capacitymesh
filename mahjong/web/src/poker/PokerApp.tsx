@@ -1,3 +1,4 @@
+import { useGameLanguage } from "../language";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { useHoldem, type UIState, type PokerEngineLike } from "./game";
@@ -10,7 +11,6 @@ import { DICT, localizeLog, localizePlayerName, type Lang } from "./i18n";
 import MatchSettle from "../acu/MatchSettle";
 import type { RosterPlayer } from "../acu/settlement";
 import { useGameVoiceEvents, VoiceButton, type VoiceCue } from "../voice";
-import { ThemeToggle } from "../theme";
 
 export interface PokerSession {
   ui: UIState;
@@ -52,7 +52,7 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
   const engine: PokerEngineLike = session
     ? session.engine
     : { act: (n) => { local.act(n); return null; }, startHand: local.startHand, newGame: local.newGame };
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("lang-v2") as Lang) || "en");
+  const [lang] = useGameLanguage();
   const t = DICT[lang];
   const myTurn = ui.phase === "acting" && ui.prompt?.playerId === ui.myId;
   const voiceCues = useMemo(() => {
@@ -64,10 +64,6 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
     return [...logCues, turnCue];
   }, [lang, myTurn, ui]);
   const voice = useGameVoiceEvents(voiceCues, lang);
-
-  useEffect(() => {
-    localStorage.setItem("lang-v2", lang);
-  }, [lang]);
 
   const me = ui.players.find((p) => p.isHero);
   const opps = ui.players.filter((p) => !p.isHero && !p.folded).length;
@@ -82,23 +78,16 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
         <h1 className="cm-game-title"><span>♠</span>{t.title}</h1>
         <span className="cm-toolbar-meta">{t.handInfo(ui.handNumber)}</span>
         <button
-          className="cm-toolbar-button"
+          className="cm-toolbar-button cm-toolbar-home"
           onClick={onHome}
         >
-          {t.home}
+          <img src="/game/weavetoken-symbol.svg?v=20261014-weave-4" width="24" height="24" alt="" />{t.home}
         </button>
         <button
           className="cm-toolbar-button"
           onClick={() => engine.newGame()}
         >
           {t.newGame}
-        </button>
-        <ThemeToggle lang={lang} />
-        <button
-          className="cm-toolbar-button"
-          onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-        >
-          {lang === "zh" ? "EN" : "中文"}
         </button>
         <VoiceButton mode={voice.mode} toggle={voice.toggle} lang={lang} />
       </header>

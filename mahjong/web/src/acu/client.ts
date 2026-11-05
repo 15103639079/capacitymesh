@@ -1,5 +1,5 @@
-// CapacityMesh API client — 游戏大厅作为纯客户端接入 ACU 清算网络。
-// 硬约束：零改动 CapacityMesh 源码，只调用它已上线的 HTTP 接口。
+// weavetoken API client — 游戏大厅作为纯客户端接入 ACU 清算网络。
+// 硬约束：零改动 weavetoken 源码，只调用它已上线的 HTTP 接口。
 //
 // 接口清单（全部来自 docs/API-CONTRACT.md + server/app.py 路由表）：
 //   POST /api/auth/register|login|logout  →  cm_session cookie 会话
@@ -55,7 +55,7 @@ export class AcuError extends Error {
   }
 }
 
-// 游戏大厅生产环境挂在 CapacityMesh 的同源 /game/ 下。
+// 游戏大厅生产环境挂在 weavetoken 的同源 /game/ 下。
 // API 始终使用当前 origin，才能复用 Path=/ 的 cm_session，避免产生第二套登录边界。
 const DEFAULT_BASE = typeof window === "undefined" ? "" : window.location.origin;
 
@@ -85,7 +85,7 @@ async function call<T>(path: string, opts: CallOpts = {}): Promise<T> {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new AcuError(0, "NETWORK_ERROR", "无法连接 CapacityMesh 网络");
+    throw new AcuError(0, "NETWORK_ERROR", "无法连接 weavetoken 网络");
   }
 
   let payload: unknown = {};

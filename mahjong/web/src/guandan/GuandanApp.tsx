@@ -1,3 +1,4 @@
+import { useGameLanguage } from "../language";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { useGuandan } from "./game";
@@ -14,7 +15,6 @@ import MatchSettle from "../acu/MatchSettle";
 import type { RosterPlayer } from "../acu/settlement";
 import type { EngineLike } from "./room";
 import { useGameVoiceEvents, VoiceButton, type VoiceCue } from "../voice";
-import { ThemeToggle } from "../theme";
 
 export interface GuandanSession {
   snap: EngineSnapshot;
@@ -95,14 +95,12 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
   const local = useGuandan(!session);
   const snap = session ? session.snap : local.ui;
   const engine = session ? session.engine : local.engine;
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("mj-lang-v2") as Lang) || "en");
+  const [lang] = useGameLanguage();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [hintCards, setHintCards] = useState<Set<string>>(new Set());
   const [error, setError] = useState("");
   const t = DICT[lang];
   const narrow = useNarrow();
-
-  useEffect(() => { localStorage.setItem("mj-lang-v2", lang); }, [lang]);
   useEffect(() => { setSelected(new Set()); setHintCards(new Set()); }, [snap.roundNumber, snap.phase]);
   useEffect(() => {
     if (!error) return;
@@ -231,10 +229,10 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
         )}
         <VoiceButton mode={voice.mode} toggle={voice.toggle} lang={lang} />
         <button
-          className="cm-toolbar-button"
+          className="cm-toolbar-button cm-toolbar-home"
           onClick={onHome}
         >
-          {t.home}
+          <img src="/game/weavetoken-symbol.svg?v=20261014-weave-4" width="24" height="24" alt="" />{t.home}
         </button>
         {started && (
           <>
@@ -257,13 +255,6 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
             </button>
           </>
         )}
-        <ThemeToggle lang={lang} />
-        <button
-          className="cm-toolbar-button"
-          onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-        >
-          {lang === "zh" ? "EN" : "中文"}
-        </button>
         {started && (
           <span className="text-[11px] text-emerald-200/60 flex items-center gap-1">
             <span>{t.teamNS} <b className="text-sky-300">{levelTag(snap.teamLevels[0])}</b>{snap.activeTeam === 0 ? " ♛" : ""}{snap.consecutiveWins[0] > 0 ? ` A×${snap.consecutiveWins[0]}` : ""}</span>

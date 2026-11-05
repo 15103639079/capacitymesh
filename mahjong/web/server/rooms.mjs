@@ -88,8 +88,10 @@ function seatsFor(room) {
 }
 
 function conditions(input = {}) {
+  if (!input || typeof input !== 'object') input = {};
   const stakeAcu = [0, 100, 500, 1000].includes(Number(input.stakeAcu)) ? Number(input.stakeAcu) : 0;
-  return { stakeAcu, requireLogin: Boolean(input.requireLogin || stakeAcu > 0), fairPlay: true };
+  const chipTier = [1000, 5000, 10000].includes(Number(input.chipTier)) ? Number(input.chipTier) : 1000;
+  return { chipTier, stakeAcu, requireLogin: Boolean(input.requireLogin || stakeAcu > 0), fairPlay: true };
 }
 
 function rateAllowed(state) {
@@ -131,7 +133,25 @@ const server = http.createServer(async (req, res) => {
 
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
 
-wss.on('connection', (ws) => {
+wss.on('connection', (ws, request) => {
+  // 浏览器只能从本站发起联机，防止第三方页面携带会话建立连接。
+  if (request.headers.origin) {
+    try {
+      if (new URL(request.headers.origin).host !== request.headers.host) { ws.close(1008, 'origin-denied'); return; }
+    } catch { ws.close(1008, 'origin-denied'); return; }
+  }
+  // 账户身份只从平台会话读取，客户端 uid 不作为登录凭证。
+  const identity = (async () => {
+    if (!request.headers.cookie) return '';
+    try {
+      const response = await fetch(`http://127.0.0.1:${Number(process.env.CAPACITYMESH_PORT || 8787)}/api/auth/me`, {
+        headers: { cookie: request.headers.cookie }, signal: AbortSignal.timeout(3000),
+      });
+      if (!response.ok) return '';
+      const payload = await response.json();
+      return safeUid(payload.user?.uid);
+    } catch { return ''; }
+  })();
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
   let me = null; // { room, id, name }
@@ -143,7 +163,10 @@ wss.on('connection', (ws) => {
   const leaveQueue = () => {
     if (!queuedKey) return;
     const next = (queues.get(queuedKey) || []).filter((entry) => entry.ws !== ws);
-    if (next.length) queues.set(queuedKey, next); else queues.delete(queuedKey);
+    if (next.length) {
+      queues.set(queuedKey, next);
+      next.forEach(player => send(player.ws, { t: 'matching', position: next.length, needed: player.needed }));
+    } else queues.delete(queuedKey);
     queuedKey = '';
   };
 
@@ -181,13 +204,15 @@ wss.on('connection', (ws) => {
   ws.on('close', leave);
   ws.on('error', leave);
 
-  ws.on('message', (raw) => {
+  ws.on('message', async (raw) => {
     if (!rateAllowed(rate)) return send(ws, { t: 'error', msg: 'rate-limited' });
     let m;
     try { m = JSON.parse(raw.toString()); } catch { return; }
 
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+
     if (m.t === 'resume') {
-      if (me) return;
+      if (me || queuedKey) return;
       const room = rooms.get(String(m.code || '').toUpperCase().trim());
       const token = String(m.token || '');
       const player = room?.players.find((p) => p.resumeToken === token);
@@ -208,11 +233,14 @@ wss.on('connection', (ws) => {
       return;
     }
 
+    const verifiedUid = ['create', 'join', 'match'].includes(m.t) ? await identity : '';
+    if (ws.readyState !== 1) return;
+
     if (m.t === 'create') {
-      if (me) return;
+      if (me || queuedKey) return;
       const game = GAMES[m.game] ? m.game : 'guandan';
       const rule = conditions(m.conditions);
-      const uid = safeUid(m.uid);
+      const uid = verifiedUid;
       if (rule.requireLogin && !uid) return send(ws, { t: 'error', msg: 'login-required' });
       if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', msg: 'server-busy' });
       const code = makeCode();
@@ -234,12 +262,12 @@ wss.on('connection', (ws) => {
     }
 
     if (m.t === 'join') {
-      if (me) return;
+      if (me || queuedKey) return;
       const room = rooms.get(String(m.code || '').toUpperCase().trim());
       if (!room) return send(ws, { t: 'error', msg: 'room-not-found' });
       if (room.started) return send(ws, { t: 'error', msg: 'already-started' });
       if (room.players.length >= GAMES[room.game].max) return send(ws, { t: 'error', msg: 'room-full' });
-      const uid = safeUid(m.uid);
+      const uid = verifiedUid;
       if (room.conditions.requireLogin && !uid) return send(ws, { t: 'error', msg: 'login-required' });
       if (uid && room.players.some((p) => p.uid === uid)) return send(ws, { t: 'error', msg: 'duplicate-account' });
       me = { room, id: id(), name: safeName(m.name, '玩家'), uid, ready: false, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url'), ws };
@@ -251,21 +279,22 @@ wss.on('connection', (ws) => {
 
     if (m.t === 'match') {
       if (me || queuedKey) return;
+      if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', msg: 'server-busy' });
       const game = GAMES[m.game] ? m.game : 'guandan';
       const rule = conditions(m.conditions);
-      const uid = safeUid(m.uid);
+      const uid = verifiedUid;
       if (rule.requireLogin && !uid) return send(ws, { t: 'error', msg: 'login-required' });
-      const minPlayers = Math.min(GAMES[game].max, Math.max(2, Number(m.minPlayers) || GAMES[game].max));
-      queuedKey = `${game}:${rule.stakeAcu}:${minPlayers}:${rule.requireLogin ? 'login' : 'guest'}`;
+      const minPlayers = Math.min(GAMES[game].max, Math.max(2, Math.trunc(Number(m.minPlayers)) || GAMES[game].max));
+      queuedKey = `${game}:${rule.chipTier}:${rule.stakeAcu}:${minPlayers}:${rule.requireLogin ? 'login' : 'guest'}`;
       const queueSize = [...queues.values()].reduce((total, entries) => total + entries.length, 0);
-      if (queueSize >= MAX_QUEUE_ENTRIES) return send(ws, { t: 'error', msg: 'server-busy' });
-      const entry = { ws, id: id(), name: safeName(m.name, '玩家'), uid, ready: true, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url') };
+      if (queueSize >= MAX_QUEUE_ENTRIES) { queuedKey = ''; return send(ws, { t: 'error', msg: 'server-busy' }); }
+      const entry = { ws, needed: minPlayers, id: id(), name: safeName(m.name, '玩家'), uid, ready: true, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url') };
       entry.activate = (room) => { entry.room = room; me = entry; queuedKey = ''; };
       const queue = queues.get(queuedKey) || [];
-      if (entry.uid && queue.some((x) => x.uid === entry.uid)) return send(ws, { t: 'error', msg: 'duplicate-account' });
+      if (entry.uid && [...queues.values()].some((entries) => entries.some((x) => x.uid === entry.uid))) { queuedKey = ''; return send(ws, { t: 'error', msg: 'duplicate-account' }); }
       queue.push(entry);
       queues.set(queuedKey, queue);
-      send(ws, { t: 'matching', position: queue.length, needed: minPlayers });
+      queue.forEach((player) => send(player.ws, { t: 'matching', position: queue.length, needed: minPlayers, chipTier: rule.chipTier }));
       if (queue.length >= minPlayers) {
         const matched = queue.splice(0, minPlayers);
         if (queue.length) queues.set(queuedKey, queue); else queues.delete(queuedKey);
@@ -366,6 +395,6 @@ const heartbeat = setInterval(() => {
 }, 30_000);
 heartbeat.unref();
 
-server.listen(PORT, () => {
+server.listen(PORT, process.env.HOST || '127.0.0.1', () => {
   console.log(`[rooms] http://localhost:${PORT}  (ws path /ws)`);
 });

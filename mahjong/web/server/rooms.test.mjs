@@ -3,9 +3,12 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import WebSocket from 'ws';
+import http from 'node:http';
 
 const port = 18800 + Math.floor(Math.random() * 800);
 let server;
+let identityServer;
+let identityPort;
 
 function inbox(ws) {
   const queued = [];
@@ -31,16 +34,24 @@ function inbox(ws) {
   };
 }
 
-async function connect() {
-  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`);
+async function connect(cookie = "") {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`, {headers: {cookie}});
   await once(ws, 'open');
   return { ws, next: inbox(ws) };
 }
 
 test.before(async () => {
+  identityServer = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    if (req.headers.cookie === 'cm_session=verified-test') res.end(JSON.stringify({user: {uid: 'CMVERIFIED'}}));
+    else { res.statusCode = 401; res.end('{}'); }
+  });
+  identityServer.listen(0, '127.0.0.1');
+  await once(identityServer, 'listening');
+  identityPort = identityServer.address().port;
   server = spawn(process.execPath, ['server/rooms.mjs'], {
     cwd: new URL('..', import.meta.url),
-    env: { ...process.env, PORT: String(port) },
+    env: { ...process.env, PORT: String(port), CAPACITYMESH_PORT: String(identityPort) },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   await Promise.race([
@@ -52,6 +63,7 @@ test.before(async () => {
 test.after(async () => {
   server.kill('SIGTERM');
   await once(server, 'exit');
+  identityServer.close();
 });
 
 test('掉线后保留席位，并以同一身份和动作序号恢复', async () => {
@@ -93,35 +105,45 @@ test('伪造或过期的恢复凭证会被拒绝', async () => {
   client.ws.close();
 });
 
-test('自动匹配隔离登录条件，并清理昵称控制字符', async () => {
+test('伪造账户 ID 无法绕过匹配登录条件，并清理昵称控制字符', async () => {
   const restricted = await connect();
-  restricted.ws.send(JSON.stringify({
-    t: 'match', game: 'mahjong', name: '\u0000 受限玩家\n', uid: 'CMLOGIN01', minPlayers: 2,
-    conditions: { stakeAcu: 0, requireLogin: true },
-  }));
-  const restrictedQueue = await restricted.next((m) => m.t === 'matching');
-  assert.equal(restrictedQueue.position, 1);
-
-  const guest = await connect();
-  guest.ws.send(JSON.stringify({
-    t: 'match', game: 'mahjong', name: '普通玩家', minPlayers: 2,
-    conditions: { stakeAcu: 0, requireLogin: false },
-  }));
-  const guestQueue = await guest.next((m) => m.t === 'matching');
-  assert.equal(guestQueue.position, 1);
-  const crossed = await Promise.race([
-    restricted.next((m) => m.matched === true, 250).then(() => true).catch(() => false),
-    guest.next((m) => m.matched === true, 250).then(() => true).catch(() => false),
-  ]);
-  assert.equal(crossed, false);
-  restricted.ws.send(JSON.stringify({ t: 'cancelMatch' }));
-  guest.ws.send(JSON.stringify({ t: 'cancelMatch' }));
+  restricted.ws.send(JSON.stringify({t: 'match', game: 'mahjong', uid: 'CMFAKE', conditions: {requireLogin: true}}));
+  const error = await restricted.next(m => m.t === 'error');
+  assert.equal(error.msg, 'login-required');
   restricted.ws.close();
-  guest.ws.close();
 
   const host = await connect();
   host.ws.send(JSON.stringify({ t: 'create', game: 'mahjong', name: '\u0000  房主\n', minPlayers: 2, conditions: { stakeAcu: 0 } }));
   const room = await host.next((m) => m.t === 'room' && m.you);
   assert.equal(room.players[0].name, '房主');
   host.ws.send(JSON.stringify({ t: 'leave' }));
+});
+
+
+test('筹码档位独立排队，同档配对保留条件，取消后可重新匹配', async () => {
+  const a = await connect(); const b = await connect(); const c = await connect();
+  const match = (client, chipTier) => client.ws.send(JSON.stringify({t: 'match', game: 'poker', minPlayers: 2, conditions: {chipTier, stakeAcu: 0}}));
+  match(a, 1000); await a.next(m => m.t === 'matching');
+  match(b, 5000); const isolated = await b.next(m => m.t === 'matching');
+  assert.equal(isolated.position, 1);
+  match(c, 1000);
+  const roomA = await a.next(m => m.matched); const roomC = await c.next(m => m.matched);
+  assert.equal(roomA.code, roomC.code); assert.equal(roomA.conditions.chipTier, 1000);
+  assert.equal(roomA.conditions.stakeAcu, 0);
+  b.ws.send(JSON.stringify({t: 'cancelMatch'})); await b.next(m => m.t === 'matchCancelled');
+  match(b, 10000); const retried = await b.next(m => m.t === 'matching');
+  assert.equal(retried.chipTier, 10000);
+  for (const client of [a,b,c]) { client.ws.send(JSON.stringify({t:'leave'})); client.ws.close(); }
+});
+
+
+test('平台会话决定账户身份，不能用客户端 uid 替换', async () => {
+  const client = await connect('cm_session=verified-test');
+  client.ws.send(JSON.stringify({t:'create', game:'poker', uid:'CMFORGED', conditions:{requireLogin:true}}));
+  const room = await client.next(m => m.t === 'room' && m.you);
+  assert.equal(room.players[0].uid, 'CMVERIFIED');
+  const duplicate = await connect('cm_session=verified-test');
+  duplicate.ws.send(JSON.stringify({t:'join',code:room.code,uid:'CMOTHER'}));
+  assert.equal((await duplicate.next(m => m.t === 'error')).msg, 'duplicate-account');
+  client.ws.send(JSON.stringify({t:'leave'})); client.ws.close(); duplicate.ws.close();
 });

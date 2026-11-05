@@ -1,3 +1,4 @@
+import { useGameLanguage } from "./language";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { useMahjong, loadDraftRules, saveDraftRules, type UIState, type MahjongEngineLike } from "./game";
@@ -13,7 +14,6 @@ import type { RosterPlayer } from "./acu/settlement";
 import type { RuleSet } from "../../src/engine/rules";
 import { tileLabel, type Kind } from "../../src/domain/tiles";
 import { useGameVoiceEvents, VoiceButton, type VoiceCue } from "./voice";
-import { ThemeToggle } from "./theme";
 
 export interface MahjongSession {
   ui: UIState;
@@ -61,7 +61,7 @@ function mahjongLogCue(line: string, key: string, lang: Lang, ui: UIState): Voic
 }
 
 export default function MahjongApp({ onHome, session }: { onHome: () => void; session?: MahjongSession }) {
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("mj-lang-v2") as Lang) || "en");
+  const [lang] = useGameLanguage();
   const [draft, setDraft] = useState<RuleSet>(() => loadDraftRules());
   const local = useMahjong(draft, !session);
   const ui = session ? session.ui : local.ui;
@@ -72,8 +72,6 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
   const [riichiArm, setRiichiArm] = useState(false);
   const t = DICT[lang];
   const narrow = useNarrow();
-
-  useEffect(() => { localStorage.setItem("mj-lang-v2", lang); }, [lang]);
   useEffect(() => { saveDraftRules(draft); }, [draft]);
   useEffect(() => { setRiichiArm(false); }, [ui.prompt, ui.phase]);
 
@@ -140,10 +138,10 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
         <h1 className="cm-game-title"><span>萬</span>{t.title}</h1>
         <span className="cm-toolbar-meta">{t.handInfo(ui.handNumber, ui.wallLeft)}</span>
         <button
-          className="cm-toolbar-button"
+          className="cm-toolbar-button cm-toolbar-home"
           onClick={onHome}
         >
-          {t.home}
+          <img src="/game/weavetoken-symbol.svg?v=20261014-weave-4" width="24" height="24" alt="" />{t.home}
         </button>
         <button
           className="cm-toolbar-button"
@@ -168,13 +166,6 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
             </button>
           </>
         )}
-        <ThemeToggle lang={lang} />
-        <button
-          className="cm-toolbar-button"
-          onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-        >
-          {t.langBtn}
-        </button>
         <VoiceButton mode={voice.mode} toggle={voice.toggle} lang={lang} />
       </header>
 

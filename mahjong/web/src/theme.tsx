@@ -15,7 +15,7 @@ function applyTheme(mode: ThemeMode) {
   document.documentElement.dataset.themeMode = mode;
   document.documentElement.dataset.theme = effective;
   document.documentElement.style.colorScheme = effective;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", effective === "light" ? "#f3f5f0" : "#0b100d");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", effective === "light" ? "#F2F4F8" : "#101C30");
 }
 
 export function initializeTheme() {

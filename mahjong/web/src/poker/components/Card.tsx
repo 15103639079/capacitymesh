@@ -27,7 +27,7 @@ export function PlayingCard({
       animate={{ opacity: 1, y: 0, rotate: 0 }}
       transition={{ delay, type: "spring", stiffness: 260, damping: 22 }}
       style={{ width: w, height: h }}
-      className="relative shrink-0"
+      className="wt-playing-card relative shrink-0"
     >
       {faceDown || !card ? (
         <div className="card-back w-full h-full" />

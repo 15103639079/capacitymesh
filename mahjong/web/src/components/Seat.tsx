@@ -6,13 +6,13 @@ import { localizePlayerName, type T, type Lang } from "../i18n";
 const VOID_ZH: Record<string, string> = { pin: "筒", man: "万", sou: "条" };
 const VOID_EN: Record<string, string> = { pin: "Pin", man: "Man", sou: "Sou" };
 
-function Nameplate({ p, acting, lang, t }: { p: SeatView; acting: boolean; lang: Lang; t: T }) {
+export function Nameplate({ p, acting, lang, t }: { p: SeatView; acting: boolean; lang: Lang; t: T }) {
   const name = p.isYou ? t.you : localizePlayerName(p.name, lang);
   return (
     <motion.div
       animate={acting ? { scale: [1, 1.05, 1] } : {}}
       transition={{ duration: 1, repeat: acting ? Infinity : 0 }}
-      className={`flex items-center gap-1.5 rounded-xl px-2 py-1 border shadow-lg shrink-0 max-w-full ${acting ? "glow-gold border-gold-500/50" : "border-white/10"} ${p.won ? "opacity-55" : ""}`}
+      className={`cm-mahjong-nameplate flex items-center gap-1.5 rounded-xl px-2 py-1 border shadow-lg shrink-0 max-w-full ${acting ? "glow-gold border-gold-500/50" : "border-white/10"} ${p.won ? "opacity-55" : ""}`}
       style={{ background: "var(--color-panel)" }}
     >
       <div className={`w-6 h-6 rounded-full grid place-items-center font-black text-[10px] shrink-0 ${acting ? "bg-gold-500 text-slate-900" : "bg-felt-700 text-gold-300"}`}>

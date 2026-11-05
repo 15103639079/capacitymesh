@@ -30,7 +30,7 @@ export function Seat({
   return (
     // positioning (CSS transform) stays on this plain wrapper — Motion must own
     // transform on its own child, otherwise the win-pulse scale wipes the centering
-    <div className={`absolute z-10 ${dim}`} style={style}>
+    <div className={`cm-poker-seat ${isHero ? "is-you" : ""} absolute z-10 ${dim}`} style={style}>
       <motion.div
         className="flex flex-col items-center"
         animate={winAmount ? { scale: [1, 1.08, 1] } : {}}

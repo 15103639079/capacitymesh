@@ -1,6 +1,6 @@
 // 真人玩家之间的 ACU 输赢出入面板（方案 B）。
 // 一局/一场结束后：列出各玩家净输赢 → 规划最少笔数互转 → 本机玩家执行自己那几笔出账。
-// 零改动 CapacityMesh：只调 POST /api/transfers（谁输谁从自己账户转给赢家，带 tx_hash）。
+// 零改动 weavetoken：只调 POST /api/transfers（谁输谁从自己账户转给赢家，带 tx_hash）。
 
 import { useState } from "react";
 import { motion } from "motion/react";
@@ -34,7 +34,7 @@ export default function SettlementPanel({ players, seed, memo, lang = "zh", onDo
     lang === "zh"
       ? {
           title: "对局结算 · ACU 输赢出入",
-          sub: "与 CapacityMesh 平台通用，真实 ACU 在玩家之间划转",
+          sub: "与 weavetoken 平台通用，真实 ACU 在玩家之间划转",
           net: "净输赢",
           plan: "互转计划",
           pay: "确认支付我的输局",
@@ -49,18 +49,18 @@ export default function SettlementPanel({ players, seed, memo, lang = "zh", onDo
           hash: "凭证",
           previous: "前序哈希",
           audit: "ACU 审计流水",
-          auditCopy: "每笔支付直接进入收款方 ACU 账户，并写入 CapacityMesh 只追加账本。",
+          auditCopy: "每笔支付直接进入收款方 ACU 账户，并写入 weavetoken 只追加账本。",
           verified: "链上账本已确认",
           pending: "等待付款方确认",
           skipped: "非 ACU 玩家 · 仅记录赛果",
           transfer: "转账编号",
           balance: "付款后余额",
-          needLogin: "请先登录 CapacityMesh 才能结算",
+          needLogin: "请先登录 weavetoken 才能结算",
           selfNotFound: "结算表里没有本机玩家",
         }
       : {
           title: "Match Settlement · ACU In/Out",
-          sub: "Universal with CapacityMesh — real ACU moves between players",
+          sub: "Universal with weavetoken — real ACU moves between players",
           net: "Net",
           plan: "Transfer plan",
           pay: "Pay my losses",
@@ -75,13 +75,13 @@ export default function SettlementPanel({ players, seed, memo, lang = "zh", onDo
           hash: "Receipt",
           previous: "Previous hash",
           audit: "ACU audit trail",
-          auditCopy: "Each payment lands in the winner's ACU account and is appended to the CapacityMesh ledger.",
+          auditCopy: "Each payment lands in the winner's ACU account and is appended to the weavetoken ledger.",
           verified: "Ledger confirmed",
           pending: "Awaiting payer confirmation",
           skipped: "Guest or AI · result only",
           transfer: "Transfer ID",
           balance: "Balance after",
-          needLogin: "Sign in to CapacityMesh to settle",
+          needLogin: "Sign in to weavetoken to settle",
           selfNotFound: "No local player in the settlement table",
         };
 
@@ -115,7 +115,7 @@ export default function SettlementPanel({ players, seed, memo, lang = "zh", onDo
     <div className={panel}>
       <div className="cm-settlement-head">
         <div>
-          <div className="cm-kicker">CAPACITYMESH · SETTLEMENT</div>
+          <div className="cm-settlement-brand"><span><img src="/game/weavetoken-symbol.svg?v=20261014-weave-4" width="28" height="28" alt="" /></span><div className="cm-kicker">weavetoken · {lang === "zh" ? "ACU 结算" : "ACU settlement"}</div></div>
           <div className="cm-settlement-title">{t.title}</div>
           <div className="cm-settlement-sub">{t.sub}</div>
         </div>

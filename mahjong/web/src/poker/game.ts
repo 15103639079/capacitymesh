@@ -233,11 +233,11 @@ function pump(b: Boot, requested?: number, pending?: ActionPrompt | null): UISta
 }
 
 /** 房间/单人共用启动器。persist=false 时不动 localStorage（好友房主机用）。 */
-function boot(persist = true, table?: { id: string; name: string; bot?: BotSpec }[]): Boot {
+function boot(persist = true, table?: { id: string; name: string; bot?: BotSpec }[], buyIn = DEFAULT_SETTINGS.buyIn): Boot {
   const save = persist ? loadSave() : null;
   const specs: PlayerSpec[] = save
     ? save.players.map((p) => ({ id: p.id, name: p.name, bot: p.bot, chips: p.chips }))
-    : (table ?? TABLE).map((t) => ({ ...t, chips: DEFAULT_SETTINGS.buyIn }));
+    : (table ?? TABLE).map((t) => ({ ...t, chips: buyIn }));
   const gs = createGame(
     specs.map((s) => ({
       id: s.id, name: s.name, chips: s.chips,
@@ -347,9 +347,9 @@ export class PokerRoomEngine {
   private table: PokerRoomSeatSpec[];
   private listeners = new Set<() => void>();
 
-  constructor(table: PokerRoomSeatSpec[]) {
+  constructor(table: PokerRoomSeatSpec[], buyIn = DEFAULT_SETTINGS.buyIn) {
     this.table = table;
-    this.b = boot(false, table);
+    this.b = boot(false, table, buyIn);
   }
 
   subscribe(fn: () => void) {

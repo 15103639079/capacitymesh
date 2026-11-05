@@ -41,7 +41,7 @@ export type RoomView = {
   host: string;
   minPlayers: number;
   started: boolean;
-  conditions: { stakeAcu: number; requireLogin: boolean; fairPlay: boolean };
+  conditions: { chipTier: number; stakeAcu: number; requireLogin: boolean; fairPlay: boolean };
   players: { id: string; name: string; uid?: string; ready: boolean; online?: boolean }[];
 };
 
@@ -198,6 +198,7 @@ export class RoomClient {
   errorMsg = "";
   matching = false;
   matchPosition = 0;
+  matchNeeded = 0;
   private actionSeq = 0;
   private revision = 0;
   private lastRemoteRevision = 0;
@@ -213,7 +214,9 @@ export class RoomClient {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
   }
+  version = 0;
   private emit() {
+    this.version += 1;
     this.listeners.forEach((fn) => fn());
   }
 
@@ -299,6 +302,7 @@ export class RoomClient {
     } else if (m.t === "matching") {
       this.matching = true;
       this.matchPosition = Number(m.position) || 1;
+      this.matchNeeded = Number(m.needed) || 4;
       this.errorMsg = "";
     } else if (m.t === "matchCancelled") {
       this.matching = false;
@@ -311,10 +315,10 @@ export class RoomClient {
     this.emit();
   }
 
-  create(game: GameKey, name: string, minPlayers: number, uid = "", conditions = { stakeAcu: 0, requireLogin: false }) {
+  create(game: GameKey, name: string, minPlayers: number, uid = "", conditions = { chipTier: 1000, stakeAcu: 0, requireLogin: false }) {
     this.send({ t: "create", game, name, minPlayers, uid, conditions });
   }
-  match(game: GameKey, name: string, minPlayers: number, uid = "", conditions = { stakeAcu: 0, requireLogin: false }) {
+  match(game: GameKey, name: string, minPlayers: number, uid = "", conditions = { chipTier: 1000, stakeAcu: 0, requireLogin: false }) {
     this.send({ t: "match", game, name, minPlayers, uid, conditions });
   }
   cancelMatch() { this.send({ t: "cancelMatch" }); }
@@ -361,7 +365,7 @@ export class RoomClient {
       while (specs.length < 6) {
         specs.push({ id: `bot${specs.length}`, name: `AI-${specs.length}`, bot: { kind: kinds[specs.length % 3]!, cap: 400 } });
       }
-      const e = new PokerRoomEngine(specs);
+      const e = new PokerRoomEngine(specs, this.room?.conditions.chipTier ?? 1000);
       e.subscribe(() => this.broadcastSnaps());
       this.hostPoker = e;
       e.startHand();
@@ -467,7 +471,7 @@ export class RoomClient {
 export function useRoom(client: RoomClient) {
   return useSyncExternalStore(
     (cb) => client.subscribe(cb),
-    () => client,
-    () => client
+    () => client.version,
+    () => client.version
   );
 }

@@ -1,3 +1,4 @@
+import { useGameLanguage } from "../language";
 // 好友房大厅：创建/加入 → 设置几人起玩 → 邀请码 → 开局。
 // 每个游戏独立好友房：game 决定人数上限 / 文案 / 开哪个 App。
 import { useEffect, useMemo, useState } from "react";
@@ -9,12 +10,11 @@ import MahjongApp, { type MahjongSession } from "../MahjongApp";
 import PokerApp, { type PokerSession } from "../poker/PokerApp";
 import type { RosterPlayer } from "../acu/settlement";
 import type { EngineSnapshot } from "../../../../guandan/src/game/engine";
-import { ThemeToggle } from "../theme";
 
 const GAME_MAX: Record<GameKey, number> = { guandan: 4, mahjong: 4, poker: 6 };
 const T = {
   zh: {
-    title: "好友房",
+    title: "匹配与好友房",
     subtitle: "创建房间，把邀请码发给朋友，人齐就开",
     name: "昵称",
     namePh: "你的名字",
@@ -57,7 +57,7 @@ const T = {
       "room-full": "房间已满",
       "not-enough": "人还没到齐",
       "host-left": "房主离开，房间解散",
-      "login-required": "该房间要求先登录 CapacityMesh",
+      "login-required": "该房间要求先登录 weavetoken",
       "duplicate-account": "同一账户不能重复进入",
       "not-ready": "还有玩家没有准备",
       "rate-limited": "操作太快，请稍后再试",
@@ -71,7 +71,7 @@ const T = {
     } as Record<string, string>,
   },
   en: {
-    title: "Private Room",
+    title: "Match & Private Rooms",
     subtitle: "Create a room, share the code, play with friends",
     name: "Nickname",
     namePh: "Your name",
@@ -114,7 +114,7 @@ const T = {
       "room-full": "Room is full",
       "not-enough": "Not enough players",
       "host-left": "Host left — room closed",
-      "login-required": "Sign in to CapacityMesh first",
+      "login-required": "Sign in to weavetoken first",
       "duplicate-account": "The same account cannot join twice",
       "not-ready": "Some players are not ready",
       "rate-limited": "Too many actions — slow down",
@@ -132,14 +132,15 @@ const T = {
 type Lang = "zh" | "en";
 
 export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onHome: () => void; initialCode?: string; game?: GameKey }) {
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("mj-lang-v2") as Lang) || "en");
+  const [lang] = useGameLanguage();
   const t = T[lang];
   const client = useMemo(() => new RoomClient(), []);
   useRoom(client);
   const { user } = useAcu(); // 登录 uid 随 create/join 上报 → 结算花名册用
   const [name, setName] = useState(() => localStorage.getItem("gd-nick") || "");
   const [minPlayers, setMin] = useState(2);
-  const [stakeAcu, setStakeAcu] = useState(0);
+  const stakeAcu = 0;
+  const [chipTier, setChipTier] = useState(1000);
   const [requireLogin, setRequireLogin] = useState(false);
   const [codeInput, setCodeInput] = useState(() => (initialCode ?? "").toUpperCase().slice(0, 6));
   const [copied, setCopied] = useState("");
@@ -174,7 +175,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
     };
     const g = client.room?.game ?? game;
     const roomCode = client.room?.code ?? "";
-    // ACU 结算花名册：引擎 id → CapacityMesh uid（uid 空 = AI/游客，只记账不转账）
+    // ACU 结算花名册：引擎 id → weavetoken uid（uid 空 = AI/游客，只记账不转账）
     const rosterById: RosterPlayer[] = (client.room?.players ?? []).map((p) => ({
       id: p.id,
       name: p.name,
@@ -229,15 +230,8 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
   return (
     <div className="cm-room-shell">
       <header className="cm-room-header">
-        <div className="cm-room-brand"><span>{game === "mahjong" ? "萬" : game === "poker" ? "♠" : "A"}</span><div><small>CAPACITYMESH · PRIVATE ROOM</small><h1>{t.title}</h1></div></div>
+        <div className="cm-room-brand"><span><img src="/game/weavetoken-symbol.svg?v=20261014-weave-4" width="34" height="34" alt="" /></span><div><small>weavetoken · {lang === "zh" ? "好友房" : "Private room"}</small><h1>{t.title}</h1></div></div>
         <div className="cm-room-header-actions">
-        <ThemeToggle lang={lang} />
-        <button
-          className="cm-toolbar-button"
-          onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-        >
-          {lang === "zh" ? "EN" : "中文"}
-        </button>
         <button
           className="cm-toolbar-button"
           onClick={() => { client.leave(); onHome(); }}
@@ -268,7 +262,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
           {client.matching && (
             <div className="cm-match-status">
               <span className="cm-status-dot is-online" />
-              <strong>{t.matching}</strong>
+              <strong>{t.matching} {client.matchPosition}/{client.matchNeeded}</strong>
               <button className="cm-toolbar-button" onClick={() => client.cancelMatch()}>{t.cancelMatch}</button>
             </div>
           )}
@@ -299,28 +293,25 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
               ))}
             </div>
             <p className="text-[11px] text-emerald-200/45">{t.needLeast(minPlayers)}</p>
-            <label className="text-xs text-emerald-200/60">{t.conditions}</label>
+            <label className="text-xs text-emerald-200/60">{lang === "zh" ? "筹码档位 · 同档匹配" : "Chip tier · same-tier matching"}</label>
             <div className="cm-stake-options">
-              {[0, 100, 500, 1000].map((amount) => (
-                <button
-                  key={amount}
-                  className={`${stakeAcu === amount ? "is-active" : ""} ${amount > 0 ? "is-disabled" : ""}`}
-                  disabled={amount > 0}
-                  title={amount > 0 ? t.stakeSoon : undefined}
-                  onClick={() => { setStakeAcu(amount); if (amount > 0) setRequireLogin(true); }}
-                >
-                  {amount === 0 ? t.casual : <>{t.stake(amount)} · {t.stakeSoon}</>}
+              {[1000, 5000, 10000].map((amount, index) => (
+                <button key={amount} className={chipTier === amount ? "is-active" : ""}
+                  disabled={client.matching} aria-pressed={chipTier === amount} onClick={() => setChipTier(amount)}>
+                  {lang === "zh" ? ["入门", "标准", "进阶"][index] : ["Beginner", "Standard", "Advanced"][index]} · {amount.toLocaleString()} {lang === "zh" ? "练习筹码" : "practice chips"}
                 </button>
               ))}
             </div>
             <label className="cm-room-check"><input type="checkbox" checked={requireLogin} disabled={stakeAcu > 0} onChange={(e) => setRequireLogin(e.target.checked)} /><span>{t.loginRequired}</span></label>
+            <p className="cm-fair-play-note">{lang === "zh" ? "练习筹码仅用于游戏，不购买、不兑换、不扣 ACU。德州档位决定初始筹码；麻将和掼蛋按档位分队列，计分规则保持不变。" : "Practice chips have no cash or ACU value. Poker tiers set starting stacks; Mahjong and Guandan tiers separate queues without changing scoring."}</p>
             <p className="cm-fair-play-note">✓ {t.fairPlay}<br />✓ {t.reconnectGrace}</p>
             {stakeAcu > 0 && <p className="cm-stake-warning">{t.stakePending}</p>}
             <motion.button
               className="cm-primary-button mt-1"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => client.create(game, name || t.namePh, minPlayers, user?.uid ?? "", { stakeAcu, requireLogin })}
+              disabled={client.matching}
+              onClick={() => client.create(game, name || t.namePh, minPlayers, user?.uid ?? "", { chipTier, stakeAcu, requireLogin })}
             >
               {t.create}
             </motion.button>
@@ -329,9 +320,9 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               disabled={client.matching}
-              onClick={() => client.match(game, name || t.namePh, minPlayers, user?.uid ?? "", { stakeAcu, requireLogin })}
+              onClick={() => client.match(game, name || t.namePh, maxPlayers, user?.uid ?? "", { chipTier, stakeAcu, requireLogin })}
             >
-              {t.match}
+              {lang === "zh" ? `开始匹配 · ${maxPlayers}人桌` : `Find match · ${maxPlayers} players`}
             </motion.button>
           </div>
 
@@ -393,7 +384,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
 
           <div className="cm-room-roster">
             <div className="text-xs text-emerald-200/60 mb-2">
-              {t.players} {room!.players.length}/{maxPlayers} · {room!.conditions.stakeAcu ? t.stake(room!.conditions.stakeAcu) : t.casual}
+              {t.players} {room!.players.length}/{maxPlayers} · {room!.conditions.chipTier ?? 1000} {lang === "zh" ? "练习筹码" : "practice chips"} · {room!.conditions.stakeAcu ? t.stake(room!.conditions.stakeAcu) : t.casual}
             </div>
             <div className="flex flex-col gap-1.5">
               {room!.players.map((p) => (

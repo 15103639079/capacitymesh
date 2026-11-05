@@ -45,10 +45,9 @@ export function StrengthHud({
       key={key}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex items-center gap-3 rounded-full px-4 py-1.5 border border-gold-500/30"
-      style={{ background: "rgb(0 0 0 / 0.4)" }}
+      className="wt-strength-hud flex items-center gap-3 rounded-full px-4 py-1.5 border border-gold-500/30"
+      style={{ background: "var(--cm-surface-2)" }}
     >
-      <span className="text-base">🎯</span>
       <span className="text-xs text-emerald-200/70">{t.handStrength}</span>
       <span className="text-sm font-black text-gold-300">{strengthName(hero, board, lang)}</span>
       <span className="w-px h-4 bg-white/15" />
