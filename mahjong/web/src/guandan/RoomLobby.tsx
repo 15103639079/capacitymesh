@@ -138,8 +138,9 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
   const t = T[lang];
   const client = useMemo(() => new RoomClient(), []);
   useRoom(client);
-  const { user } = useAcu(); // 登录 uid 随 create/join 上报 → 结算花名册用
+  const { user } = useAcu();
   const [name, setName] = useState(() => localStorage.getItem("gd-nick") || "");
+  const roomName = user ? user.display_name || user.uid : name || t.namePh;
   const stakeAcu = 0;
   const [chipInput, setChipInput] = useState("100000");
   const chipTier = Number(chipInput);
@@ -275,14 +276,17 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
             </div>
           )}
           <div className="cm-room-panel">
-            <label className="text-xs text-emerald-200/60">{t.name}</label>
+            <label htmlFor="room-nickname" className="text-xs text-emerald-200/60">{user ? (lang === "zh" ? "平台昵称" : "Account nickname") : t.name}</label>
             <input
               className="w-full rounded-xl px-3 py-2 bg-black/30 border border-white/15 text-sm outline-none focus:border-gold-500/60"
               placeholder={t.namePh}
-              value={name}
+              id="room-nickname"
+              value={user ? roomName : name}
+              readOnly={Boolean(user)}
               maxLength={12}
               onChange={(e) => setName(e.target.value)}
             />
+            {user && <p className="cm-fair-play-note">{lang === "zh" ? "与平台账号同步，可在账户资料中修改。" : "Synced from your account profile."}</p>}
             <p className="cm-fair-play-note">{lang === "zh" ? `等待 ${maxPlayers} 名真人入座，房间不会补电脑。` : `Wait for all ${maxPlayers} human players. No bots fill seats.`}</p>
             <label className="cm-room-check" htmlFor="room-chips">{lang === "zh" ? "每人练习筹码（10 万起）" : "Practice chips per player (100,000 minimum)"}</label>
             <input id="room-chips" className="w-full rounded-xl px-3 py-2 border border-white/15" type="number" inputMode="numeric"
@@ -298,7 +302,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               disabled={client.matching || !validChips}
-              onClick={() => client.create(game, name || t.namePh, maxPlayers, user?.uid ?? "", { chipTier, stakeAcu, requireLogin })}
+              onClick={() => client.create(game, roomName, maxPlayers, user?.uid ?? "", { chipTier, stakeAcu, requireLogin })}
             >
               {t.create}
             </motion.button>
@@ -307,7 +311,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               disabled={client.matching || !validChips}
-              onClick={() => client.match(game, name || t.namePh, maxPlayers, user?.uid ?? "", { chipTier, stakeAcu, requireLogin })}
+              onClick={() => client.match(game, roomName, maxPlayers, user?.uid ?? "", { chipTier, stakeAcu, requireLogin })}
             >
               {lang === "zh" ? `开始匹配 · ${maxPlayers}人桌` : `Find match · ${maxPlayers} players`}
             </motion.button>
@@ -322,7 +326,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
               maxLength={6}
               onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && codeInput.length === 6) client.join(codeInput, name || t.namePh, user?.uid ?? "");
+                if (e.key === "Enter" && codeInput.length === 6) client.join(codeInput, roomName, user?.uid ?? "");
               }}
             />
             <motion.button
@@ -330,7 +334,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               disabled={codeInput.length < 6}
-              onClick={() => client.join(codeInput, name || t.namePh, user?.uid ?? "")}
+              onClick={() => client.join(codeInput, roomName, user?.uid ?? "")}
             >
               {t.joinBtn}
             </motion.button>

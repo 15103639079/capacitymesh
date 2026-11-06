@@ -43,7 +43,7 @@ async function connect(cookie = "") {
 test.before(async () => {
   identityServer = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json');
-    if (req.headers.cookie === 'cm_session=verified-test') res.end(JSON.stringify({user: {uid: 'CMVERIFIED'}}));
+    if (req.headers.cookie === 'cm_session=verified-test') res.end(JSON.stringify({user: {uid: 'CMVERIFIED', display_name: '平台昵称 🀄'}}));
     else { res.statusCode = 401; res.end('{}'); }
   });
   identityServer.listen(0, '127.0.0.1');
@@ -162,9 +162,10 @@ test('好友房不能用旧客户端调低开局人数', async () => {
 
 test('平台会话决定账户身份，不能用客户端 uid 替换', async () => {
   const client = await connect('cm_session=verified-test');
-  client.ws.send(JSON.stringify({t:'create', game:'poker', uid:'CMFORGED', conditions:{requireLogin:true}}));
+  client.ws.send(JSON.stringify({t:'create', game:'poker', uid:'CMFORGED', name:'冒用昵称', conditions:{requireLogin:true}}));
   const room = await client.next(m => m.t === 'room' && m.you);
   assert.equal(room.players[0].uid, 'CMVERIFIED');
+  assert.equal(room.players[0].name, '平台昵称 🀄');
   const duplicate = await connect('cm_session=verified-test');
   duplicate.ws.send(JSON.stringify({t:'join',code:room.code,uid:'CMOTHER'}));
   assert.equal((await duplicate.next(m => m.t === 'error')).msg, 'duplicate-account');

@@ -142,15 +142,15 @@ wss.on('connection', (ws, request) => {
   }
   // 账户身份只从平台会话读取，客户端 uid 不作为登录凭证。
   const identity = (async () => {
-    if (!request.headers.cookie) return '';
+    if (!request.headers.cookie) return null;
     try {
       const response = await fetch(`http://${process.env.CAPACITYMESH_API_HOST || "127.0.0.1"}:${Number(process.env.CAPACITYMESH_PORT || 8787)}/api/auth/me`, {
         headers: { cookie: request.headers.cookie }, signal: AbortSignal.timeout(3000),
       });
-      if (!response.ok) return '';
+      if (!response.ok) return null;
       const payload = await response.json();
-      return safeUid(payload.user?.uid);
-    } catch { return ''; }
+      return {uid: safeUid(payload.user?.uid), name: Array.from(String(payload.user?.display_name || "").trim()).slice(0,40).join("")};
+    } catch { return null; }
   })();
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
@@ -233,7 +233,9 @@ wss.on('connection', (ws, request) => {
       return;
     }
 
-    const verifiedUid = ['create', 'join', 'match'].includes(m.t) ? await identity : '';
+    const verified = ['create', 'join', 'match'].includes(m.t) ? await identity : null;
+    const verifiedUid = verified?.uid || '';
+    const roomName = fallback => verifiedUid ? (verified.name || verifiedUid) : safeName(m.name, fallback);
     if (ws.readyState !== 1) return;
 
     if (m.t === 'create') {
@@ -256,7 +258,7 @@ wss.on('connection', (ws, request) => {
         players: [],
       };
       rooms.set(code, room);
-      me = { room, id: room.host, name: safeName(m.name, '房主'), uid, ready: true, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url'), ws };
+      me = { room, id: room.host, name: roomName('房主'), uid, ready: true, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url'), ws };
       room.players.push(me);
       send(ws, playerPayload(me));
       return;
@@ -271,7 +273,7 @@ wss.on('connection', (ws, request) => {
       const uid = verifiedUid;
       if (room.conditions.requireLogin && !uid) return send(ws, { t: 'error', msg: 'login-required' });
       if (uid && room.players.some((p) => p.uid === uid)) return send(ws, { t: 'error', msg: 'duplicate-account' });
-      me = { room, id: id(), name: safeName(m.name, '玩家'), uid, ready: false, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url'), ws };
+      me = { room, id: id(), name: roomName('玩家'), uid, ready: false, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url'), ws };
       room.players.push(me);
       broadcast(room, { t: 'room', ...roomView(room) });
       send(ws, playerPayload(me));
@@ -290,7 +292,7 @@ wss.on('connection', (ws, request) => {
       queuedKey = `${game}:${rule.chipTier}:${rule.stakeAcu}:${minPlayers}:${rule.requireLogin ? 'login' : 'guest'}`;
       const queueSize = [...queues.values()].reduce((total, entries) => total + entries.length, 0);
       if (queueSize >= MAX_QUEUE_ENTRIES) { queuedKey = ''; return send(ws, { t: 'error', msg: 'server-busy' }); }
-      const entry = { ws, needed: minPlayers, id: id(), name: safeName(m.name, '玩家'), uid, ready: true, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url') };
+      const entry = { ws, needed: minPlayers, id: id(), name: roomName('玩家'), uid, ready: true, lastSeq: 0, resumeToken: randomBytes(32).toString('base64url') };
       entry.activate = (room) => { entry.room = room; me = entry; queuedKey = ''; };
       const queue = queues.get(queuedKey) || [];
       if (entry.uid && [...queues.values()].some((entries) => entries.some((x) => x.uid === entry.uid))) { queuedKey = ''; return send(ws, { t: 'error', msg: 'duplicate-account' }); }
