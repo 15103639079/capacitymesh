@@ -90,7 +90,7 @@ function seatsFor(room) {
 function conditions(input = {}) {
   if (!input || typeof input !== 'object') input = {};
   const stakeAcu = [0, 100, 500, 1000].includes(Number(input.stakeAcu)) ? Number(input.stakeAcu) : 0;
-  const chipTier = input.chipTier ?? 1000;
+  const chipTier = input.chipTier ?? 100000;
   return { chipTier, stakeAcu, requireLogin: Boolean(input.requireLogin || stakeAcu > 0), fairPlay: true };
 }
 
@@ -240,7 +240,7 @@ wss.on('connection', (ws, request) => {
       if (me || queuedKey) return;
       const game = GAMES[m.game] ? m.game : 'guandan';
       const rule = conditions(m.conditions);
-      if (!Number.isSafeInteger(rule.chipTier) || rule.chipTier < 100 || rule.chipTier > 1_000_000) return send(ws, { t: "error", msg: "invalid-chips" });
+      if (!Number.isSafeInteger(rule.chipTier) || rule.chipTier < 100000 || !Number.isSafeInteger(rule.chipTier * 6)) return send(ws, { t: "error", msg: "invalid-chips" });
       const uid = verifiedUid;
       if (rule.requireLogin && !uid) return send(ws, { t: 'error', msg: 'login-required' });
       if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', msg: 'server-busy' });
@@ -283,7 +283,7 @@ wss.on('connection', (ws, request) => {
       if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', msg: 'server-busy' });
       const game = GAMES[m.game] ? m.game : 'guandan';
       const rule = conditions(m.conditions);
-      if (!Number.isSafeInteger(rule.chipTier) || rule.chipTier < 100 || rule.chipTier > 1_000_000) return send(ws, { t: "error", msg: "invalid-chips" });
+      if (!Number.isSafeInteger(rule.chipTier) || rule.chipTier < 100000 || !Number.isSafeInteger(rule.chipTier * 6)) return send(ws, { t: "error", msg: "invalid-chips" });
       const uid = verifiedUid;
       if (rule.requireLogin && !uid) return send(ws, { t: 'error', msg: 'login-required' });
       const minPlayers = GAMES[game].max;

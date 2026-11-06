@@ -62,7 +62,7 @@ const T = {
       "not-ready": "还有玩家没有准备",
       "rate-limited": "操作太快，请稍后再试",
       "replayed-action": "重复或过期操作已被拦截",
-      "invalid-chips": "筹码须为 100–1,000,000 的整数",
+      "invalid-chips": "筹码须为不少于 100,000 的整数，且总额不能超出精确计算范围",
       "secure-stakes-unavailable": "ACU 安全托管尚未启用，当前只能开始 0 ACU 休闲局",
       "无法连接服务器": "无法连接服务器",
       "房间已解散": "房间已解散",
@@ -120,7 +120,7 @@ const T = {
       "not-ready": "Some players are not ready",
       "rate-limited": "Too many actions — slow down",
       "replayed-action": "Duplicate or stale action blocked",
-      "invalid-chips": "Chips must be a whole number from 100 to 1,000,000",
+      "invalid-chips": "Chips must be at least 100,000 and within the supported precision",
       "secure-stakes-unavailable": "Secure ACU escrow is not enabled yet. Only 0 ACU casual rooms can start.",
       "无法连接服务器": "Cannot reach server",
       "房间已解散": "Room closed",
@@ -141,9 +141,9 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
   const { user } = useAcu(); // 登录 uid 随 create/join 上报 → 结算花名册用
   const [name, setName] = useState(() => localStorage.getItem("gd-nick") || "");
   const stakeAcu = 0;
-  const [chipInput, setChipInput] = useState("1000");
+  const [chipInput, setChipInput] = useState("100000");
   const chipTier = Number(chipInput);
-  const validChips = Number.isSafeInteger(chipTier) && chipTier >= 100 && chipTier <= 1000000;
+  const validChips = Number.isSafeInteger(chipTier) && chipTier >= 100000 && Number.isSafeInteger(chipTier * 6);
   const [requireLogin, setRequireLogin] = useState(false);
   const [codeInput, setCodeInput] = useState(() => (initialCode ?? "").toUpperCase().slice(0, 6));
   const [copied, setCopied] = useState("");
@@ -284,11 +284,11 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
               onChange={(e) => setName(e.target.value)}
             />
             <p className="cm-fair-play-note">{lang === "zh" ? `等待 ${maxPlayers} 名真人入座，房间不会补电脑。` : `Wait for all ${maxPlayers} human players. No bots fill seats.`}</p>
-            <label className="cm-room-check" htmlFor="room-chips">{lang === "zh" ? "每人练习筹码（100–1,000,000）" : "Practice chips per player (100–1,000,000)"}</label>
+            <label className="cm-room-check" htmlFor="room-chips">{lang === "zh" ? "每人练习筹码（10 万起）" : "Practice chips per player (100,000 minimum)"}</label>
             <input id="room-chips" className="w-full rounded-xl px-3 py-2 border border-white/15" type="number" inputMode="numeric"
-              min={100} max={1000000} step={1} value={chipInput} disabled={client.matching}
+              min={100000} step={1} value={chipInput} disabled={client.matching}
               onChange={(event) => setChipInput(event.target.value)} aria-invalid={!validChips} />
-            {!validChips && <p className="cm-fair-play-note" role="status">{lang === "zh" ? "请输入 100 到 1,000,000 之间的整数。" : "Enter a whole number from 100 to 1,000,000."}</p>}
+            {!validChips && <p className="cm-fair-play-note" role="status">{lang === "zh" ? "请输入不少于 100,000 的整数，且总筹码须在精确计算范围内。" : "Enter at least 100,000 whole chips within the supported precision."}</p>}
             <label className="cm-room-check"><input type="checkbox" checked={requireLogin} disabled={stakeAcu > 0} onChange={(e) => setRequireLogin(e.target.checked)} /><span>{t.loginRequired}</span></label>
             <p className="cm-fair-play-note">{lang === "zh" ? "只匹配相同游戏和相同筹码的真人，满桌自动开局。德州使用该数额作为初始筹码；麻将、掼蛋用它区分队列，按原规则计分。不扣 ACU。" : "Match the same game and chip amount. A full table starts automatically. Poker uses the selected starting stack; Mahjong and Guandan keep their scoring. No ACU is charged."}</p>
             <p className="cm-fair-play-note">✓ {t.fairPlay}<br />✓ {t.reconnectGrace}</p>
@@ -371,7 +371,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
 
           <div className="cm-room-roster">
             <div className="text-xs text-emerald-200/60 mb-2">
-              {t.players} {room!.players.length}/{maxPlayers} · {room!.conditions.chipTier ?? 1000} {lang === "zh" ? "练习筹码" : "practice chips"} · {room!.conditions.stakeAcu ? t.stake(room!.conditions.stakeAcu) : t.casual}
+              {t.players} {room!.players.length}/{maxPlayers} · {(room!.conditions.chipTier ?? 100000).toLocaleString()} {lang === "zh" ? "练习筹码" : "practice chips"} · {room!.conditions.stakeAcu ? t.stake(room!.conditions.stakeAcu) : t.casual}
             </div>
             <div className="flex flex-col gap-1.5">
               {room!.players.map((p) => (

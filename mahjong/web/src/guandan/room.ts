@@ -315,10 +315,10 @@ export class RoomClient {
     this.emit();
   }
 
-  create(game: GameKey, name: string, minPlayers: number, uid = "", conditions = { chipTier: 1000, stakeAcu: 0, requireLogin: false }) {
+  create(game: GameKey, name: string, minPlayers: number, uid = "", conditions = { chipTier: 100000, stakeAcu: 0, requireLogin: false }) {
     this.send({ t: "create", game, name, minPlayers, uid, conditions });
   }
-  match(game: GameKey, name: string, minPlayers: number, uid = "", conditions = { chipTier: 1000, stakeAcu: 0, requireLogin: false }) {
+  match(game: GameKey, name: string, minPlayers: number, uid = "", conditions = { chipTier: 100000, stakeAcu: 0, requireLogin: false }) {
     this.send({ t: "match", game, name, minPlayers, uid, conditions });
   }
   cancelMatch() { this.send({ t: "cancelMatch" }); }
@@ -362,7 +362,7 @@ export class RoomClient {
 
     if (game === "poker") {
       const specs: PokerRoomSeatSpec[] = bySeat.map((s) => ({ id: s.id, name: s.name }));
-      const e = new PokerRoomEngine(specs, this.room?.conditions.chipTier ?? 1000);
+      const e = new PokerRoomEngine(specs, this.room?.conditions.chipTier ?? 100000);
       e.subscribe(() => this.broadcastSnaps());
       this.hostPoker = e;
       e.startHand();

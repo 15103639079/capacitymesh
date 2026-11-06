@@ -125,18 +125,20 @@ test('自定义筹码精确匹配，等真人满桌才开局', async () => {
   const other = await connect();
   const match = (client, chipTier) => client.ws.send(JSON.stringify({t:'match',game:'mahjong',minPlayers:2,conditions:{chipTier}}));
   try {
-    match(other, 1000001);
+    match(other, 99999);
     assert.equal((await other.next(m=>m.t==='error')).msg,'invalid-chips');
-    match(other, 1778);
+    match(other, Number.MAX_SAFE_INTEGER);
+    assert.equal((await other.next(m=>m.t==='error')).msg,'invalid-chips');
+    match(other, 1000002);
     assert.equal((await other.next(m=>m.t==='matching')).position,1);
     for (const [i,client] of group.entries()) {
-      match(client,1777);
+      match(client,1000001);
       const update=await client.next(m=>m.t==='matching');
       assert.equal(update.position,i+1);
       assert.equal(update.needed,4);
     }
     const rooms=await Promise.all(group.map(client=>client.next(m=>m.matched)));
-    assert.ok(rooms.every(room=>room.code===rooms[0].code && room.conditions.chipTier===1777));
+    assert.ok(rooms.every(room=>room.code===rooms[0].code && room.conditions.chipTier===1000001));
     const started=await Promise.all(group.map(client=>client.next(m=>m.t==='start')));
     assert.ok(started.every(message=>message.seats.length===4 && message.started));
     other.ws.send(JSON.stringify({t:'cancelMatch'}));
@@ -147,10 +149,10 @@ test('自定义筹码精确匹配，等真人满桌才开局', async () => {
 test('好友房不能用旧客户端调低开局人数', async () => {
   const host=await connect();
   try {
-    host.ws.send(JSON.stringify({t:'create',game:'poker',minPlayers:2,conditions:{chipTier:8888}}));
+    host.ws.send(JSON.stringify({t:'create',game:'poker',minPlayers:2,conditions:{chipTier:12345678}}));
     const room=await host.next(m=>m.you);
     assert.equal(room.minPlayers,6);
-    assert.equal(room.conditions.chipTier,8888);
+    assert.equal(room.conditions.chipTier,12345678);
     host.ws.send(JSON.stringify({t:'minPlayers',n:2}));
     host.ws.send(JSON.stringify({t:'start'}));
     assert.equal((await host.next(m=>m.t==='error')).msg,'not-enough');
