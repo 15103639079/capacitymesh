@@ -886,6 +886,7 @@ function syncContributionScope() {
 }
 function syncContributionPlan() {
   if (!contributionPlan || !contributionModel) return;
+  syncContributionModelHint();
   const current = contributionPlan.value;
   const isPersonal = contributionOwner?.value === 'personal';
   const basePlans = contributionPlans[contributionProvider.value] || ['billing', 'reserved'];
@@ -1444,12 +1445,38 @@ function hydrateContributionForm() {
   connectorCommand.textContent = ledgerState.node.command;
 }
 
+Object.assign(i18n['zh-CN'], {modelTrialShortcut:'试跑所选模型',modelTrialChoiceHint:'此模型可用 OpenRouter 密钥试跑；共享池调用需另行开通。',modelCatalogChoiceHint:'可选择此模型查看配置。是否能调用，取决于供应商权限及可用的调用通道。'});
+Object.assign(i18n.en, {modelTrialShortcut:'Test selected model',modelTrialChoiceHint:'Test this model with an OpenRouter key. Shared pool access is separate.',modelCatalogChoiceHint:'Select this model to view its setup. Calls depend on provider permissions and an available route.'});
+function selectedTrialRoute() {
+  const provider = contributionProvider?.value;
+  const selected = hostedModelCatalog[provider]?.find(row => row.name === contributionModel?.value);
+  return selected?.api_model && modelCatalog.find(row => row.provider === provider && row.api_model === selected.api_model && row.route_model)?.route_model;
+}
+function syncContributionModelHint() {
+  const hint = document.querySelector('#contribution-model-hint');
+  const action = document.querySelector('#contribution-model-action');
+  if (!hint || !action) return;
+  const route = selectedTrialRoute();
+  hint.textContent = translate(route ? 'modelTrialChoiceHint' : 'modelCatalogChoiceHint');
+  action.hidden = !route;
+}
+document.querySelector('#contribution-model-trial')?.addEventListener('click', () => {
+  const route = selectedTrialRoute();
+  if (!route || !trialPanel || !trialSelect) return;
+  renderModelTrial();
+  setView('pools');
+  trialPanel.open = true;
+  trialSelect.value = route;
+  trialPanel.scrollIntoView({block:'center'});
+  trialSelect.focus({preventScroll:true});
+});
+
 function syncContributionModels() {
   if (!contributionProvider || !contributionModel) return;
   const selected = contributionModel.value;
   const catalog = (hostedModelCatalog[contributionProvider.value] || (contributionModels[contributionProvider.value] || []).map((name) => ({ name, api_model: '' }))).filter((entry) => !entry.modality || entry.modality === 'text');
-  contributionModel.replaceChildren(...catalog.map(({ name, api_model: apiModel, reference_only: reference }) =>
-    new Option(name + (apiModel ? ' · ' + apiModel : '') + (reference ? ' · ' + translate('catalogExternalReference') : ''), name)));
+  contributionModel.replaceChildren(...catalog.map(({ name, api_model: apiModel }) =>
+    new Option(name + (apiModel ? ' · ' + apiModel : ''), name)));
   if (catalog.some(({ name }) => name === selected)) contributionModel.value = selected;
   syncContributionPlan();
 }
