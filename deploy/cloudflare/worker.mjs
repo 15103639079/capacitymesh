@@ -1,3 +1,4 @@
+import catalog from './catalog.json' with { type: 'json' };
 import { allowedEmail } from './access.mjs';
 import { transfer } from './transfers.mjs';
 import { auth } from './auth.mjs';
@@ -23,6 +24,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const { pathname } = url;
+    if (request.method === 'GET' && pathname === '/api/rates') return respond(catalog);
     if (pathname === '/ws') {
       if (request.headers.get('Origin') !== url.origin) return error(403, 'ORIGIN_DENIED', '仅允许本站连接');
       if (env.BETA_MODE === 'closed' && !await account(request, env.DB, env)) return error(401, 'AUTH_REQUIRED', '内测联机需要登录指定账号');

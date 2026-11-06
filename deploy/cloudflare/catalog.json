@@ -1,0 +1,4260 @@
+{
+  "version": "2026-09-20-settlement-aligned",
+  "catalog_version": "2026-09-20",
+  "unit": "ACU",
+  "balance_scope": "universal",
+  "source": "platform_settlement_weight",
+  "non_monetary": true,
+  "rounding": "ceil",
+  "free_tier_earn_ratio": {
+    "numerator": 1,
+    "denominator": 5,
+    "basis": "verified_provider_tokens_only"
+  },
+  "rates": [
+    {
+      "provider": "01.AI",
+      "model": "Yi-Large",
+      "api_model": "yi-large",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 900,
+      "acu_per_basis": 900,
+      "reference_acu_per_basis": 1017,
+      "million_tokens_acu": 900000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 900,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "01.AI",
+      "model": "Yi-Lightning",
+      "api_model": "yi-lightning",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 884,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "01.AI",
+      "model": "Yi-Medium",
+      "api_model": "yi-medium",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 774,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "capability",
+      "capability_tier": "standard",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3 Coder Plus",
+      "api_model": "qwen3-coder-plus",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1386,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3-Flash",
+      "api_model": "qwen3-flash",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 402,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 80,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3-Max",
+      "api_model": "qwen3-max",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1416,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 86,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3.5 Plus",
+      "api_model": "qwen3.5-plus",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 808,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "capability",
+      "capability_tier": "standard",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3.6 Plus",
+      "api_model": "qwen3.6-plus",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 808,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "capability",
+      "capability_tier": "standard",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3.7 Flash",
+      "api_model": "qwen3.7-flash",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 402,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 80,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3.7 Plus",
+      "api_model": "qwen3.7-plus",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 808,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3.8 Flash",
+      "api_model": "qwen3.8-flash",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 402,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 80,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3.8 Max",
+      "api_model": "qwen3.8-max",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1416,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 86,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude 3.5 Sonnet",
+      "api_model": "claude-3-5-sonnet-latest",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1600,
+      "acu_per_basis": 1600,
+      "reference_acu_per_basis": 1904,
+      "million_tokens_acu": 1600000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1600,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 88,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Fable 5.1",
+      "api_model": "claude-fable-5-1",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1800,
+      "acu_per_basis": 1800,
+      "reference_acu_per_basis": 2052,
+      "million_tokens_acu": 1800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1800,
+      "rate_source": "capability",
+      "capability_tier": "frontier",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 78,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Haiku 4.5",
+      "api_model": "claude-haiku-4-5-20251001",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 600,
+      "acu_per_basis": 600,
+      "reference_acu_per_basis": 684,
+      "million_tokens_acu": 600000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 600,
+      "rate_source": "capability",
+      "capability_tier": "compact",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 78,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Opus 4.6",
+      "api_model": "claude-opus-4-6",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1800,
+      "acu_per_basis": 1800,
+      "reference_acu_per_basis": 2187,
+      "million_tokens_acu": 1800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1800,
+      "rate_source": "capability",
+      "capability_tier": "frontier",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 88,
+        "quality": 94,
+        "composite": 93,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Opus 5",
+      "api_model": "claude-opus-5",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1800,
+      "acu_per_basis": 1800,
+      "reference_acu_per_basis": 2187,
+      "million_tokens_acu": 1800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1800,
+      "rate_source": "capability",
+      "capability_tier": "frontier",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 88,
+        "quality": 94,
+        "composite": 93,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Sonnet 4.6",
+      "api_model": "claude-sonnet-4-6",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1428,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 88,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Sonnet 5",
+      "api_model": "claude-sonnet-5",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1428,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 88,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Baichuan AI",
+      "model": "Baichuan 3 Turbo",
+      "api_model": "baichuan3-turbo",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 888,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 72,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Baichuan AI",
+      "model": "Baichuan 4 Turbo",
+      "api_model": "baichuan4-turbo",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 888,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 72,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Baidu AI Cloud",
+      "model": "ERNIE 4.5 Turbo",
+      "api_model": "ernie-4.5-turbo",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 888,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 72,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Baidu AI Cloud",
+      "model": "ERNIE 5.0 Pro",
+      "api_model": "ernie-5.0-pro",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1356,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Baidu AI Cloud",
+      "model": "ERNIE 5.0 Turbo",
+      "api_model": "ernie-5.0-turbo",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 888,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 72,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command A",
+      "api_model": "command-a-03-2025",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 884,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command A Reasoning",
+      "api_model": "command-a-reasoning-08-2025",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1326,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command A+",
+      "api_model": "command-a-plus-05-2026",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 884,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command R",
+      "api_model": "command-r-08-2024",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 774,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "capability",
+      "capability_tier": "standard",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command R+",
+      "api_model": "command-r-plus-08-2024",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 774,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command R7B",
+      "api_model": "command-r7b-12-2024",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 774,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "capability",
+      "capability_tier": "standard",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "DeepSeek",
+      "model": "DeepSeek Chat",
+      "api_model": "deepseek-chat",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 904,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "DeepSeek",
+      "model": "DeepSeek Reasoner",
+      "api_model": "deepseek-reasoner",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 904,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "DeepSeek",
+      "model": "DeepSeek V4 Flash",
+      "api_model": "deepseek-v4-flash",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 397,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 77,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "DeepSeek",
+      "model": "DeepSeek V4 Pro",
+      "api_model": "deepseek-v4-pro",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1386,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 1.5 Flash",
+      "api_model": "gemini-1.5-flash",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 450,
+      "acu_per_basis": 450,
+      "reference_acu_per_basis": 515,
+      "million_tokens_acu": 450000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 450,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 2.5 Flash",
+      "api_model": "gemini-2.5-flash",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 401,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 2.5 Flash-Lite",
+      "api_model": "gemini-2.5-flash-lite",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 401,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 2.5 Pro",
+      "api_model": "gemini-2.5-pro",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1404,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 84,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.1 Pro Preview",
+      "api_model": "gemini-3.1-pro-preview",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1404,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 84,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.5 Flash",
+      "api_model": "gemini-3.5-flash",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 401,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.5 Flash-Lite",
+      "api_model": "gemini-3.5-flash-lite",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 401,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.6 Flash",
+      "api_model": "gemini-3.6-flash",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 401,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.7 Flash",
+      "api_model": "gemini-3.7-flash",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 401,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.8 Flash",
+      "api_model": "gemini-3.8-flash",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 401,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Groq",
+      "model": "DeepSeek R1 Distill Llama 70B",
+      "api_model": "deepseek-r1-distill-llama-70b",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 904,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Groq",
+      "model": "Llama 4 Maverick",
+      "api_model": "llama-4-maverick-17b-128e-instruct",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 784,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 74,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Groq",
+      "model": "Llama 4 Scout",
+      "api_model": "llama-4-scout-17b-16e-instruct",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 392,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 74,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "MiniMax",
+      "model": "MiniMax M2.5",
+      "api_model": "MiniMax-M2.5",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1392,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 82,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "MiniMax",
+      "model": "MiniMax M2.5 Highspeed",
+      "api_model": "MiniMax-M2.5-highspeed",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1392,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 82,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "MiniMax",
+      "model": "MiniMax M2.7",
+      "api_model": "MiniMax-M2.7",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 900,
+      "acu_per_basis": 900,
+      "reference_acu_per_basis": 1044,
+      "million_tokens_acu": 900000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 900,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 82,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "MiniMax",
+      "model": "MiniMax M2.7 Highspeed",
+      "api_model": "MiniMax-M2.7-highspeed",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1392,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 82,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Mistral",
+      "model": "Ministral 3 14B",
+      "api_model": "ministral-3-14b",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 394,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 75,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Mistral",
+      "model": "Ministral 3 3B",
+      "api_model": "ministral-3-3b",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 394,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 75,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Mistral",
+      "model": "Ministral 3 8B",
+      "api_model": "ministral-3-8b",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 394,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 75,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Mistral",
+      "model": "Mistral Large",
+      "api_model": "mistral-large-latest",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 900,
+      "acu_per_basis": 900,
+      "reference_acu_per_basis": 1030,
+      "million_tokens_acu": 900000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 900,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Mistral",
+      "model": "Mistral Large 3",
+      "api_model": "mistral-large-3",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1374,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Mistral",
+      "model": "Mistral Medium 3.5",
+      "api_model": "mistral-medium-3-5",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 784,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "capability",
+      "capability_tier": "standard",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 74,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Mistral",
+      "model": "Mistral Small 4",
+      "api_model": "mistral-small-4",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 392,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 74,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Moonshot AI",
+      "model": "Kimi K2.6",
+      "api_model": "kimi-k2.6",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 924,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Moonshot AI",
+      "model": "Kimi K2.7 Code",
+      "api_model": "kimi-k2.7-code",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1386,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Moonshot AI",
+      "model": "Kimi K3",
+      "api_model": "kimi-k3",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1386,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-4.1",
+      "api_model": "gpt-4.1",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 912,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 78,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-4.1 mini",
+      "api_model": "gpt-4.1-mini",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 600,
+      "acu_per_basis": 600,
+      "reference_acu_per_basis": 687,
+      "million_tokens_acu": 600000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 600,
+      "rate_source": "capability",
+      "capability_tier": "compact",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-4.1 nano",
+      "api_model": "gpt-4.1-nano",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 399,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 78,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-4o",
+      "api_model": "gpt-4o",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1800,
+      "acu_per_basis": 1800,
+      "reference_acu_per_basis": 2097,
+      "million_tokens_acu": 1800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1800,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 83,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-4o mini",
+      "api_model": "gpt-4o-mini",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 600,
+      "acu_per_basis": 600,
+      "reference_acu_per_basis": 696,
+      "million_tokens_acu": 600000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 600,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 82,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-5.6 Luna",
+      "api_model": "gpt-5.6-luna",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 932,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 83,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-5.6 Sol",
+      "api_model": "gpt-5.6-sol",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 932,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 83,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-5.6 Terra",
+      "api_model": "gpt-5.6-terra",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 932,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 83,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "OpenAI",
+      "model": "o3",
+      "api_model": "o3",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1800,
+      "acu_per_basis": 1800,
+      "reference_acu_per_basis": 2052,
+      "million_tokens_acu": 1800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1800,
+      "rate_source": "capability",
+      "capability_tier": "frontier",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 78,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "OpenAI",
+      "model": "o3-mini",
+      "api_model": "o3-mini",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1800,
+      "acu_per_basis": 1800,
+      "reference_acu_per_basis": 2061,
+      "million_tokens_acu": 1800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1800,
+      "rate_source": "capability",
+      "capability_tier": "frontier",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Perplexity",
+      "model": "Sonar",
+      "api_model": "sonar",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 884,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Perplexity",
+      "model": "Sonar Pro",
+      "api_model": "sonar-pro",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 791,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Tencent Hunyuan",
+      "model": "Hunyuan Large",
+      "api_model": "hunyuan-large",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1356,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Tencent Hunyuan",
+      "model": "Hunyuan Standard",
+      "api_model": "hunyuan-standard",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 884,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Tencent Hunyuan",
+      "model": "Hunyuan TurboS",
+      "api_model": "hunyuan-turbos",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 777,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 72,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Volcano Ark",
+      "model": "Doubao Seed 2.0 Lite",
+      "api_model": "doubao-seed-2-0-lite",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 350,
+      "acu_per_basis": 350,
+      "reference_acu_per_basis": 397,
+      "million_tokens_acu": 350000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 350,
+      "rate_source": "capability",
+      "capability_tier": "efficient",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 77,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Volcano Ark",
+      "model": "Doubao Seed 2.1 Pro",
+      "api_model": "doubao-seed-2.1-pro",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1386,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Volcano Ark",
+      "model": "Doubao Seed 2.1 Turbo",
+      "api_model": "doubao-seed-2.1-turbo",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 908,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 77,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Volcano Ark",
+      "model": "Doubao Seed Evolving",
+      "api_model": "doubao-seed-evolving",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1356,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Xiaomi MiMo",
+      "model": "MiMo-V2.5",
+      "api_model": "mimo-v2.5",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 700,
+      "acu_per_basis": 700,
+      "reference_acu_per_basis": 774,
+      "million_tokens_acu": 700000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 700,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Xiaomi MiMo",
+      "model": "MiMo-V2.5-Pro",
+      "api_model": "mimo-v2.5-pro",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1100,
+      "acu_per_basis": 1100,
+      "reference_acu_per_basis": 1243,
+      "million_tokens_acu": 1100000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1100,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Zhipu AI",
+      "model": "GLM-4.7",
+      "api_model": "glm-4.7",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 884,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Zhipu AI",
+      "model": "GLM-5 Turbo",
+      "api_model": "glm-5-turbo",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 888,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 78,
+        "scarcity": 65,
+        "quality": 72,
+        "composite": 72,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "Zhipu AI",
+      "model": "GLM-5.2",
+      "api_model": "glm-5.2",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1326,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 71,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok 4.20 Non-Reasoning",
+      "api_model": "grok-4.20-0309-non-reasoning",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1344,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 74,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok 4.20 Reasoning",
+      "api_model": "grok-4.20-0309-reasoning",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1344,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "capability",
+      "capability_tier": "flagship",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 74,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok 4.3",
+      "api_model": "grok-4.3",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 896,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 74,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok 4.5",
+      "api_model": "grok-4.5",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 800,
+      "acu_per_basis": 800,
+      "reference_acu_per_basis": 896,
+      "million_tokens_acu": 800000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 800,
+      "rate_source": "capability",
+      "capability_tier": "balanced",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 74,
+        "method": "market_behavior_v1"
+      }
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok 4.6",
+      "api_model": "grok-4.6",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1200,
+      "acu_per_basis": 1200,
+      "reference_acu_per_basis": 1344,
+      "million_tokens_acu": 1200000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1200,
+      "rate_source": "exact",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 75,
+        "composite": 74,
+        "method": "market_behavior_v1"
+      }
+    }
+  ],
+  "media_rates": [
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen Image",
+      "api_model": "qwen-image",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 650,
+      "acu_per_unit": 650,
+      "reference_acu_per_unit": 760,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 92,
+        "scarcity": 78,
+        "quality": 75,
+        "composite": 84,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://help.aliyun.com/en/model-studio/text-to-image"
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Wan 2.2 Image",
+      "api_model": "wan2.2-image",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 550,
+      "acu_per_unit": 550,
+      "reference_acu_per_unit": 613,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 78,
+        "quality": 75,
+        "composite": 73,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://help.aliyun.com/en/model-studio/text-to-image"
+    },
+    {
+      "provider": "Google",
+      "model": "Imagen 4",
+      "api_model": "imagen-4.0-generate-001",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 700,
+      "acu_per_unit": 700,
+      "reference_acu_per_unit": 780,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 78,
+        "quality": 75,
+        "composite": 73,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://ai.google.dev/gemini-api/docs/image-generation"
+    },
+    {
+      "provider": "Google",
+      "model": "Imagen 4 Ultra",
+      "api_model": "imagen-4.0-ultra-generate-001",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 1100,
+      "acu_per_unit": 1100,
+      "reference_acu_per_unit": 1254,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 78,
+        "quality": 94,
+        "composite": 78,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://ai.google.dev/gemini-api/docs/image-generation"
+    },
+    {
+      "provider": "Kling AI",
+      "model": "Kolors",
+      "api_model": "kolors",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 400,
+      "acu_per_unit": 400,
+      "reference_acu_per_unit": 458,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 72,
+        "scarcity": 78,
+        "quality": 75,
+        "composite": 79,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://app.klingai.com/global/dev/document-api"
+    },
+    {
+      "provider": "Luma AI",
+      "model": "Photon",
+      "api_model": "photon-1",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 500,
+      "acu_per_unit": 500,
+      "reference_acu_per_unit": 568,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 78,
+        "quality": 75,
+        "composite": 77,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://docs.lumalabs.ai/"
+    },
+    {
+      "provider": "Midjourney",
+      "model": "Midjourney V7",
+      "api_model": "midjourney-v7",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 1100,
+      "acu_per_unit": 1100,
+      "reference_acu_per_unit": 1326,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 78,
+        "quality": 94,
+        "composite": 91,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://docs.midjourney.com/"
+    },
+    {
+      "provider": "Midjourney",
+      "model": "Niji 7",
+      "api_model": "niji-v7",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 900,
+      "acu_per_unit": 900,
+      "reference_acu_per_unit": 1084,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 78,
+        "quality": 94,
+        "composite": 91,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://docs.midjourney.com/"
+    },
+    {
+      "provider": "MiniMax",
+      "model": "MiniMax Image 01",
+      "api_model": "minimax-image-01",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 500,
+      "acu_per_unit": 500,
+      "reference_acu_per_unit": 588,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 78,
+        "quality": 94,
+        "composite": 85,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://platform.minimaxi.com/docs"
+    },
+    {
+      "provider": "OpenAI",
+      "model": "DALL·E 3",
+      "api_model": "dall-e-3",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 1200,
+      "acu_per_unit": 1200,
+      "reference_acu_per_unit": 1386,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 72,
+        "scarcity": 78,
+        "quality": 75,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://platform.openai.com/docs/guides/image-generation"
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT Image 1",
+      "api_model": "gpt-image-1",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 1600,
+      "acu_per_unit": 1600,
+      "reference_acu_per_unit": 1848,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 72,
+        "scarcity": 78,
+        "quality": 75,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://platform.openai.com/docs/guides/image-generation"
+    },
+    {
+      "provider": "Stability AI",
+      "model": "Stable Diffusion 3.5 Large",
+      "api_model": "sd3.5-large",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 700,
+      "acu_per_unit": 700,
+      "reference_acu_per_unit": 812,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 78,
+        "quality": 94,
+        "composite": 82,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://platform.stability.ai/docs"
+    },
+    {
+      "provider": "Stability AI",
+      "model": "Stable Image Core",
+      "api_model": "stable-image-core",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 450,
+      "acu_per_unit": 450,
+      "reference_acu_per_unit": 513,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 78,
+        "scarcity": 78,
+        "quality": 72,
+        "composite": 78,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://platform.stability.ai/docs"
+    },
+    {
+      "provider": "Stability AI",
+      "model": "Stable Image Ultra",
+      "api_model": "stable-image-ultra",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 900,
+      "acu_per_unit": 900,
+      "reference_acu_per_unit": 1044,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 78,
+        "quality": 94,
+        "composite": 82,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://platform.stability.ai/docs"
+    },
+    {
+      "provider": "Volcano Ark",
+      "model": "Seedream 4.0",
+      "api_model": "seedream-4-0",
+      "modality": "image",
+      "unit": "image",
+      "base_acu_per_unit": 900,
+      "acu_per_unit": 900,
+      "reference_acu_per_unit": 1004,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 78,
+        "quality": 75,
+        "composite": 73,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://www.volcengine.com/docs/82379"
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Wan 2.2 Video",
+      "api_model": "wan2.2-video",
+      "modality": "video",
+      "unit": "second",
+      "base_acu_per_unit": 420,
+      "acu_per_unit": 420,
+      "reference_acu_per_unit": 475,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 92,
+        "quality": 75,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://help.aliyun.com/en/model-studio/text-to-image"
+    },
+    {
+      "provider": "Google",
+      "model": "Veo 3",
+      "api_model": "veo-3.0-generate-preview",
+      "modality": "video",
+      "unit": "second",
+      "base_acu_per_unit": 700,
+      "acu_per_unit": 700,
+      "reference_acu_per_unit": 850,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 92,
+        "quality": 94,
+        "composite": 93,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://ai.google.dev/gemini-api/docs/image-generation"
+    },
+    {
+      "provider": "Kling AI",
+      "model": "Kling 2.1 Master",
+      "api_model": "kling-v2-1-master",
+      "modality": "video",
+      "unit": "second",
+      "base_acu_per_unit": 520,
+      "acu_per_unit": 520,
+      "reference_acu_per_unit": 603,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 72,
+        "scarcity": 92,
+        "quality": 75,
+        "composite": 82,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://app.klingai.com/global/dev/document-api"
+    },
+    {
+      "provider": "Kling AI",
+      "model": "Kling 2.5 Turbo",
+      "api_model": "kling-v2-5-turbo",
+      "modality": "video",
+      "unit": "second",
+      "base_acu_per_unit": 450,
+      "acu_per_unit": 450,
+      "reference_acu_per_unit": 522,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 92,
+        "quality": 72,
+        "composite": 82,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://app.klingai.com/global/dev/document-api"
+    },
+    {
+      "provider": "Luma AI",
+      "model": "Ray 2",
+      "api_model": "ray-2",
+      "modality": "video",
+      "unit": "second",
+      "base_acu_per_unit": 500,
+      "acu_per_unit": 500,
+      "reference_acu_per_unit": 575,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 82,
+        "preference": 72,
+        "scarcity": 92,
+        "quality": 75,
+        "composite": 80,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://docs.lumalabs.ai/"
+    },
+    {
+      "provider": "MiniMax",
+      "model": "Hailuo 02",
+      "api_model": "hailuo-02",
+      "modality": "video",
+      "unit": "second",
+      "base_acu_per_unit": 420,
+      "acu_per_unit": 420,
+      "reference_acu_per_unit": 500,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 92,
+        "quality": 94,
+        "composite": 88,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://platform.minimaxi.com/docs"
+    },
+    {
+      "provider": "OpenAI",
+      "model": "Sora 2",
+      "api_model": "sora-2",
+      "modality": "video",
+      "unit": "second",
+      "base_acu_per_unit": 900,
+      "acu_per_unit": 900,
+      "reference_acu_per_unit": 1094,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 95,
+        "preference": 92,
+        "scarcity": 92,
+        "quality": 94,
+        "composite": 93,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://platform.openai.com/docs/guides/image-generation"
+    },
+    {
+      "provider": "Pika",
+      "model": "Pika 2.2",
+      "api_model": "pika-2.2",
+      "modality": "video",
+      "unit": "second",
+      "base_acu_per_unit": 400,
+      "acu_per_unit": 400,
+      "reference_acu_per_unit": 452,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 92,
+        "quality": 75,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://pikartai.com/"
+    },
+    {
+      "provider": "Runway",
+      "model": "Gen-3 Alpha Turbo",
+      "api_model": "gen3a_turbo",
+      "modality": "video",
+      "unit": "second",
+      "base_acu_per_unit": 420,
+      "acu_per_unit": 420,
+      "reference_acu_per_unit": 487,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 92,
+        "quality": 72,
+        "composite": 82,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://docs.dev.runwayml.com/"
+    },
+    {
+      "provider": "Runway",
+      "model": "Gen-4 Turbo",
+      "api_model": "gen4_turbo",
+      "modality": "video",
+      "unit": "second",
+      "base_acu_per_unit": 550,
+      "acu_per_unit": 550,
+      "reference_acu_per_unit": 638,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 88,
+        "preference": 78,
+        "scarcity": 92,
+        "quality": 72,
+        "composite": 82,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://docs.dev.runwayml.com/"
+    },
+    {
+      "provider": "Volcano Ark",
+      "model": "Seedance 2.0 Pro",
+      "api_model": "seedance-2-0-pro",
+      "modality": "video",
+      "unit": "second",
+      "base_acu_per_unit": 500,
+      "acu_per_unit": 500,
+      "reference_acu_per_unit": 578,
+      "rate_source": "media_unit",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 92,
+        "quality": 94,
+        "composite": 81,
+        "method": "market_behavior_v1"
+      },
+      "source_url": "https://www.volcengine.com/docs/82379"
+    }
+  ],
+  "hosted_models": {
+    "Alibaba Cloud": [
+      {
+        "name": "Qwen3.8 Max",
+        "api_model": "qwen3.8-max",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Qwen3.8 Flash",
+        "api_model": "qwen3.8-flash",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Qwen3.7 Plus",
+        "api_model": "qwen3.7-plus",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Qwen3.7 Flash",
+        "api_model": "qwen3.7-flash",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Qwen3.6 Plus",
+        "api_model": "qwen3.6-plus",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Qwen3.5 Plus",
+        "api_model": "qwen3.5-plus",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Qwen3 Coder Plus",
+        "api_model": "qwen3-coder-plus",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Qwen3-Max",
+        "api_model": "qwen3-max",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Qwen3-Flash",
+        "api_model": "qwen3-flash",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Xiaomi MiMo": [
+      {
+        "name": "MiMo-V2.5-Pro",
+        "api_model": "mimo-v2.5-pro",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "MiMo-V2.5",
+        "api_model": "mimo-v2.5",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Google": [
+      {
+        "name": "Gemini 3.8 Flash",
+        "api_model": "gemini-3.8-flash",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Gemini 3.7 Flash",
+        "api_model": "gemini-3.7-flash",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Gemini 3.6 Flash",
+        "api_model": "gemini-3.6-flash",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Gemini 3.5 Flash",
+        "api_model": "gemini-3.5-flash",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Gemini 3.5 Flash-Lite",
+        "api_model": "gemini-3.5-flash-lite",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Gemini 3.1 Pro Preview",
+        "api_model": "gemini-3.1-pro-preview",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Gemini 2.5 Pro",
+        "api_model": "gemini-2.5-pro",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Gemini 2.5 Flash",
+        "api_model": "gemini-2.5-flash",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Gemini 2.5 Flash-Lite",
+        "api_model": "gemini-2.5-flash-lite",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Gemini 1.5 Flash",
+        "api_model": "gemini-1.5-flash",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Anthropic": [
+      {
+        "name": "Claude Fable 5.1",
+        "api_model": "claude-fable-5-1",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Claude Opus 5",
+        "api_model": "claude-opus-5",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Claude Sonnet 5",
+        "api_model": "claude-sonnet-5",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Claude Opus 4.6",
+        "api_model": "claude-opus-4-6",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Claude Sonnet 4.6",
+        "api_model": "claude-sonnet-4-6",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Claude Haiku 4.5",
+        "api_model": "claude-haiku-4-5-20251001",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Claude 3.5 Sonnet",
+        "api_model": "claude-3-5-sonnet-latest",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Mistral": [
+      {
+        "name": "Mistral Medium 3.5",
+        "api_model": "mistral-medium-3-5",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Mistral Large 3",
+        "api_model": "mistral-large-3",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Mistral Small 4",
+        "api_model": "mistral-small-4",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Ministral 3 14B",
+        "api_model": "ministral-3-14b",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Ministral 3 8B",
+        "api_model": "ministral-3-8b",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Ministral 3 3B",
+        "api_model": "ministral-3-3b",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Mistral Large",
+        "api_model": "mistral-large-latest",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Cohere": [
+      {
+        "name": "Command A+",
+        "api_model": "command-a-plus-05-2026",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Command A",
+        "api_model": "command-a-03-2025",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Command A Reasoning",
+        "api_model": "command-a-reasoning-08-2025",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Command R7B",
+        "api_model": "command-r7b-12-2024",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Command R+",
+        "api_model": "command-r-plus-08-2024",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Command R",
+        "api_model": "command-r-08-2024",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "OpenAI": [
+      {
+        "name": "GPT-5.6 Sol",
+        "api_model": "gpt-5.6-sol",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "GPT-5.6 Terra",
+        "api_model": "gpt-5.6-terra",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "GPT-5.6 Luna",
+        "api_model": "gpt-5.6-luna",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "GPT-4.1",
+        "api_model": "gpt-4.1",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "GPT-4.1 mini",
+        "api_model": "gpt-4.1-mini",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "GPT-4.1 nano",
+        "api_model": "gpt-4.1-nano",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "GPT-4o",
+        "api_model": "gpt-4o",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "GPT-4o mini",
+        "api_model": "gpt-4o-mini",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "o3",
+        "api_model": "o3",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "o3-mini",
+        "api_model": "o3-mini",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "DeepSeek": [
+      {
+        "name": "DeepSeek V4 Pro",
+        "api_model": "deepseek-v4-pro",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "DeepSeek V4 Flash",
+        "api_model": "deepseek-v4-flash",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "DeepSeek Chat",
+        "api_model": "deepseek-chat",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "DeepSeek Reasoner",
+        "api_model": "deepseek-reasoner",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "MiniMax": [
+      {
+        "name": "MiniMax M2.7",
+        "api_model": "MiniMax-M2.7",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "MiniMax M2.7 Highspeed",
+        "api_model": "MiniMax-M2.7-highspeed",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "MiniMax M2.5",
+        "api_model": "MiniMax-M2.5",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "MiniMax M2.5 Highspeed",
+        "api_model": "MiniMax-M2.5-highspeed",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "xAI": [
+      {
+        "name": "Grok 4.6",
+        "api_model": "grok-4.6",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Grok 4.5",
+        "api_model": "grok-4.5",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Grok 4.3",
+        "api_model": "grok-4.3",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Grok 4.20 Reasoning",
+        "api_model": "grok-4.20-0309-reasoning",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Grok 4.20 Non-Reasoning",
+        "api_model": "grok-4.20-0309-non-reasoning",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Zhipu AI": [
+      {
+        "name": "GLM-5.2",
+        "api_model": "glm-5.2",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "GLM-5 Turbo",
+        "api_model": "glm-5-turbo",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "GLM-4.7",
+        "api_model": "glm-4.7",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Moonshot AI": [
+      {
+        "name": "Kimi K3",
+        "api_model": "kimi-k3",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Kimi K2.7 Code",
+        "api_model": "kimi-k2.7-code",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Kimi K2.6",
+        "api_model": "kimi-k2.6",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Volcano Ark": [
+      {
+        "name": "Doubao Seed Evolving",
+        "api_model": "doubao-seed-evolving",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Doubao Seed 2.1 Pro",
+        "api_model": "doubao-seed-2.1-pro",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Doubao Seed 2.1 Turbo",
+        "api_model": "doubao-seed-2.1-turbo",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Doubao Seed 2.0 Lite",
+        "api_model": "doubao-seed-2-0-lite",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Baidu AI Cloud": [
+      {
+        "name": "ERNIE 5.0 Pro",
+        "api_model": "ernie-5.0-pro",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "ERNIE 5.0 Turbo",
+        "api_model": "ernie-5.0-turbo",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "ERNIE 4.5 Turbo",
+        "api_model": "ernie-4.5-turbo",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Tencent Hunyuan": [
+      {
+        "name": "Hunyuan TurboS",
+        "api_model": "hunyuan-turbos",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Hunyuan Large",
+        "api_model": "hunyuan-large",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Hunyuan Standard",
+        "api_model": "hunyuan-standard",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "01.AI": [
+      {
+        "name": "Yi-Large",
+        "api_model": "yi-large",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Yi-Medium",
+        "api_model": "yi-medium",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Yi-Lightning",
+        "api_model": "yi-lightning",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Baichuan AI": [
+      {
+        "name": "Baichuan 4 Turbo",
+        "api_model": "baichuan4-turbo",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Baichuan 3 Turbo",
+        "api_model": "baichuan3-turbo",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Perplexity": [
+      {
+        "name": "Sonar Pro",
+        "api_model": "sonar-pro",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Sonar",
+        "api_model": "sonar",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Groq": [
+      {
+        "name": "Llama 4 Maverick",
+        "api_model": "llama-4-maverick-17b-128e-instruct",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "Llama 4 Scout",
+        "api_model": "llama-4-scout-17b-16e-instruct",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "DeepSeek R1 Distill Llama 70B",
+        "api_model": "deepseek-r1-distill-llama-70b",
+        "modality": "text",
+        "unit": "token"
+      }
+    ],
+    "Stability AI": [],
+    "Runway": [],
+    "Kling AI": [],
+    "Luma AI": [],
+    "Pika": [],
+    "Midjourney": []
+  },
+  "catalog": [
+    {
+      "provider": "01.AI",
+      "model": "Yi-Large",
+      "api_model": "yi-large",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://platform.lingyiwanwu.com/docs"
+    },
+    {
+      "provider": "01.AI",
+      "model": "Yi-Lightning",
+      "api_model": "yi-lightning",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://platform.lingyiwanwu.com/docs"
+    },
+    {
+      "provider": "01.AI",
+      "model": "Yi-Medium",
+      "api_model": "yi-medium",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://platform.lingyiwanwu.com/docs"
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3 Coder Flash",
+      "api_model": "qwen3-coder-flash",
+      "input_price_per_million": 1,
+      "output_price_per_million": 4,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": 245,
+      "source_url": "https://help.aliyun.com/en/model-studio/model-pricing"
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3 Coder Plus",
+      "api_model": "qwen3-coder-plus",
+      "input_price_per_million": 4,
+      "output_price_per_million": 16,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": 980,
+      "source_url": "https://help.aliyun.com/en/model-studio/model-pricing"
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3-Flash",
+      "api_model": "qwen3-flash",
+      "input_price_per_million": 0.15,
+      "output_price_per_million": 1.5,
+      "currency": "CNY",
+      "status": "integrated",
+      "reference_acu_per_thousand": 68,
+      "source_url": "https://help.aliyun.com/en/model-studio/model-pricing"
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3-Max",
+      "api_model": "qwen3-max",
+      "input_price_per_million": 2.5,
+      "output_price_per_million": 10,
+      "currency": "CNY",
+      "status": "integrated",
+      "reference_acu_per_thousand": 612,
+      "source_url": "https://help.aliyun.com/en/model-studio/model-pricing"
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3.7 Max",
+      "api_model": "qwen3.7-max",
+      "input_price_per_million": 12,
+      "output_price_per_million": 36,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": 2520,
+      "source_url": "https://help.aliyun.com/en/model-studio/model-pricing"
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "model": "Qwen3.8 Max",
+      "api_model": "qwen3.8-max",
+      "input_price_per_million": 12,
+      "output_price_per_million": 36,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": 2520,
+      "source_url": "https://help.aliyun.com/en/model-studio/model-pricing"
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Fable 5.1",
+      "api_model": "claude-fable-5-1",
+      "input_price_per_million": 10,
+      "output_price_per_million": 50,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 20000,
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Haiku 4.5",
+      "api_model": "claude-haiku-4-5",
+      "input_price_per_million": 1,
+      "output_price_per_million": 5,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 2000,
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Opus 4.6",
+      "api_model": "claude-opus-4-6",
+      "input_price_per_million": 5,
+      "output_price_per_million": 25,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 10000,
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Opus 4.7",
+      "api_model": "claude-opus-4-7",
+      "input_price_per_million": 5,
+      "output_price_per_million": 25,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 10000,
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Opus 4.8",
+      "api_model": "claude-opus-4-8",
+      "input_price_per_million": 5,
+      "output_price_per_million": 25,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 10000,
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Opus 5",
+      "api_model": "claude-opus-5",
+      "input_price_per_million": 5,
+      "output_price_per_million": 25,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 10000,
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Sonnet 4.5",
+      "api_model": "claude-sonnet-4-5",
+      "input_price_per_million": 3,
+      "output_price_per_million": 15,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 6000,
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Sonnet 4.6",
+      "api_model": "claude-sonnet-4-6",
+      "input_price_per_million": 3,
+      "output_price_per_million": 15,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 6000,
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "provider": "Anthropic",
+      "model": "Claude Sonnet 5",
+      "api_model": "claude-sonnet-5",
+      "input_price_per_million": 2,
+      "output_price_per_million": 10,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 4000,
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "provider": "Baichuan AI",
+      "model": "Baichuan 3 Turbo",
+      "api_model": "baichuan3-turbo",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://platform.baichuan-ai.com/docs"
+    },
+    {
+      "provider": "Baichuan AI",
+      "model": "Baichuan 4 Turbo",
+      "api_model": "baichuan4-turbo",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://platform.baichuan-ai.com/docs"
+    },
+    {
+      "provider": "Baidu AI Cloud",
+      "model": "ERNIE 4.5 Turbo",
+      "api_model": "ernie-4.5-turbo",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://cloud.baidu.com/doc/WENXINWORKSHOP/index.html"
+    },
+    {
+      "provider": "Baidu AI Cloud",
+      "model": "ERNIE 5.0 Pro",
+      "api_model": "ernie-5.0-pro",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://cloud.baidu.com/doc/WENXINWORKSHOP/index.html"
+    },
+    {
+      "provider": "Baidu AI Cloud",
+      "model": "ERNIE 5.0 Turbo",
+      "api_model": "ernie-5.0-turbo",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://cloud.baidu.com/doc/WENXINWORKSHOP/index.html"
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command A",
+      "api_model": "command-a-03-2025",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://docs.cohere.com/docs/models"
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command A Reasoning",
+      "api_model": "command-a-reasoning-08-2025",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://docs.cohere.com/docs/models"
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command A Translate",
+      "api_model": "command-a-translate-08-2025",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://docs.cohere.com/docs/models"
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command A+",
+      "api_model": "command-a-plus-05-2026",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://docs.cohere.com/docs/models"
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command R+",
+      "api_model": "command-r-plus-08-2024",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "USD",
+      "status": "integrated",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://docs.cohere.com/docs/models"
+    },
+    {
+      "provider": "Cohere",
+      "model": "Command R7B",
+      "api_model": "command-r7b-12-2024",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://docs.cohere.com/docs/models"
+    },
+    {
+      "provider": "DeepSeek",
+      "model": "DeepSeek V4 Flash",
+      "api_model": "deepseek-v4-flash",
+      "input_price_per_million": 0.44,
+      "output_price_per_million": 1.32,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 660,
+      "source_url": "https://api-docs.deepseek.com/quick_start/pricing/"
+    },
+    {
+      "provider": "DeepSeek",
+      "model": "DeepSeek V4 Flash Vision Exp",
+      "api_model": "deepseek-v4-flash-vision-exp",
+      "input_price_per_million": 0.44,
+      "output_price_per_million": 1.32,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 660,
+      "source_url": "https://api-docs.deepseek.com/quick_start/pricing/"
+    },
+    {
+      "provider": "DeepSeek",
+      "model": "DeepSeek V4 Pro",
+      "api_model": "deepseek-v4-pro",
+      "input_price_per_million": 1.32,
+      "output_price_per_million": 3.96,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 1980,
+      "source_url": "https://api-docs.deepseek.com/quick_start/pricing/"
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 1.5 Flash",
+      "api_model": "gemini-1.5-flash",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "USD",
+      "status": "integrated",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.1 Flash-Lite",
+      "api_model": "gemini-3.1-flash-lite",
+      "input_price_per_million": 0.25,
+      "output_price_per_million": 1.5,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 562,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.1 Pro Preview",
+      "api_model": "gemini-3.1-pro-preview",
+      "input_price_per_million": 2,
+      "output_price_per_million": 12,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 4500,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.5 Flash",
+      "api_model": "gemini-3.5-flash",
+      "input_price_per_million": 1.5,
+      "output_price_per_million": 9,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 3375,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.5 Flash-Lite",
+      "api_model": "gemini-3.5-flash-lite",
+      "input_price_per_million": 0.3,
+      "output_price_per_million": 2.5,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 850,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.6 Flash",
+      "api_model": "gemini-3.6-flash",
+      "input_price_per_million": 0.75,
+      "output_price_per_million": 3.75,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 1500,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.7 Flash",
+      "api_model": "gemini-3.7-flash",
+      "input_price_per_million": 0.75,
+      "output_price_per_million": 3.75,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 1500,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "provider": "Google",
+      "model": "Gemini 3.8 Flash",
+      "api_model": "gemini-3.8-flash",
+      "input_price_per_million": 0.75,
+      "output_price_per_million": 3.75,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 1500,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "provider": "Groq",
+      "model": "DeepSeek R1 Distill Llama 70B",
+      "api_model": "deepseek-r1-distill-llama-70b",
+      "input_price_per_million": 0.75,
+      "output_price_per_million": 0.99,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 810,
+      "source_url": "https://console.groq.com/docs/models"
+    },
+    {
+      "provider": "Groq",
+      "model": "Llama 4 Maverick",
+      "api_model": "llama-4-maverick-17b-128e-instruct",
+      "input_price_per_million": 0.2,
+      "output_price_per_million": 0.6,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 300,
+      "source_url": "https://console.groq.com/docs/models"
+    },
+    {
+      "provider": "Groq",
+      "model": "Llama 4 Scout",
+      "api_model": "llama-4-scout-17b-16e-instruct",
+      "input_price_per_million": 0.11,
+      "output_price_per_million": 0.34,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 168,
+      "source_url": "https://console.groq.com/docs/models"
+    },
+    {
+      "provider": "MiniMax",
+      "model": "M2-her",
+      "api_model": "M2-her",
+      "input_price_per_million": 2.1,
+      "output_price_per_million": 8.4,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": 515,
+      "source_url": "https://platform.minimaxi.com/docs/guides/pricing-paygo"
+    },
+    {
+      "provider": "MiniMax",
+      "model": "MiniMax M2.5",
+      "api_model": "MiniMax-M2.5",
+      "input_price_per_million": 2.1,
+      "output_price_per_million": 8.4,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": 515,
+      "source_url": "https://platform.minimaxi.com/docs/guides/pricing-paygo"
+    },
+    {
+      "provider": "MiniMax",
+      "model": "MiniMax M2.5 Highspeed",
+      "api_model": "MiniMax-M2.5-highspeed",
+      "input_price_per_million": 4.2,
+      "output_price_per_million": 16.8,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": 1029,
+      "source_url": "https://platform.minimaxi.com/docs/guides/pricing-paygo"
+    },
+    {
+      "provider": "MiniMax",
+      "model": "MiniMax M2.7",
+      "api_model": "MiniMax-M2.7",
+      "input_price_per_million": 2.1,
+      "output_price_per_million": 8.4,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": 515,
+      "source_url": "https://platform.minimaxi.com/docs/guides/pricing-paygo"
+    },
+    {
+      "provider": "MiniMax",
+      "model": "MiniMax M2.7 Highspeed",
+      "api_model": "MiniMax-M2.7-highspeed",
+      "input_price_per_million": 4.2,
+      "output_price_per_million": 16.8,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": 1029,
+      "source_url": "https://platform.minimaxi.com/docs/guides/pricing-paygo"
+    },
+    {
+      "provider": "Mistral",
+      "model": "Codestral",
+      "api_model": "codestral",
+      "input_price_per_million": 0.3,
+      "output_price_per_million": 0.9,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 450,
+      "source_url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "provider": "Mistral",
+      "model": "Ministral 3 14B",
+      "api_model": "ministral-3-14b",
+      "input_price_per_million": 0.2,
+      "output_price_per_million": 0.2,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 200,
+      "source_url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "provider": "Mistral",
+      "model": "Ministral 3 3B",
+      "api_model": "ministral-3-3b",
+      "input_price_per_million": 0.1,
+      "output_price_per_million": 0.1,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 100,
+      "source_url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "provider": "Mistral",
+      "model": "Ministral 3 8B",
+      "api_model": "ministral-3-8b",
+      "input_price_per_million": 0.15,
+      "output_price_per_million": 0.15,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 150,
+      "source_url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "provider": "Mistral",
+      "model": "Mistral Large",
+      "api_model": "mistral-large-latest",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "USD",
+      "status": "integrated",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "provider": "Mistral",
+      "model": "Mistral Large 3",
+      "api_model": "mistral-large-3",
+      "input_price_per_million": 0.5,
+      "output_price_per_million": 1.5,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 750,
+      "source_url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "provider": "Mistral",
+      "model": "Mistral Medium 3.5",
+      "api_model": "mistral-medium-3-5",
+      "input_price_per_million": 1.5,
+      "output_price_per_million": 7.5,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 3000,
+      "source_url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "provider": "Mistral",
+      "model": "Mistral Small 4",
+      "api_model": "mistral-small-4",
+      "input_price_per_million": 0.15,
+      "output_price_per_million": 0.6,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 262,
+      "source_url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "provider": "Moonshot AI",
+      "model": "Kimi K2.5",
+      "api_model": "kimi-k2.5",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://platform.moonshot.cn/docs"
+    },
+    {
+      "provider": "Moonshot AI",
+      "model": "Kimi K2.6",
+      "api_model": "kimi-k2.6",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://platform.moonshot.cn/docs"
+    },
+    {
+      "provider": "Moonshot AI",
+      "model": "Kimi K2.7 Code",
+      "api_model": "kimi-k2.7-code",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://platform.moonshot.cn/docs"
+    },
+    {
+      "provider": "Moonshot AI",
+      "model": "Kimi K3",
+      "api_model": "kimi-k3",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://platform.moonshot.cn/docs"
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-4o",
+      "api_model": "gpt-4o",
+      "input_price_per_million": 2.5,
+      "output_price_per_million": 10,
+      "currency": "USD",
+      "status": "integrated",
+      "reference_acu_per_thousand": 4375,
+      "source_url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-4o mini",
+      "api_model": "gpt-4o-mini",
+      "input_price_per_million": 0.15,
+      "output_price_per_million": 0.6,
+      "currency": "USD",
+      "status": "integrated",
+      "reference_acu_per_thousand": 262,
+      "source_url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-5.6 Cyber",
+      "api_model": "gpt-5.6-cyber",
+      "input_price_per_million": 12.5,
+      "output_price_per_million": 75,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 28125,
+      "source_url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-5.6 Luna",
+      "api_model": "gpt-5.6-luna",
+      "input_price_per_million": 0.2,
+      "output_price_per_million": 1.2,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 450,
+      "source_url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-5.6 Sol",
+      "api_model": "gpt-5.6-sol",
+      "input_price_per_million": 4,
+      "output_price_per_million": 20,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 8000,
+      "source_url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-5.6 Terra",
+      "api_model": "gpt-5.6-terra",
+      "input_price_per_million": 2,
+      "output_price_per_million": 12,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 4500,
+      "source_url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "provider": "OpenAI",
+      "model": "GPT-6 Astra",
+      "api_model": "gpt-6-astra",
+      "input_price_per_million": 10,
+      "output_price_per_million": 50,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 20000,
+      "source_url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "provider": "Perplexity",
+      "model": "Sonar",
+      "api_model": "sonar",
+      "input_price_per_million": 1,
+      "output_price_per_million": 1,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 1000,
+      "source_url": "https://docs.perplexity.ai/guides/pricing"
+    },
+    {
+      "provider": "Perplexity",
+      "model": "Sonar Pro",
+      "api_model": "sonar-pro",
+      "input_price_per_million": 3,
+      "output_price_per_million": 15,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 6000,
+      "source_url": "https://docs.perplexity.ai/guides/pricing"
+    },
+    {
+      "provider": "Tencent Hunyuan",
+      "model": "Hunyuan Large",
+      "api_model": "hunyuan-large",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://cloud.tencent.com/document/product/1729"
+    },
+    {
+      "provider": "Tencent Hunyuan",
+      "model": "Hunyuan Standard",
+      "api_model": "hunyuan-standard",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://cloud.tencent.com/document/product/1729"
+    },
+    {
+      "provider": "Tencent Hunyuan",
+      "model": "Hunyuan TurboS",
+      "api_model": "hunyuan-turbos",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://cloud.tencent.com/document/product/1729"
+    },
+    {
+      "provider": "Volcano Ark",
+      "model": "Doubao Seed 2.0 Lite",
+      "api_model": "doubao-seed-2-0-lite",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://www.volcengine.com/docs/82379/1554711"
+    },
+    {
+      "provider": "Volcano Ark",
+      "model": "Doubao Seed 2.1 Pro",
+      "api_model": "doubao-seed-2.1-pro",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://www.volcengine.com/docs/82379/1554711"
+    },
+    {
+      "provider": "Volcano Ark",
+      "model": "Doubao Seed 2.1 Turbo",
+      "api_model": "doubao-seed-2.1-turbo",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://www.volcengine.com/docs/82379/1554711"
+    },
+    {
+      "provider": "Volcano Ark",
+      "model": "Doubao Seed Evolving",
+      "api_model": "doubao-seed-evolving",
+      "input_price_per_million": 6,
+      "output_price_per_million": 30,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": 1680,
+      "source_url": "https://www.volcengine.com/docs/82379/1554711"
+    },
+    {
+      "provider": "Xiaomi MiMo",
+      "model": "MiMo-V2.5",
+      "api_model": "mimo-v2.5",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "integrated",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://platform.mimo.ai/"
+    },
+    {
+      "provider": "Xiaomi MiMo",
+      "model": "MiMo-V2.5-Pro",
+      "api_model": "mimo-v2.5-pro",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "integrated",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://platform.mimo.ai/"
+    },
+    {
+      "provider": "Zhipu AI",
+      "model": "GLM-4.7",
+      "api_model": "glm-4.7",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://open.bigmodel.cn/glm-coding"
+    },
+    {
+      "provider": "Zhipu AI",
+      "model": "GLM-5 Turbo",
+      "api_model": "glm-5-turbo",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://open.bigmodel.cn/glm-coding"
+    },
+    {
+      "provider": "Zhipu AI",
+      "model": "GLM-5.2",
+      "api_model": "glm-5.2",
+      "input_price_per_million": null,
+      "output_price_per_million": null,
+      "currency": "CNY",
+      "status": "reference",
+      "reference_acu_per_thousand": null,
+      "source_url": "https://open.bigmodel.cn/glm-coding"
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok 4.20 Multi-Agent",
+      "api_model": "grok-4.20-multi-agent-0309",
+      "input_price_per_million": 1.25,
+      "output_price_per_million": 2.5,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 1562,
+      "source_url": "https://docs.x.ai/developers/pricing"
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok 4.20 Non-Reasoning",
+      "api_model": "grok-4.20-0309-non-reasoning",
+      "input_price_per_million": 1.25,
+      "output_price_per_million": 2.5,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 1562,
+      "source_url": "https://docs.x.ai/developers/pricing"
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok 4.20 Reasoning",
+      "api_model": "grok-4.20-0309-reasoning",
+      "input_price_per_million": 1.25,
+      "output_price_per_million": 2.5,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 1562,
+      "source_url": "https://docs.x.ai/developers/pricing"
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok 4.3",
+      "api_model": "grok-4.3",
+      "input_price_per_million": 1.25,
+      "output_price_per_million": 2.5,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 1562,
+      "source_url": "https://docs.x.ai/developers/pricing"
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok 4.5",
+      "api_model": "grok-4.5",
+      "input_price_per_million": 2,
+      "output_price_per_million": 6,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 3000,
+      "source_url": "https://docs.x.ai/developers/pricing"
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok 4.6",
+      "api_model": "grok-4.6",
+      "input_price_per_million": 2,
+      "output_price_per_million": 6,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 3000,
+      "source_url": "https://docs.x.ai/developers/pricing"
+    },
+    {
+      "provider": "xAI",
+      "model": "Grok Build 0.1",
+      "api_model": "grok-build-0.1",
+      "input_price_per_million": 1,
+      "output_price_per_million": 2,
+      "currency": "USD",
+      "status": "reference",
+      "reference_acu_per_thousand": 1250,
+      "source_url": "https://docs.x.ai/developers/pricing"
+    }
+  ],
+  "plans": [
+    {
+      "provider": "Alibaba Cloud",
+      "plan": "Coding Plan Pro",
+      "price": 200,
+      "currency": "CNY",
+      "period": "month",
+      "quota": "6,000 requests / 5h · 45,000 / week · 90,000 / month",
+      "credential": "sk-sp-",
+      "eligibility": "restricted",
+      "models": "Qwen · GLM · Kimi · MiniMax",
+      "source_url": "https://help.aliyun.com/en/model-studio/coding-plan"
+    },
+    {
+      "provider": "Alibaba Cloud",
+      "plan": "Throughput Reservation",
+      "price": null,
+      "currency": "CNY",
+      "period": "day",
+      "quota": "Prepaid input/output TPM · model-specific",
+      "credential": "reserved model code",
+      "eligibility": "contract",
+      "models": "Qwen · GLM · DeepSeek · Kimi",
+      "source_url": "https://help.aliyun.com/en/model-studio/tpm-reservation"
+    },
+    {
+      "provider": "MiniMax",
+      "plan": "Token Plan Plus",
+      "price": 49,
+      "currency": "CNY",
+      "period": "month",
+      "quota": "5h window + weekly window · 3–4 Agents",
+      "credential": "subscription key",
+      "eligibility": "restricted",
+      "models": "MiniMax multimodal catalog",
+      "source_url": "https://platform.minimax.cn/docs/token-plan/faq"
+    },
+    {
+      "provider": "MiniMax",
+      "plan": "Token Plan Max",
+      "price": 119,
+      "currency": "CNY",
+      "period": "month",
+      "quota": "5h window + weekly window · 4–5 Agents",
+      "credential": "subscription key",
+      "eligibility": "restricted",
+      "models": "MiniMax multimodal catalog",
+      "source_url": "https://platform.minimax.cn/docs/token-plan/faq"
+    },
+    {
+      "provider": "MiniMax",
+      "plan": "Token Plan Ultra",
+      "price": 469,
+      "currency": "CNY",
+      "period": "month",
+      "quota": "5h window + weekly window · 6–7 Agents",
+      "credential": "subscription key",
+      "eligibility": "restricted",
+      "models": "MiniMax multimodal catalog",
+      "source_url": "https://platform.minimax.cn/docs/token-plan/faq"
+    },
+    {
+      "provider": "MiniMax",
+      "plan": "Purchased Credits",
+      "price": 7,
+      "currency": "CNY",
+      "period": "1000_points",
+      "quota": "1,000 points = CNY 7 · catalog-price deduction",
+      "credential": "subscription key",
+      "eligibility": "review",
+      "models": "MiniMax Token Plan coverage",
+      "source_url": "https://platform.minimax.cn/docs/token-plan/faq"
+    },
+    {
+      "provider": "Google",
+      "plan": "Gemini Paid API",
+      "price": null,
+      "currency": "USD",
+      "period": "payg",
+      "quota": "Prepaid, then pay-as-you-go · per-model token pricing",
+      "credential": "API key",
+      "eligibility": "review",
+      "models": "Gemini API catalog",
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing"
+    }
+  ],
+  "catalog_methodology": {
+    "workload_mix": "75% input + 25% output",
+    "usd_index": "1 USD per million blended tokens = 1000 reference ACU per 1000 tokens",
+    "market_behavior_index": "final ACU = base ACU * (0.75 + market_score / 200); market_score = 30% popularity + 25% preference + 20% scarcity + 25% quality",
+    "fx_to_usd": {
+      "USD": 1.0,
+      "CNY": 0.14
+    },
+    "settlement_unchanged": true
+  }
+}

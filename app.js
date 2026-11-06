@@ -2043,6 +2043,21 @@ const authReturnPath = (() => {
   } catch { return ''; }
 })();
 
+async function initializeModelCatalog() {
+  try {
+    const rates = await apiRequest('/api/rates');
+    rateMetadata = rates;
+    modelRates = rates.rates || [];
+    mediaRates = rates.media_rates || [];
+    modelCatalog = rates.catalog || [];
+    planCatalog = rates.plans || [];
+    hostedModelCatalog = rates.hosted_models || {};
+    syncContributionProviders();
+    syncContributionModels();
+    renderRateBoard();
+  } catch (error) { console.warn('模型目录读取失败', error.code); }
+}
+
 async function initializeSession(attempt = 0) {
   if (!productionMode) {
     if (requestedAuth === 'login') openAuth();
@@ -2104,6 +2119,7 @@ persistLedger();
 applyLanguage(initialLocale);
 const deepLinkedView = new URLSearchParams(window.location.search).get('view');
 if (['overview', 'pools', 'ledger', 'routing', 'members', 'providers', 'settings'].includes(deepLinkedView)) setView(deepLinkedView, { skipUrl: true, keepScroll: true });
+initializeModelCatalog();
 initializeSession();
 window.lucide?.createIcons();
 window.addEventListener('load', () => window.lucide?.createIcons(), { once: true });
