@@ -29,3 +29,9 @@ npm exec --yes --package=wrangler@4.158.0 -- wrangler dev --local --port 8798 --
 2. 已用 preview.wtosi.com 验证注册与联机后绑定正式域名；密码使用服务端独立 pepper + PBKDF2 100000 次。AUTH_PEPPER 保存在 Worker Secret，不得重置，否则已有密码无法校验。
 3. 目前容量贡献、真实模型调度、会员支付等 API 未迁移，返回明确的 501，不可作为完整版宣称开放。
 4. 切换正式域名之前检查现有解析和回滚方案。不得将本地测试账户、测试数据、密钥或 Wrangler 缓存上传生产。
+
+## 邀请内测
+
+2026-11-06 启用 BETA_MODE=closed。邮箱名单存放 Worker Secret BETA_EMAILS（逗号分隔），名单外注册、登录、会话读取与联机均拒绝。静态页面与单机练习仍可查看。国际手机号使用 +国家区号格式，支持 00 前缀归一化；格式校验不代表短信验证。
+
+官方邮箱登记在 official_designations，未注册时为 pending；只有核对用户本人注册后的 UID 才绑定 user_id 与管理角色，不以邮箱文本自动授予权限。任务发布和福利发放后台尚未实现。

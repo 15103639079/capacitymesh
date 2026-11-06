@@ -1,3 +1,4 @@
+import { allowedEmail, normalizePhone } from './access.mjs';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const rounds = 100000;
@@ -12,7 +13,7 @@ const digest = async (password, salt, pepper) => {
 };
 const invalid = ['INVALID_CREDENTIALS', '邮箱或密码错误'];
 
-export async function auth(request, db, respond, error, pepper) {
+export async function auth(request, db, respond, error, pepper, env = {}) {
   const url = new URL(request.url);
   if (request.headers.get('Origin') !== url.origin) return error(403, 'ORIGIN_DENIED', '仅允许本站请求');
   const action = url.pathname.split('/').at(-1);
@@ -32,6 +33,11 @@ export async function auth(request, db, respond, error, pepper) {
   if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return error(400, 'INVALID_EMAIL', '邮箱格式不正确');
   if (password.length < 10 || password.length > 128) return error(400, 'WEAK_PASSWORD', '密码需要 10–128 位');
 
+  if (!allowedEmail(email, env)) return error(403, 'BETA_ACCESS_REQUIRED', '当前为邀请内测，仅开放指定账号');
+  let phone = '';
+  if (action === 'register') {
+    try { phone = normalizePhone(input.phone); } catch { return error(400,'INVALID_PHONE','请填写国际区号，例如 +1、+44、+86'); }
+  }
   const now = Math.floor(Date.now() / 1000);
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   // 每分钟按来源限制密码计算次数；用单条原子更新避免并发绕过。
@@ -48,9 +54,9 @@ export async function auth(request, db, respond, error, pepper) {
     const salt = randomBytes(16).toString('hex');
     const encoded = `${rounds}$${salt}$${(await digest(password, salt, pepper)).toString('hex')}`;
     user = { id: 'usr_'+randomBytes(16).toString('hex'), uid: 'CM'+randomBytes(5).toString('hex').toUpperCase(),
-      email, phone: '', role: 'member', display_name: email.split('@')[0], avatar_color: '', avatar_data: '' };
-    statements.push(db.prepare('INSERT INTO users(id,public_uid,email,display_name,password_hash,created_at) VALUES (?,?,?,?,?,?)')
-      .bind(user.id,user.uid,email,user.display_name,encoded,now));
+      email, phone, role: 'member', display_name: email.split('@')[0], avatar_color: '', avatar_data: '' };
+    statements.push(db.prepare('INSERT INTO users(id,public_uid,email,phone,display_name,password_hash,created_at) VALUES (?,?,?,?,?,?,?)')
+      .bind(user.id,user.uid,email,phone || null,user.display_name,encoded,now));
   } else {
     const parts = user?.password_hash?.match(/^100000\$([a-f0-9]{32})\$([a-f0-9]{64})$/);
     const actual = await digest(password, parts?.[1] || '00000000000000000000000000000000', pepper);

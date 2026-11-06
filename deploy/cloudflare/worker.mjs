@@ -1,3 +1,4 @@
+import { allowedEmail } from './access.mjs';
 import { transfer } from './transfers.mjs';
 import { auth } from './auth.mjs';
 
@@ -6,15 +7,16 @@ const respond = (body, status = 200, headers = {}) => Response.json(body, {
 });
 const error = (status, code, message) => respond({ error: { code, message } }, status);
 
-async function account(request, db) {
+async function account(request, db, env) {
   const token = request.headers.get('Cookie')?.match(/(?:^|;\s*)cm_session=([A-Za-z0-9_-]{43})(?:;|$)/)?.[1];
   if (!token) return null;
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
   const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
-  return db.prepare(`SELECT users.id, public_uid AS uid, email, COALESCE(phone, '') AS phone,
+  const user = await db.prepare(`SELECT users.id, public_uid AS uid, email, COALESCE(phone, '') AS phone,
     role, display_name, avatar_color, avatar_data
     FROM sessions JOIN users ON users.id = sessions.user_id
     WHERE token_hash = ? AND expires_at > ?`).bind(hash, Math.floor(Date.now() / 1000)).first();
+  return user && allowedEmail(user.email, env) ? user : null;
 }
 
 export default {
@@ -23,8 +25,9 @@ export default {
     const { pathname } = url;
     if (pathname === '/ws') {
       if (request.headers.get('Origin') !== url.origin) return error(403, 'ORIGIN_DENIED', '仅允许本站连接');
+      if (env.BETA_MODE === 'closed' && !await account(request, env.DB, env)) return error(401, 'AUTH_REQUIRED', '内测联机需要登录指定账号');
       try {
-        const user = await account(request, env.DB);
+        const user = await account(request, env.DB, env);
         const headers = new Headers(request.headers);
         headers.delete('Cookie');
         headers.set('X-Verified-Uid',user?.uid || '');
@@ -32,7 +35,7 @@ export default {
       } catch { return error(503, 'ROOMS_UNAVAILABLE', '房间服务暂不可用'); }
     }
     if (request.method === 'POST' && ['/api/auth/register', '/api/auth/login', '/api/auth/logout'].includes(pathname)) {
-      try { return await auth(request, env.DB, respond, error, env.AUTH_PEPPER); }
+      try { return await auth(request, env.DB, respond, error, env.AUTH_PEPPER, env); }
       catch (cause) {
         console.error('auth handler failed', cause?.name);
         return error(503, 'AUTH_UNAVAILABLE', '账户服务暂不可用');
@@ -40,7 +43,7 @@ export default {
     }
     if (request.method === 'POST' && pathname === '/api/transfers') {
       try {
-        const user = await account(request, env.DB);
+        const user = await account(request, env.DB, env);
         return user ? await transfer(request, env.DB, user, respond, error) : error(401, 'AUTH_REQUIRED', '请先登录');
       } catch { return error(503, 'DATABASE_UNAVAILABLE', '数据库暂不可用'); }
     }
@@ -55,7 +58,7 @@ export default {
         await env.DB.prepare('SELECT id FROM users LIMIT 1').first();
         return respond({ status: 'ok', service: 'weavetoken-migration' });
       }
-      const user = await account(request, env.DB);
+      const user = await account(request, env.DB, env);
       if (!user) return error(401, 'AUTH_REQUIRED', '请先登录');
       if (pathname === '/api/auth/me') return respond({ user });
       const [totals, recent] = await env.DB.batch([

@@ -29,3 +29,6 @@ custom_domain = true
 [[routes]]
 pattern = "wtosi.com"
 custom_domain = true
+
+[vars]
+BETA_MODE = "closed"
