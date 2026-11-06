@@ -76,6 +76,21 @@ test('仅有效会话可读取本人持久账本，未迁移写操作被拒绝',
     const loginCookie = login.headers.get('Set-Cookie').split(';')[0];
     assert.equal((await call('/api/auth/me','GET',setCookie.split(';')[0].slice(11))).status, 401);
     assert.equal((await call('/api/auth/me','GET',loginCookie.slice(11))).status, 200);
+    const profile = await worker.fetch(new Request('https://test.invalid/api/profile',{
+      method:'POST',headers:{Origin:'https://test.invalid',Cookie:loginCookie},
+      body:JSON.stringify({display_name:'平台昵称 🀄'}),
+    }),{DB});
+    assert.equal(profile.status,200);
+    assert.equal((await profile.json()).user.display_name,'平台昵称 🀄');
+    const checkRoom = await worker.fetch(new Request('https://test.invalid/ws',{headers:{
+      Origin:'https://test.invalid',Cookie:loginCookie,'X-Verified-Name':'forged','X-Verified-Uid':'forged',
+    }}),{DB,ROOMS:{getByName:()=>({fetch:req=>{
+      assert.equal(decodeURIComponent(req.headers.get('X-Verified-Name')),'平台昵称 🀄');
+      assert.notEqual(req.headers.get('X-Verified-Uid'),'forged');
+      assert.equal(req.headers.has('Cookie'),false);
+      return new Response('ok');
+    }})}});
+    assert.equal(checkRoom.status,200);
     assert.equal((await auth('logout', {}, loginCookie)).status, 200);
     assert.equal((await call('/api/auth/me','GET',loginCookie.slice(11))).status, 401);
   } finally { sqlite.close(); }

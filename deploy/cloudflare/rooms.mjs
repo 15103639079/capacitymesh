@@ -23,7 +23,7 @@ export class Rooms extends DurableObject {
     if (this.ctx.getWebSockets().length >= 300) return new Response('Rooms busy', {status:503});
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
-    pair[1].serializeAttachment({uid:request.headers.get('X-Verified-Uid') || '', minute:0, count:0});
+    pair[1].serializeAttachment({uid:request.headers.get('X-Verified-Uid') || '', name:decodeURIComponent(request.headers.get('X-Verified-Name') || ''), minute:0, count:0});
     return new Response(null,{status:101,webSocket:pair[0]});
   }
 
@@ -91,7 +91,7 @@ export class Rooms extends DurableObject {
         return;
       }
       if (!['create','join','match'].includes(m.t)) return;
-      const name = String(m.name || '玩家').replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,12) || '玩家';
+      const name = a.uid ? (a.name || a.uid) : String(m.name || '玩家').replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,12) || '玩家';
       const player = { id:crypto.randomUUID(), name, uid:a.uid, ready:m.t!=='join', resumeToken:token(), lastSeq:0, offlineAt:0 };
       if (m.t === 'join') {
         const room = this.get(String(m.code || '').toUpperCase().trim());
@@ -190,7 +190,7 @@ export class Rooms extends DurableObject {
       this.broadcast(room,{t:'closed',reason:'host-disconnected'});
       for (const player of room.players) {
         const ws=this.socket(player.id);
-        if (ws) ws.serializeAttachment({uid:player.uid});
+        if (ws) ws.serializeAttachment({uid:player.uid, name:player.name});
       }
       this.sql.exec('DELETE FROM rooms WHERE code=?',room.code);
     } else {

@@ -35,12 +35,13 @@ export default {
     }
     if (pathname === '/ws') {
       if (request.headers.get('Origin') !== url.origin) return error(403, 'ORIGIN_DENIED', '仅允许本站连接');
-      if (env.BETA_MODE === 'closed' && !await account(request, env.DB, env)) return error(401, 'AUTH_REQUIRED', '内测联机需要登录指定账号');
       try {
         const user = await account(request, env.DB, env);
+        if (env.BETA_MODE === 'closed' && !user?.uid) return error(401, 'AUTH_REQUIRED', '内测联机需要登录指定账号');
         const headers = new Headers(request.headers);
         headers.delete('Cookie');
         headers.set('X-Verified-Uid',user?.uid || '');
+        headers.set('X-Verified-Name',encodeURIComponent(user?.display_name || user?.uid || ''));
         return await env.ROOMS.getByName('lobby').fetch(new Request(request,{headers}));
       } catch { return error(503, 'ROOMS_UNAVAILABLE', '房间服务暂不可用'); }
     }
@@ -50,6 +51,25 @@ export default {
         console.error('auth handler failed', cause?.name);
         return error(503, 'AUTH_UNAVAILABLE', '账户服务暂不可用');
       }
+    }
+    if (request.method === 'POST' && pathname === '/api/profile') {
+      if (request.headers.get('Origin') !== url.origin) return error(403,'ORIGIN_DENIED','仅允许本站请求');
+      try {
+        const user = await account(request,env.DB,env);
+        if (!user) return error(401,'AUTH_REQUIRED','请先登录');
+        const body = await request.text();
+        if (body.length > 305000) return error(413,'BODY_TOO_LARGE','资料过大');
+        let input;
+        try { input = JSON.parse(body); } catch { return error(400,'INVALID_JSON','请求格式不正确'); }
+        const display_name = typeof input?.display_name === 'string' ? input.display_name.trim() : '';
+        const avatar_color = input?.avatar_color ?? user.avatar_color;
+        const avatar_data = input?.avatar_data ?? user.avatar_data;
+        if (!display_name || Array.from(display_name).length > 40 || /[\p{Cc}\p{Cf}]/u.test(display_name)) return error(400,'INVALID_DISPLAY_NAME','昵称须为 1–40 个可见字符');
+        if (typeof avatar_color !== 'string' || (avatar_color && !/^#[a-f0-9]{6}$/i.test(avatar_color))) return error(400,'INVALID_AVATAR_COLOR','头像颜色格式不正确');
+        if (typeof avatar_data !== 'string' || avatar_data.length > 300000 || (avatar_data && !/^data:image\/(png|jpeg|jpg|webp);base64,[a-zA-Z0-9+/]+={0,2}$/.test(avatar_data))) return error(400,'INVALID_AVATAR','头像格式不正确或过大');
+        await env.DB.prepare('UPDATE users SET display_name=?, avatar_color=?, avatar_data=? WHERE id=?').bind(display_name,avatar_color,avatar_data,user.id).run();
+        return respond({user:{...user,display_name,avatar_color,avatar_data}});
+      } catch { return error(503,'PROFILE_UNAVAILABLE','暂时无法更新资料'); }
     }
     if (request.method === 'POST' && pathname === '/api/transfers') {
       try {
