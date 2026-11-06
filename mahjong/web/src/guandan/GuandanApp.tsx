@@ -325,7 +325,7 @@ export default function GuandanApp({ onHome, session }: { onHome: () => void; se
                   {snap.phase === "playing" && (
                     <span className={myTurn ? "text-emerald-300 font-bold" : "text-emerald-200/45"}>
                       {myTurn ? (mustPlay ? t.freePlay : t.mustFollow) : t.waitingFor(nameOf(snap.currentTurn))}
-                      {myTurn && <span className="ml-1.5 text-gold-300 tabular-nums">{timeLeft}s</span>}
+                      {myTurn && !session && <span className="ml-1.5 text-gold-300 tabular-nums">{timeLeft}s</span>}
                     </span>
                   )}
                   {snap.phase === "roundEnd" && (

@@ -61,6 +61,7 @@ export class GuandanEngine {
   mySeat = 0;
   /** 联机：所有真人座位（含 mySeat）；单机时只有 mySeat。空位由 AI 补 */
   humanSeats = new Set<number>([0]);
+  autoHumanTimeout = true;
   /** 联机昵称（按座位）；null 用默认名 */
   playerNames: string[] | null = null;
   phase: Phase = 'dealing';
@@ -647,14 +648,14 @@ export class GuandanEngine {
       const pending = this.phase === 'tribute'
         ? this.pendingTributes.some((t) => !t.card && !this.isBot(t.from))
         : this.pendingReturns.some((r) => !r.card && !this.isBot(r.from));
-      if (pending) this.turnTimer = setTimeout(() => this.autoActOnTimeout(), HUMAN_TURN_MS);
+      if (pending && this.autoHumanTimeout) this.turnTimer = setTimeout(() => this.autoActOnTimeout(), HUMAN_TURN_MS);
       return;
     }
     if (this.phase !== 'playing') return;
     if (this.isBot(this.currentTurn)) {
       const seat = this.currentTurn;
       this.botTimer = setTimeout(() => this.botTurn(seat), 650 + Math.random() * 450);
-    } else {
+    } else if (this.autoHumanTimeout) {
       // 真人回合限时：到点自动过（不要）
       this.turnTimer = setTimeout(() => this.autoActOnTimeout(), HUMAN_TURN_MS);
     }

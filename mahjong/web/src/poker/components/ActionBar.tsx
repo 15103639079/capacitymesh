@@ -11,9 +11,9 @@ const TIME_LIMIT = 20; // seconds to act
  * On timeout: auto check when free, otherwise auto call — never auto-fold.
  */
 export function ActionBar({
-  prompt, act, t,
+  prompt, act, t, autoTimeout = true,
 }: {
-  prompt: ActionPrompt; act: (requested: number) => void; t: T;
+  prompt: ActionPrompt; act: (requested: number) => void; t: T; autoTimeout?: boolean;
 }) {
   const { toCall, minRaise, chips, pot, currentBet } = prompt;
   const raiseFloor = Math.min(minRaise, chips);
@@ -37,6 +37,7 @@ export function ActionBar({
   useEffect(() => {
     actedRef.current = false;
     setLeft(TIME_LIMIT);
+    if (!autoTimeout) return;
     const t0 = Date.now();
     const id = setInterval(() => {
       const remain = TIME_LIMIT - (Date.now() - t0) / 1000;
@@ -50,7 +51,7 @@ export function ActionBar({
     }, 250);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prompt]);
+  }, [prompt, autoTimeout]);
 
   const urgent = left <= 5;
   const btn =
@@ -59,7 +60,7 @@ export function ActionBar({
   return (
     <div className="w-full max-w-2xl mx-auto rounded-2xl p-4 border border-white/10 shadow-2xl overflow-hidden" style={{ background: "var(--color-panel)" }}>
       {/* countdown bar */}
-      <div className="h-1 -mx-4 -mt-4 mb-3 bg-black/40">
+      <div hidden={!autoTimeout} className="h-1 -mx-4 -mt-4 mb-3 bg-black/40">
         <div
           className={`h-full transition-all duration-200 ease-linear ${urgent ? "bg-rose-500" : "bg-gold-500"}`}
           style={{ width: `${(left / TIME_LIMIT) * 100}%` }}
@@ -70,7 +71,7 @@ export function ActionBar({
         {t.yourTurn} · {t.toCall} <span className="text-gold-300 font-bold">{toCall}</span> · {t.yourStack}{" "}
         <span className="text-gold-300 font-bold">{chips}</span> ·{" "}
         <span className={urgent ? "text-rose-400 font-black" : "text-emerald-200/70 font-bold"}>
-          ⏱ {t.timer(left)}
+          {autoTimeout && <>⏱ {t.timer(left)}</>}
         </span>
       </div>
 

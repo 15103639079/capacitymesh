@@ -133,7 +133,7 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
           </div>
         )}
         {ui.phase === "acting" && ui.prompt ? (
-          <ActionBar prompt={ui.prompt} act={(n) => engine.act(n)} t={t} />
+          <ActionBar autoTimeout={!session} prompt={ui.prompt} act={(n) => engine.act(n)} t={t} />
         ) : ui.phase === "idle" ? (
           <div className="flex justify-center">
             <motion.button

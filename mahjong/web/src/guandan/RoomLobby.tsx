@@ -42,7 +42,7 @@ const T = {
     copyLink: "复制邀请链接",
     players: "已加入",
     host: "房主",
-    needLeast: (n: number) => `至少 ${n} 人可开局，空位由电脑补`,
+    needLeast: (n: number) => `${n} 名真人到齐后开局`,
     start: "开始对局",
     waitingHost: "等待房主开始…",
     ready: "准备",
@@ -62,6 +62,7 @@ const T = {
       "not-ready": "还有玩家没有准备",
       "rate-limited": "操作太快，请稍后再试",
       "replayed-action": "重复或过期操作已被拦截",
+      "invalid-chips": "筹码须为 100–1,000,000 的整数",
       "secure-stakes-unavailable": "ACU 安全托管尚未启用，当前只能开始 0 ACU 休闲局",
       "无法连接服务器": "无法连接服务器",
       "房间已解散": "房间已解散",
@@ -99,7 +100,7 @@ const T = {
     copyLink: "Copy invite link",
     players: "Players",
     host: "Host",
-    needLeast: (n: number) => `Starts at ${n}+ players · bots fill empty seats`,
+    needLeast: (n: number) => `Starts when all ${n} human players are seated`,
     start: "Start Match",
     waitingHost: "Waiting for host to start…",
     ready: "Ready",
@@ -119,6 +120,7 @@ const T = {
       "not-ready": "Some players are not ready",
       "rate-limited": "Too many actions — slow down",
       "replayed-action": "Duplicate or stale action blocked",
+      "invalid-chips": "Chips must be a whole number from 100 to 1,000,000",
       "secure-stakes-unavailable": "Secure ACU escrow is not enabled yet. Only 0 ACU casual rooms can start.",
       "无法连接服务器": "Cannot reach server",
       "房间已解散": "Room closed",
@@ -138,9 +140,10 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
   useRoom(client);
   const { user } = useAcu(); // 登录 uid 随 create/join 上报 → 结算花名册用
   const [name, setName] = useState(() => localStorage.getItem("gd-nick") || "");
-  const [minPlayers, setMin] = useState(2);
   const stakeAcu = 0;
-  const [chipTier, setChipTier] = useState(1000);
+  const [chipInput, setChipInput] = useState("1000");
+  const chipTier = Number(chipInput);
+  const validChips = Number.isSafeInteger(chipTier) && chipTier >= 100 && chipTier <= 1000000;
   const [requireLogin, setRequireLogin] = useState(false);
   const [codeInput, setCodeInput] = useState(() => (initialCode ?? "").toUpperCase().slice(0, 6));
   const [copied, setCopied] = useState("");
@@ -280,38 +283,22 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
               maxLength={12}
               onChange={(e) => setName(e.target.value)}
             />
-            <label className="text-xs text-emerald-200/60">{t.minPlayers}</label>
-            <div className="flex gap-2">
-              {Array.from({ length: maxPlayers - 1 }, (_, i) => i + 2).map((n) => (
-                <button
-                  key={n}
-                  className={`flex-1 py-2 rounded-xl text-sm font-bold border transition ${minPlayers === n ? "border-gold-500 bg-gold-500 text-slate-900" : "border-white/15 text-emerald-200/80 hover:bg-white/10"}`}
-                  onClick={() => setMin(n)}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-            <p className="text-[11px] text-emerald-200/45">{t.needLeast(minPlayers)}</p>
-            <label className="text-xs text-emerald-200/60">{lang === "zh" ? "筹码档位 · 同档匹配" : "Chip tier · same-tier matching"}</label>
-            <div className="cm-stake-options">
-              {[1000, 5000, 10000].map((amount, index) => (
-                <button key={amount} className={chipTier === amount ? "is-active" : ""}
-                  disabled={client.matching} aria-pressed={chipTier === amount} onClick={() => setChipTier(amount)}>
-                  {lang === "zh" ? ["入门", "标准", "进阶"][index] : ["Beginner", "Standard", "Advanced"][index]} · {amount.toLocaleString()} {lang === "zh" ? "练习筹码" : "practice chips"}
-                </button>
-              ))}
-            </div>
+            <p className="cm-fair-play-note">{lang === "zh" ? `等待 ${maxPlayers} 名真人入座，房间不会补电脑。` : `Wait for all ${maxPlayers} human players. No bots fill seats.`}</p>
+            <label className="cm-room-check" htmlFor="room-chips">{lang === "zh" ? "每人练习筹码（100–1,000,000）" : "Practice chips per player (100–1,000,000)"}</label>
+            <input id="room-chips" className="w-full rounded-xl px-3 py-2 border border-white/15" type="number" inputMode="numeric"
+              min={100} max={1000000} step={1} value={chipInput} disabled={client.matching}
+              onChange={(event) => setChipInput(event.target.value)} aria-invalid={!validChips} />
+            {!validChips && <p className="cm-fair-play-note" role="status">{lang === "zh" ? "请输入 100 到 1,000,000 之间的整数。" : "Enter a whole number from 100 to 1,000,000."}</p>}
             <label className="cm-room-check"><input type="checkbox" checked={requireLogin} disabled={stakeAcu > 0} onChange={(e) => setRequireLogin(e.target.checked)} /><span>{t.loginRequired}</span></label>
-            <p className="cm-fair-play-note">{lang === "zh" ? "练习筹码仅用于游戏，不购买、不兑换、不扣 ACU。德州档位决定初始筹码；麻将和掼蛋按档位分队列，计分规则保持不变。" : "Practice chips have no cash or ACU value. Poker tiers set starting stacks; Mahjong and Guandan tiers separate queues without changing scoring."}</p>
+            <p className="cm-fair-play-note">{lang === "zh" ? "只匹配相同游戏和相同筹码的真人，满桌自动开局。德州使用该数额作为初始筹码；麻将、掼蛋用它区分队列，按原规则计分。不扣 ACU。" : "Match the same game and chip amount. A full table starts automatically. Poker uses the selected starting stack; Mahjong and Guandan keep their scoring. No ACU is charged."}</p>
             <p className="cm-fair-play-note">✓ {t.fairPlay}<br />✓ {t.reconnectGrace}</p>
             {stakeAcu > 0 && <p className="cm-stake-warning">{t.stakePending}</p>}
             <motion.button
               className="cm-primary-button mt-1"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
-              disabled={client.matching}
-              onClick={() => client.create(game, name || t.namePh, minPlayers, user?.uid ?? "", { chipTier, stakeAcu, requireLogin })}
+              disabled={client.matching || !validChips}
+              onClick={() => client.create(game, name || t.namePh, maxPlayers, user?.uid ?? "", { chipTier, stakeAcu, requireLogin })}
             >
               {t.create}
             </motion.button>
@@ -319,7 +306,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
               className="cm-secondary-button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
-              disabled={client.matching}
+              disabled={client.matching || !validChips}
               onClick={() => client.match(game, name || t.namePh, maxPlayers, user?.uid ?? "", { chipTier, stakeAcu, requireLogin })}
             >
               {lang === "zh" ? `开始匹配 · ${maxPlayers}人桌` : `Find match · ${maxPlayers} players`}

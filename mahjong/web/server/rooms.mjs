@@ -90,7 +90,7 @@ function seatsFor(room) {
 function conditions(input = {}) {
   if (!input || typeof input !== 'object') input = {};
   const stakeAcu = [0, 100, 500, 1000].includes(Number(input.stakeAcu)) ? Number(input.stakeAcu) : 0;
-  const chipTier = [1000, 5000, 10000].includes(Number(input.chipTier)) ? Number(input.chipTier) : 1000;
+  const chipTier = input.chipTier ?? 1000;
   return { chipTier, stakeAcu, requireLogin: Boolean(input.requireLogin || stakeAcu > 0), fairPlay: true };
 }
 
@@ -144,7 +144,7 @@ wss.on('connection', (ws, request) => {
   const identity = (async () => {
     if (!request.headers.cookie) return '';
     try {
-      const response = await fetch(`http://127.0.0.1:${Number(process.env.CAPACITYMESH_PORT || 8787)}/api/auth/me`, {
+      const response = await fetch(`http://${process.env.CAPACITYMESH_API_HOST || "127.0.0.1"}:${Number(process.env.CAPACITYMESH_PORT || 8787)}/api/auth/me`, {
         headers: { cookie: request.headers.cookie }, signal: AbortSignal.timeout(3000),
       });
       if (!response.ok) return '';
@@ -240,6 +240,7 @@ wss.on('connection', (ws, request) => {
       if (me || queuedKey) return;
       const game = GAMES[m.game] ? m.game : 'guandan';
       const rule = conditions(m.conditions);
+      if (!Number.isSafeInteger(rule.chipTier) || rule.chipTier < 100 || rule.chipTier > 1_000_000) return send(ws, { t: "error", msg: "invalid-chips" });
       const uid = verifiedUid;
       if (rule.requireLogin && !uid) return send(ws, { t: 'error', msg: 'login-required' });
       if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', msg: 'server-busy' });
@@ -248,7 +249,7 @@ wss.on('connection', (ws, request) => {
         code,
         game,
         host: id(),
-        minPlayers: Math.min(GAMES[game].max, Math.max(2, Number(m.minPlayers) || 2)),
+        minPlayers: GAMES[game].max,
         started: false,
         revision: 0,
         conditions: rule,
@@ -282,9 +283,10 @@ wss.on('connection', (ws, request) => {
       if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', msg: 'server-busy' });
       const game = GAMES[m.game] ? m.game : 'guandan';
       const rule = conditions(m.conditions);
+      if (!Number.isSafeInteger(rule.chipTier) || rule.chipTier < 100 || rule.chipTier > 1_000_000) return send(ws, { t: "error", msg: "invalid-chips" });
       const uid = verifiedUid;
       if (rule.requireLogin && !uid) return send(ws, { t: 'error', msg: 'login-required' });
-      const minPlayers = Math.min(GAMES[game].max, Math.max(2, Math.trunc(Number(m.minPlayers)) || GAMES[game].max));
+      const minPlayers = GAMES[game].max;
       queuedKey = `${game}:${rule.chipTier}:${rule.stakeAcu}:${minPlayers}:${rule.requireLogin ? 'login' : 'guest'}`;
       const queueSize = [...queues.values()].reduce((total, entries) => total + entries.length, 0);
       if (queueSize >= MAX_QUEUE_ENTRIES) { queuedKey = ''; return send(ws, { t: 'error', msg: 'server-busy' }); }
@@ -310,6 +312,11 @@ wss.on('connection', (ws, request) => {
         matched.forEach((player) => {
           send(player.ws, playerPayload(player, { matched: true }));
         });
+        if (rule.stakeAcu === 0) {
+          room.started = true;
+          room.seats = seatsFor(room);
+          broadcast(room, { t: 'start', seats: room.seats, ...roomView(room) });
+        }
       }
       return;
     }
@@ -317,13 +324,6 @@ wss.on('connection', (ws, request) => {
 
     if (!me) return;
     const { room } = me;
-
-    if (m.t === 'minPlayers') {
-      if (room.host !== me.id || room.started) return;
-      room.minPlayers = Math.min(GAMES[room.game].max, Math.max(2, Number(m.n) || 2));
-      broadcast(room, { t: 'room', ...roomView(room) });
-      return;
-    }
 
     if (m.t === 'ready') {
       if (room.started) return;
@@ -342,8 +342,8 @@ wss.on('connection', (ws, request) => {
 
     if (m.t === 'start') {
       if (room.host !== me.id || room.started) return;
-      if (room.players.length < room.minPlayers) return send(ws, { t: 'error', msg: 'not-enough' });
-      if (room.players.some((p) => !p.ready)) return send(ws, { t: 'error', msg: 'not-ready' });
+      if (room.players.length !== GAMES[room.game].max) return send(ws, { t: 'error', msg: 'not-enough' });
+      if (room.players.some((p) => !p.ready || !p.ws)) return send(ws, { t: 'error', msg: 'not-ready' });
       if (room.conditions.stakeAcu > 0) return send(ws, { t: 'error', msg: 'secure-stakes-unavailable' });
       room.started = true;
       // 座位顺序按游戏：掼蛋 [0,2,1,3]（先加入的两人同队），其余按加入顺序

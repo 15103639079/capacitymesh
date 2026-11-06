@@ -120,20 +120,41 @@ test('伪造账户 ID 无法绕过匹配登录条件，并清理昵称控制字�
 });
 
 
-test('筹码档位独立排队，同档配对保留条件，取消后可重新匹配', async () => {
-  const a = await connect(); const b = await connect(); const c = await connect();
-  const match = (client, chipTier) => client.ws.send(JSON.stringify({t: 'match', game: 'poker', minPlayers: 2, conditions: {chipTier, stakeAcu: 0}}));
-  match(a, 1000); await a.next(m => m.t === 'matching');
-  match(b, 5000); const isolated = await b.next(m => m.t === 'matching');
-  assert.equal(isolated.position, 1);
-  match(c, 1000);
-  const roomA = await a.next(m => m.matched); const roomC = await c.next(m => m.matched);
-  assert.equal(roomA.code, roomC.code); assert.equal(roomA.conditions.chipTier, 1000);
-  assert.equal(roomA.conditions.stakeAcu, 0);
-  b.ws.send(JSON.stringify({t: 'cancelMatch'})); await b.next(m => m.t === 'matchCancelled');
-  match(b, 10000); const retried = await b.next(m => m.t === 'matching');
-  assert.equal(retried.chipTier, 10000);
-  for (const client of [a,b,c]) { client.ws.send(JSON.stringify({t:'leave'})); client.ws.close(); }
+test('自定义筹码精确匹配，等真人满桌才开局', async () => {
+  const group = await Promise.all(Array.from({length:4},connect));
+  const other = await connect();
+  const match = (client, chipTier) => client.ws.send(JSON.stringify({t:'match',game:'mahjong',minPlayers:2,conditions:{chipTier}}));
+  try {
+    match(other, 1000001);
+    assert.equal((await other.next(m=>m.t==='error')).msg,'invalid-chips');
+    match(other, 1778);
+    assert.equal((await other.next(m=>m.t==='matching')).position,1);
+    for (const [i,client] of group.entries()) {
+      match(client,1777);
+      const update=await client.next(m=>m.t==='matching');
+      assert.equal(update.position,i+1);
+      assert.equal(update.needed,4);
+    }
+    const rooms=await Promise.all(group.map(client=>client.next(m=>m.matched)));
+    assert.ok(rooms.every(room=>room.code===rooms[0].code && room.conditions.chipTier===1777));
+    const started=await Promise.all(group.map(client=>client.next(m=>m.t==='start')));
+    assert.ok(started.every(message=>message.seats.length===4 && message.started));
+    other.ws.send(JSON.stringify({t:'cancelMatch'}));
+    await other.next(m=>m.t==='matchCancelled');
+  } finally { for (const client of [...group,other]) client.ws.close(); }
+});
+
+test('好友房不能用旧客户端调低开局人数', async () => {
+  const host=await connect();
+  try {
+    host.ws.send(JSON.stringify({t:'create',game:'poker',minPlayers:2,conditions:{chipTier:8888}}));
+    const room=await host.next(m=>m.you);
+    assert.equal(room.minPlayers,6);
+    assert.equal(room.conditions.chipTier,8888);
+    host.ws.send(JSON.stringify({t:'minPlayers',n:2}));
+    host.ws.send(JSON.stringify({t:'start'}));
+    assert.equal((await host.next(m=>m.t==='error')).msg,'not-enough');
+  } finally { host.ws.close(); }
 });
 
 

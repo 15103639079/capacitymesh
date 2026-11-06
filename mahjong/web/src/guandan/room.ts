@@ -342,15 +342,16 @@ export class RoomClient {
     return !!this.room && this.room.host === this.you;
   }
 
-  // 主机：开引擎，真人占位，空位 AI（按房间 game 分型）
+  // 联机仅满桌真人开引擎。
   private startHostIfNeeded() {
     if (!this.isHost()) return;
     const game = this.room?.game ?? "guandan";
     const bySeat = [...this.seats].sort((a, b) => a.seat - b.seat);
 
+    if (bySeat.length !== (game === "poker" ? 6 : 4)) return;
+
     if (game === "mahjong") {
       const specs: MjSeatSpec[] = bySeat.map((s) => ({ id: s.id, name: s.name, bot: false }));
-      while (specs.length < 4) specs.push({ id: `bot${specs.length}`, name: `AI-${specs.length}`, bot: true });
       const e = new MahjongRoomEngine(specs);
       e.subscribe(() => this.broadcastSnaps());
       this.hostMj = e;
@@ -360,11 +361,7 @@ export class RoomClient {
     }
 
     if (game === "poker") {
-      const kinds: ("station" | "rock" | "random")[] = ["station", "rock", "random"];
       const specs: PokerRoomSeatSpec[] = bySeat.map((s) => ({ id: s.id, name: s.name }));
-      while (specs.length < 6) {
-        specs.push({ id: `bot${specs.length}`, name: `AI-${specs.length}`, bot: { kind: kinds[specs.length % 3]!, cap: 400 } });
-      }
       const e = new PokerRoomEngine(specs, this.room?.conditions.chipTier ?? 1000);
       e.subscribe(() => this.broadcastSnaps());
       this.hostPoker = e;
@@ -375,6 +372,7 @@ export class RoomClient {
 
     // guandan：4 人固定，先加入的两人同队（座位顺序由服务器给）
     const e = new GuandanEngine();
+    e.autoHumanTimeout = false;
     const humanSeats = new Set(this.seats.map((s) => s.seat));
     e.humanSeats = humanSeats;
     const names: (string | null)[] = [null, null, null, null];
