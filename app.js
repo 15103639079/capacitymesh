@@ -790,7 +790,7 @@ function syncContributionProviders() {
   const providers = Object.keys(hostedModelCatalog || {}).length ? Object.keys(hostedModelCatalog) : Object.keys(contributionModels);
   if (!providers.length) return;
   const selected = contributionProvider.value;
-  contributionProvider.innerHTML = providers.map((provider) => `<option value="${provider}">${provider}</option>`).join('');
+  contributionProvider.replaceChildren(...providers.map(provider => new Option(provider, provider)));
   contributionProvider.value = providers.includes(selected) ? selected : providers[0];
 }
 const contributionPlans = {
@@ -994,12 +994,25 @@ function renderReserveHealth() {
   });
 }
 
+Object.assign(i18n['zh-CN'], {catalogExternalReference:'参考 · 未接入',catalogPriceWithSource:'价格参考（见来源）',catalogSynced:'目录同步',catalogStale:'上次成功同步',catalogEstimate:'参考估算'});
+Object.assign(i18n.en, {catalogExternalReference:'Reference · not connected',catalogPriceWithSource:'Price reference (see source)',catalogSynced:'Catalog synced',catalogStale:'Last successful sync',catalogEstimate:'Reference estimate'});
+function externalConversionRates() {
+  return modelCatalog.filter(rate => rate.price_source === 'openrouter_route' && Number.isFinite(rate.reference_acu_per_thousand))
+    .map(rate => ({...rate, conversionKey: 'reference:' + rate.provider + ':' + rate.api_model}));
+}
+
 function renderRateBoard() {
-  if (rateVersion) rateVersion.textContent = rateMetadata?.version ? `v${rateMetadata.version}` : '—';
+  if (rateVersion) {
+    const sync = rateMetadata?.live_sync;
+    rateVersion.textContent = sync?.synced_at
+      ? translate(sync.status === 'stale' ? 'catalogStale' : 'catalogSynced') + ' · ' + new Date(sync.synced_at * 1000).toLocaleString(currentLocale)
+      : rateMetadata?.version ? 'v' + rateMetadata.version : '—';
+  }
   if (rateModelSelect) {
     const selected = rateModelSelect.value;
     rateModelSelect.replaceChildren();
     const conversionRates = [
+      ...externalConversionRates(),
       ...modelRates.map((rate) => ({ ...rate, conversionKey: `text:${rate.provider}:${rate.model}` })),
       ...mediaRates.map((rate) => ({ ...rate, conversionKey: `${rate.modality}:${rate.provider}:${rate.model}` }))
     ];
@@ -1007,7 +1020,7 @@ function renderRateBoard() {
       const option = document.createElement('option');
       option.value = rate.conversionKey;
       const suffix = rate.modality && rate.modality !== 'text' ? ` · ${rate.modality === 'video' ? '视频/秒' : '图片/张'}` : ' · token';
-      option.textContent = `${rate.provider} · ${rate.model}${suffix}`;
+      option.textContent = `${rate.provider} · ${rate.model}${suffix}` + (rate.price_source ? ' · ' + translate('catalogEstimate') : '');
       rateModelSelect.append(option);
     });
     if (conversionRates.some((rate) => rate.conversionKey === selected)) rateModelSelect.value = selected;
@@ -1031,13 +1044,13 @@ function renderRateBoard() {
     }));
     const visibleCatalog = [...modelCatalog, ...mediaCatalog].filter((item) =>
       (selectedProvider === 'all' || item.provider === selectedProvider)
-      && (selectedScope === 'all' || popularCatalogModels.has(item.model))
+      && (selectedScope === 'all' || item.price_source === 'openrouter_route' || popularCatalogModels.has(item.model))
     );
     if (rateCatalogCount) rateCatalogCount.textContent = `${visibleCatalog.length} ${translate('catalogCount')}`;
     if (!visibleCatalog.length) {
       const empty = document.createElement('div'); empty.className = 'reserve-health-empty'; empty.textContent = translate('rateUnavailable'); rateTable.append(empty);
     } else {
-      const metricLabels = [translate('catalogOfficialPrice'), translate('catalogReferenceRate')];
+      const metricLabels = [translate('catalogPriceWithSource'), translate('catalogReferenceRate')];
       const header = document.createElement('div'); header.className = 'rate-row is-head';
       [translate('rateModel'), ...metricLabels].forEach((label) => {
         const cell = document.createElement('span'); cell.textContent = label; header.append(cell);
@@ -1049,7 +1062,7 @@ function renderRateBoard() {
         const model = document.createElement('strong'); model.textContent = rate.model;
         const mediaLabel = rate.modality && rate.modality !== 'text' ? ` · ${rate.modality === 'video' ? '视频' : '图片'}` : '';
         const provider = document.createElement('a'); provider.className = 'rate-source'; provider.href = rate.source_url || '#'; provider.target = '_blank'; provider.rel = 'noopener noreferrer'; provider.textContent = `${rate.provider} · ${rate.api_model}${mediaLabel} ↗`;
-        const badge = document.createElement('em'); badge.className = `rate-status ${rate.status}`; badge.textContent = translate(rate.status === 'integrated' ? 'catalogIntegrated' : 'catalogPending');
+        const badge = document.createElement('em'); badge.className = `rate-status ${rate.status}`; badge.textContent = translate(rate.price_source ? 'catalogExternalReference' : rate.status === 'integrated' ? 'catalogIntegrated' : 'catalogPending');
         identity.append(model, provider, badge);
         const hasPrice = rate.input_price_per_million !== null && rate.output_price_per_million !== null;
         const price = rate.modality && rate.modality !== 'text'
@@ -1151,6 +1164,11 @@ function updateRateConversion() {
   const amount = Math.max(0, Math.floor(Number(rateTokenInput?.value) || 0));
   const textRate = modelRates.map((rate) => ({ ...rate, conversionKey: `text:${rate.provider}:${rate.model}` })).find((item) => item.conversionKey === selected || item.model === selected);
   const mediaRate = mediaRates.map((rate) => ({ ...rate, conversionKey: `${rate.modality}:${rate.provider}:${rate.model}` })).find((item) => item.conversionKey === selected);
+  const reference = externalConversionRates().find(rate => rate.conversionKey === selected);
+  if (reference && amount > 0) {
+    rateConversionOutput.textContent = translate('catalogEstimate') + ' · ' + Math.ceil(amount * reference.reference_acu_per_thousand / 1000).toLocaleString(currentLocale) + ' ACU';
+    return;
+  }
   if (textRate && amount > 0) {
     rateConversionOutput.textContent = `${Math.ceil(amount * textRate.acu_per_basis / textRate.token_basis).toLocaleString(currentLocale)} ACU`;
     return;
@@ -1397,11 +1415,8 @@ function syncContributionModels() {
   if (!contributionProvider || !contributionModel) return;
   const selected = contributionModel.value;
   const catalog = (hostedModelCatalog[contributionProvider.value] || (contributionModels[contributionProvider.value] || []).map((name) => ({ name, api_model: '' }))).filter((entry) => !entry.modality || entry.modality === 'text');
-  contributionModel.innerHTML = catalog.map(({ name, api_model: apiModel, modality }) => {
-    const mediaLabel = modality && modality !== 'text' ? ` · ${modality === 'video' ? '视频' : '图片'}` : '';
-    const apiLabel = apiModel ? ` · ${apiModel}` : '';
-    return `<option value="${name}">${name}${mediaLabel}${apiLabel}</option>`;
-  }).join('');
+  contributionModel.replaceChildren(...catalog.map(({ name, api_model: apiModel, reference_only: reference }) =>
+    new Option(name + (apiModel ? ' · ' + apiModel : '') + (reference ? ' · ' + translate('catalogExternalReference') : ''), name)));
   if (catalog.some(({ name }) => name === selected)) contributionModel.value = selected;
   syncContributionPlan();
 }

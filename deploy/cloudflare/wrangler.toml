@@ -32,3 +32,6 @@ custom_domain = true
 
 [vars]
 BETA_MODE = "closed"
+
+[triggers]
+crons = ["13 */6 * * *"]
