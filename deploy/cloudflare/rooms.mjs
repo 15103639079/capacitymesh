@@ -108,8 +108,8 @@ export class Rooms extends DurableObject {
       }
       if (Number(m.conditions?.stakeAcu || 0) !== 0) return fail('secure-stakes-unavailable');
       const game = Object.hasOwn(games,m.game) ? m.game : 'guandan';
-      const chipTier = m.conditions?.chipTier ?? 1000;
-      if (!Number.isSafeInteger(chipTier) || chipTier<100 || chipTier>1000000) return fail('invalid-chips');
+      const chipTier = m.conditions?.chipTier ?? 100000;
+      if (!Number.isSafeInteger(chipTier) || chipTier<100000 || !Number.isSafeInteger(chipTier*6)) return fail('invalid-chips');
       const requireLogin = Boolean(m.conditions?.requireLogin);
       if (requireLogin && !a.uid) return fail('login-required');
       const minPlayers = games[game].length;
