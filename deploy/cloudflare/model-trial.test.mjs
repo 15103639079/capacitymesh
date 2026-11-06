@@ -1,0 +1,31 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import worker from './worker.mjs';
+import {runModelTrial} from './model-trial.mjs';
+import seed from './catalog-seed.json' with {type:'json'};
+const origin='https://test.invalid';
+const model=seed.catalog.find(row=>row.route_model).route_model;
+const data={model,prompt:'test only',key:'sk-or-v1-test-not-a-real-key-000000000'};
+const request=(body=data,source=origin)=>new Request(origin+'/api/models/trial',{method:'POST',headers:{Origin:source},body:JSON.stringify(body)});
+const respond=(data,status=200)=>Response.json(data,{status});
+const error=(status,code,message)=>respond({error:{code,message}},status);
+test('试跑校验会话、同源、目录，且只请求选中的模型',async t=>{
+ let calls=0;
+ t.mock.method(globalThis,'fetch',async (url,options)=>{
+  calls++;
+  assert.equal(url,'https://openrouter.ai/api/v1/chat/completions');
+  assert.equal(options.redirect,'error');
+  const body=JSON.parse(options.body);
+  assert.equal(body.model,model);
+  assert.equal(body.models,undefined);
+  assert.equal(body.max_tokens,128);
+  return Response.json({model,choices:[{message:{content:'ok'}}],usage:{prompt_tokens:3,completion_tokens:1}});
+ });
+ assert.equal((await worker.fetch(request(),{})).status,401);
+ assert.equal((await runModelTrial(request(data,'https://elsewhere.invalid'),{},respond,error)).status,403);
+ assert.equal((await runModelTrial(request({...data,model:'missing/unknown'}),{},respond,error)).status,400);
+ assert.equal(calls,0);
+ const result=await runModelTrial(request(),{},respond,error);
+ assert.deepEqual(await result.json(),{model,text:'ok',usage:{input:3,output:1}});
+ assert.equal(calls,1);
+});

@@ -1001,7 +1001,40 @@ function externalConversionRates() {
     .map(rate => ({...rate, conversionKey: 'reference:' + rate.provider + ':' + rate.api_model}));
 }
 
+Object.assign(i18n['zh-CN'], {catalogRouterAvailable:'可用 OpenRouter 密钥试跑',modelTrialTitle:'用自己的 OpenRouter 密钥试跑模型',modelTrialSend:'发送一次试跑',modelTrialNotice:'点击试跑会把密钥和测试内容发给 OpenRouter，可能消耗你在 OpenRouter 的余额。密钥不保存，试跑不扣 ACU，也不计入共享池贡献。'});
+Object.assign(i18n.en, {catalogRouterAvailable:'Test with an OpenRouter key',modelTrialTitle:'Test a model with your OpenRouter key',modelTrialSend:'Run one test',modelTrialNotice:'Your key and prompt are sent to OpenRouter and may use your OpenRouter balance. The key is not saved. Tests do not spend ACU or contribute to the shared pool.'});
+const trialPanel = document.querySelector('#model-trial-panel');
+const trialSelect = document.querySelector('#model-trial-select');
+const trialKey = document.querySelector('#model-trial-key');
+const trialPrompt = document.querySelector('#model-trial-prompt');
+const trialResult = document.querySelector('#model-trial-result');
+function renderModelTrial() {
+  if (!trialPanel || !trialSelect) return;
+  const routes = new Map(modelCatalog.filter(row => row.route_model).map(row => [row.route_model,row.model]));
+  const selected = trialSelect.value;
+  trialPanel.hidden = !routes.size;
+  trialSelect.replaceChildren(...Array.from(routes, ([id, name]) => new Option(name + ' · ' + id, id)));
+  if (routes.has(selected)) trialSelect.value = selected;
+}
+document.querySelector('#model-trial-form')?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const key = trialKey.value.trim();
+  trialKey.value = '';
+  if (!currentUser) return openAuth();
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  if (button.disabled) return;
+  button.disabled = true;
+  trialResult.hidden = false;
+  trialResult.textContent = '…';
+  try {
+    const result = await apiRequest('/api/models/trial', {method:'POST',body:JSON.stringify({key,model:trialSelect.value,prompt:trialPrompt.value.trim()})});
+    trialResult.textContent = result.model + '\nToken ↑ ' + (result.usage.input ?? '—') + ' / ↓ ' + (result.usage.output ?? '—') + '\n\n' + result.text;
+  } catch (error) { trialResult.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+
 function renderRateBoard() {
+  renderModelTrial();
   if (rateVersion) {
     const sync = rateMetadata?.live_sync;
     rateVersion.textContent = sync?.synced_at
@@ -1062,7 +1095,7 @@ function renderRateBoard() {
         const model = document.createElement('strong'); model.textContent = rate.model;
         const mediaLabel = rate.modality && rate.modality !== 'text' ? ` · ${rate.modality === 'video' ? '视频' : '图片'}` : '';
         const provider = document.createElement('a'); provider.className = 'rate-source'; provider.href = rate.source_url || '#'; provider.target = '_blank'; provider.rel = 'noopener noreferrer'; provider.textContent = `${rate.provider} · ${rate.api_model}${mediaLabel} ↗`;
-        const badge = document.createElement('em'); badge.className = `rate-status ${rate.status}`; badge.textContent = translate(rate.price_source ? 'catalogExternalReference' : rate.status === 'integrated' ? 'catalogIntegrated' : 'catalogPending');
+        const badge = document.createElement('em'); badge.className = `rate-status ${rate.status}`; badge.textContent = translate(rate.route_model ? 'catalogRouterAvailable' : rate.price_source ? 'catalogExternalReference' : rate.status === 'integrated' ? 'catalogIntegrated' : 'catalogPending');
         identity.append(model, provider, badge);
         const hasPrice = rate.input_price_per_million !== null && rate.output_price_per_million !== null;
         const price = rate.modality && rate.modality !== 'text'

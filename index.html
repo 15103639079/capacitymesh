@@ -132,6 +132,17 @@
             <div class="rate-head"><div><p class="section-kicker" data-i18n="rateBoardLabel">ACU RATE BOARD</p><h3 data-i18n="rateBoardTitle">Token / ACU 模型换算率</h3></div><span id="rate-version">—</span></div>
             <p class="rate-copy" data-i18n="rateBoardCopy">像外汇牌价一样统一展示，但只用于计算不同模型的服务消耗；比率由模型权重决定，不是法币价格。</p>
             <div class="rate-converter"><label><span data-i18n="tokenAmount">Token 数量</span><input id="rate-token-input" type="number" min="1" max="1000000000" step="1" value="1000000" /></label><label><span data-i18n="selectRateModel">换算模型</span><select id="rate-model-select"></select></label><div class="rate-conversion-result"><span data-i18n="estimatedAcu">换算结果</span><strong id="rate-conversion-output">—</strong></div></div>
+            <details class="consumer-api-panel" id="model-trial-panel" hidden>
+              <summary data-i18n="modelTrialTitle">用自己的 OpenRouter 密钥试跑模型</summary>
+              <form id="model-trial-form" class="contribution-group" autocomplete="off">
+                <p data-i18n="modelTrialNotice">点击试跑会把密钥和测试内容发给 OpenRouter，可能消耗你在 OpenRouter 的余额。密钥不保存，试跑不扣 ACU，也不计入共享池贡献。</p>
+                <label class="contribution-field"><span data-i18n="selectRateModel">模型</span><select id="model-trial-select" required></select></label>
+                <label class="contribution-field"><span>OpenRouter API Key</span><input id="model-trial-key" type="password" autocomplete="new-password" maxlength="206" required /></label>
+                <label class="contribution-field"><span data-i18n="requestPrompt">请求内容</span><textarea id="model-trial-prompt" maxlength="2000" rows="3" required></textarea></label>
+                <button class="button button-accent" data-i18n="modelTrialSend" type="submit">发送一次试跑</button>
+                <pre id="model-trial-result" class="api-example" role="status" hidden style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+              </form>
+            </details>
             <div class="rate-catalog-toolbar"><div><strong data-i18n="officialCatalog">官方模型参考目录</strong><span id="rate-catalog-count">—</span></div><div class="rate-catalog-filters"><label><span data-i18n="catalogScope">目录范围</span><select id="rate-catalog-scope"><option value="popular" data-i18n="popularModels">主流模型</option><option value="all" data-i18n="allModels">全部模型</option></select></label><label><span data-i18n="filterProvider">筛选供应商</span><select id="rate-provider-filter"><option value="all" data-i18n="allProviders">全部供应商</option></select></label></div></div>
             <div class="rate-table" id="rate-table"></div>
             <p class="rate-boundary" data-i18n="catalogMethod">参考 ACU 按标准价格的 75% 输入 + 25% 输出计算；人民币价格使用版本中冻结的审计汇率。它是待审核指数，不会自动改变真实结算。</p>
@@ -258,7 +269,7 @@
         </form>
       </section>
     </div>
-    <script defer src="app.js?v=20261106-live-models-1"></script>
+    <script defer src="app.js?v=20261106-model-trial-1"></script>
     <script async src="assets/vendor/lucide-0.468.0.min.js" onload="window.lucide?.createIcons()"></script>
   </body>
 </html>

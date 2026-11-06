@@ -1,3 +1,4 @@
+import { runModelTrial } from './model-trial.mjs';
 import { liveCatalog, refreshCatalog } from './live-catalog.mjs';
 import { allowedEmail } from './access.mjs';
 import { transfer } from './transfers.mjs';
@@ -26,6 +27,12 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
     if (request.method === 'GET' && pathname === '/api/rates') return respond(await liveCatalog(env));
+    if (request.method === 'POST' && pathname === '/api/models/trial') {
+      try {
+        if (!await account(request, env.DB, env)) return error(401,'AUTH_REQUIRED','请先登录内测账号');
+        return await runModelTrial(request, env, respond, error);
+      } catch { return error(503,'MODEL_TRIAL_UNAVAILABLE','模型试跑暂不可用'); }
+    }
     if (pathname === '/ws') {
       if (request.headers.get('Origin') !== url.origin) return error(403, 'ORIGIN_DENIED', '仅允许本站连接');
       if (env.BETA_MODE === 'closed' && !await account(request, env.DB, env)) return error(401, 'AUTH_REQUIRED', '内测联机需要登录指定账号');

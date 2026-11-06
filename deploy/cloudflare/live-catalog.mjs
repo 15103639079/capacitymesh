@@ -24,8 +24,12 @@ export function mergeCatalog(data, time) {
     const item={provider,model,api_model,currency:'USD',status:'reference_only',source_url:source,
       input_price_per_million:priced?input*1e6:null,output_price_per_million:priced?output*1e6:null,
       reference_acu_per_thousand:priced?Math.max(1,Math.round(((input*3+output)/4)*1e9)):null,
-      price_source:'openrouter_route',verified_for_settlement:false};
+      price_source:'openrouter_route',route_model:entry.id,verified_for_settlement:false};
     if(!catalogKeys.has(key)) { result.catalog.push(item); catalogKeys.add(key); }
+    else {
+      const index=result.catalog.findIndex(row=>row.provider===provider && row.api_model===api_model);
+      result.catalog[index]={...result.catalog[index],route_model:entry.id};
+    }
     const models=result.hosted_models[provider] ||= [];
     if(!hostedKeys.has(key)) { models.push({name:model,api_model,modality:'text',reference_only:true}); hostedKeys.add(key); }
   }
@@ -33,7 +37,7 @@ export function mergeCatalog(data, time) {
   return result;
 }
 export async function liveCatalog(env) {
-  const key='live-model-catalog-v1';
+  const key='live-model-catalog-v2';
   try {
     const row=await env.DB?.prepare('SELECT payload, synced_at FROM model_catalog_cache WHERE id=?').bind(key).first();
     if(row) {
@@ -49,6 +53,6 @@ export async function refreshCatalog(env) {
   if(!response.ok) throw new Error('Model source unavailable');
   const payload=await response.json();
   const now=Math.floor(Date.now()/1000), result=mergeCatalog(payload.data,now);
-  await env.DB.prepare('INSERT OR REPLACE INTO model_catalog_cache(id,payload,synced_at) VALUES (?,?,?)').bind('live-model-catalog-v1',JSON.stringify(result),now).run();
+  await env.DB.prepare('INSERT OR REPLACE INTO model_catalog_cache(id,payload,synced_at) VALUES (?,?,?)').bind('live-model-catalog-v2',JSON.stringify(result),now).run();
   return result;
 }
