@@ -1,0 +1,10 @@
+CREATE TRIGGER guard_transfer BEFORE INSERT ON user_transfers
+BEGIN
+  SELECT CASE WHEN NEW.sender_id = NEW.recipient_id THEN RAISE(ABORT, 'SELF_TRANSFER') END;
+  SELECT CASE WHEN NEW.previous_hash <> COALESCE(
+    (SELECT tx_hash FROM user_transfers ORDER BY rowid DESC LIMIT 1), 'GENESIS'
+  ) THEN RAISE(ABORT, 'CHAIN_CONFLICT') END;
+  SELECT CASE WHEN COALESCE(
+    (SELECT SUM(credits) FROM ledger_entries WHERE user_id = NEW.sender_id), 0
+  ) < 0 THEN RAISE(ABORT, 'INSUFFICIENT_BALANCE') END;
+END;

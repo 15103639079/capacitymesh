@@ -1,0 +1,41 @@
+services:
+  api:
+    build: ./platform/server
+    restart: unless-stopped
+    environment:
+      CAPACITYMESH_HOST: 0.0.0.0
+      CAPACITYMESH_DB: /data/platform.db
+      CAPACITYMESH_MASTER_KEY_FILE: /data/master.key
+      CAPACITYMESH_PUBLIC_URL: https://wtosi.com
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - platform-data:/data
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        if [ ! -s /data/master.key ]; then
+          test ! -e /data/platform.db
+          python -c 'import base64, secrets; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())' > /data/master.key.tmp
+          mv /data/master.key.tmp /data/master.key
+        fi
+        exec python app.py
+  game:
+    build: ./game
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      CAPACITYMESH_API_HOST: api
+    depends_on: [api]
+  web:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on: [api, game]
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./site:/srv/site:ro
+      - ./platform/deploy/tunnel/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+volumes:
+  platform-data:

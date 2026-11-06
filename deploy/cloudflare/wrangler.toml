@@ -1,0 +1,31 @@
+name = "weavetoken-migration"
+main = "entry.mjs"
+compatibility_date = "2026-10-01"
+workers_dev = false
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "weavetoken"
+database_id = "f8069492-4f20-433e-9c55-2cac5f91d3ab"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Rooms"
+
+[[migrations]]
+tag = "rooms-v1"
+new_sqlite_classes = ["Rooms"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/v1/*", "/ws"]
+
+[[routes]]
+pattern = "preview.wtosi.com"
+custom_domain = true
+
+[[routes]]
+pattern = "wtosi.com"
+custom_domain = true

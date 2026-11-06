@@ -16,3 +16,7 @@ __pycache__/
 
 # 本地联调数据与虚拟环境
 .local/
+
+# Cloudflare local runtime and generated assets
+.wrangler/
+deploy/cloudflare/public/

@@ -1303,9 +1303,14 @@ function renderLiveCapacity() {
 
 async function syncServerState() {
   if (!productionMode || !currentUser) return;
+  // 迁移期间，尚未接入的容量接口不能挡住已验证的账户账本。
+  const optional = async (path) => {
+    try { return await apiRequest(path); }
+    catch (error) { if (error.code === 'MIGRATION_PENDING') return {}; throw error; }
+  };
   const [ledger, credentials, keys, pools, health, admin, rates] = await Promise.all([
-    apiRequest('/api/ledger'), apiRequest('/api/credentials'), apiRequest('/api/access-keys'), apiRequest('/api/pools'), apiRequest('/api/reserve-health'),
-    currentUser.role === 'platform_owner' ? apiRequest('/api/admin/overview') : Promise.resolve(null), apiRequest('/api/rates')
+    apiRequest('/api/ledger'), optional('/api/credentials'), optional('/api/access-keys'), optional('/api/pools'), optional('/api/reserve-health'),
+    currentUser.role === 'platform_owner' ? optional('/api/admin/overview') : Promise.resolve(null), optional('/api/rates')
   ]);
   ledgerEntries.splice(0, ledgerEntries.length, ...ledger.entries
     .filter((entry) => ['credit', 'pilot_credit', 'signup_grant', 'debit', 'transfer_in', 'transfer_out'].includes(entry.kind))

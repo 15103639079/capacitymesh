@@ -1,0 +1,31 @@
+# weavetoken Cloudflare 免费迁移版
+
+已发布到 https://wtosi.com/ ，测试地址为 https://preview.wtosi.com/ 。使用目标账户内的亚太 D1 和 SQLite Durable Objects，关闭 workers.dev。现有 Python 和 Node 本地版本继续独立运行。
+
+2026-11-06 正式域名验收：HTTPS 首页、游戏大厅、健康检查返回 200；随机测试账户注册、读取零余额账本、退出、旧会话拒绝、重新登录均通过；四客户端分档匹配、开局、快照隔离、断线恢复、动作防重放通过。线上转账接口已部署，扣款并发与回滚使用本地 D1 合成额度验证，未向正式账本注入额度。
+
+已验证：
+- 邮箱注册、登录、退出和会话轮换；账本只允许当前账户读取。
+- D1 转账在同一批次事务提交借贷和审计记录。并发超额请求被拒绝，幂等键重复使用不会二次扣款。
+- Durable Objects 运行好友房和分档匹配，存储房间状态及重连信息。四客户端测试验证匹配、开局、快照隔离、重连和动作防重放。房主仍运行游戏引擎，不支持真实 ACU 押注。
+- 同源静态首页、游戏大厅、API 与 WebSocket 路由已在本地 Wrangler 检查。
+
+## 本地验收
+
+先在游戏目录执行 `npm run build`，再在平台仓库执行 `deploy/cloudflare/prepare-assets.sh`。
+从 `deploy/cloudflare` 运行以下命令（仅使用本地数据）：
+
+```sh
+npm exec --yes --package=wrangler@4.158.0 -- wrangler d1 migrations apply weavetoken --local --persist-to /tmp/weavetoken-d1-local
+npm exec --yes --package=wrangler@4.158.0 -- wrangler dev --local --port 8798 --persist-to /tmp/weavetoken-d1-local
+```
+
+从平台仓库运行 `node --test deploy/cloudflare/worker.test.mjs` 和 `node deploy/cloudflare/transfers.smoke.mjs`。
+房间测试：`SMOKE_WS_MODULE="$HOME/Desktop/game-lounge/mahjong/web/node_modules/ws" node deploy/cloudflare/rooms.smoke.mjs`。
+
+## 发布验收门槛
+
+1. 发布前运行 check-account.sh，验证 wtosi.com 所在账户。禁止使用其他账户发布。
+2. 已用 preview.wtosi.com 验证注册与联机后绑定正式域名；密码使用服务端独立 pepper + PBKDF2 100000 次。AUTH_PEPPER 保存在 Worker Secret，不得重置，否则已有密码无法校验。
+3. 目前容量贡献、真实模型调度、会员支付等 API 未迁移，返回明确的 501，不可作为完整版宣称开放。
+4. 切换正式域名之前检查现有解析和回滚方案。不得将本地测试账户、测试数据、密钥或 Wrangler 缓存上传生产。

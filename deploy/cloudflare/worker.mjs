@@ -1,0 +1,103 @@
+import { transfer } from './transfers.mjs';
+import { auth } from './auth.mjs';
+
+const respond = (body, status = 200, headers = {}) => Response.json(body, {
+  status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers },
+});
+const error = (status, code, message) => respond({ error: { code, message } }, status);
+
+async function account(request, db) {
+  const token = request.headers.get('Cookie')?.match(/(?:^|;\s*)cm_session=([A-Za-z0-9_-]{43})(?:;|$)/)?.[1];
+  if (!token) return null;
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+  return db.prepare(`SELECT users.id, public_uid AS uid, email, COALESCE(phone, '') AS phone,
+    role, display_name, avatar_color, avatar_data
+    FROM sessions JOIN users ON users.id = sessions.user_id
+    WHERE token_hash = ? AND expires_at > ?`).bind(hash, Math.floor(Date.now() / 1000)).first();
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const { pathname } = url;
+    if (pathname === '/ws') {
+      if (request.headers.get('Origin') !== url.origin) return error(403, 'ORIGIN_DENIED', '仅允许本站连接');
+      try {
+        const user = await account(request, env.DB);
+        const headers = new Headers(request.headers);
+        headers.delete('Cookie');
+        headers.set('X-Verified-Uid',user?.uid || '');
+        return await env.ROOMS.getByName('lobby').fetch(new Request(request,{headers}));
+      } catch { return error(503, 'ROOMS_UNAVAILABLE', '房间服务暂不可用'); }
+    }
+    if (request.method === 'POST' && ['/api/auth/register', '/api/auth/login', '/api/auth/logout'].includes(pathname)) {
+      try { return await auth(request, env.DB, respond, error, env.AUTH_PEPPER); }
+      catch (cause) {
+        console.error('auth handler failed', cause?.name);
+        return error(503, 'AUTH_UNAVAILABLE', '账户服务暂不可用');
+      }
+    }
+    if (request.method === 'POST' && pathname === '/api/transfers') {
+      try {
+        const user = await account(request, env.DB);
+        return user ? await transfer(request, env.DB, user, respond, error) : error(401, 'AUTH_REQUIRED', '请先登录');
+      } catch { return error(503, 'DATABASE_UNAVAILABLE', '数据库暂不可用'); }
+    }
+    if (!pathname.startsWith('/api/') && !pathname.startsWith('/v1/') && env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+    if (request.method !== 'GET' || !['/api/health', '/api/auth/me', '/api/ledger'].includes(pathname)) {
+      return error(501, 'MIGRATION_PENDING', '该接口尚未迁移');
+    }
+    try {
+      if (pathname === '/api/health') {
+        await env.DB.prepare('SELECT id FROM users LIMIT 1').first();
+        return respond({ status: 'ok', service: 'weavetoken-migration' });
+      }
+      const user = await account(request, env.DB);
+      if (!user) return error(401, 'AUTH_REQUIRED', '请先登录');
+      if (pathname === '/api/auth/me') return respond({ user });
+      const [totals, recent] = await env.DB.batch([
+        env.DB.prepare(`SELECT
+                   COALESCE(SUM(credits), 0) AS balance,
+                   COALESCE(SUM(CASE WHEN kind IN ('credit', 'signup_grant', 'pilot_credit') AND credits > 0 THEN credits ELSE 0 END), 0) AS earned,
+                   COALESCE(SUM(CASE WHEN kind = 'credit' AND credits > 0 THEN credits ELSE 0 END), 0) AS verified_earned,
+                   COALESCE(SUM(CASE WHEN kind IN ('signup_grant', 'pilot_credit') AND credits > 0 THEN credits ELSE 0 END), 0) AS promotional,
+                   COALESCE(-SUM(CASE WHEN kind = 'debit' AND credits < 0 THEN credits ELSE 0 END), 0) AS spent,
+                   COALESCE(-SUM(CASE WHEN kind = 'transfer_out' AND credits < 0 THEN credits ELSE 0 END), 0) AS transferred_out,
+                   COALESCE(SUM(CASE WHEN kind = 'transfer_in' AND credits > 0 THEN credits ELSE 0 END), 0) AS transferred_in,
+                   COALESCE(-SUM(CASE WHEN kind IN ('hold', 'release') THEN credits ELSE 0 END), 0) AS reserved
+               FROM ledger_entries WHERE user_id = ?`).bind(user.id),
+        env.DB.prepare(`SELECT ledger_entries.id, ledger_entries.pool, ledger_entries.kind, ledger_entries.credits,
+                   ledger_entries.request_id, ledger_entries.receipt_id, ledger_entries.created_at,
+                   COALESCE(receipts.input_tokens, 0) AS input_tokens,
+                   COALESCE(receipts.output_tokens, 0) AS output_tokens,
+                   COALESCE(receipts.input_tokens + receipts.output_tokens, 0) AS tokens,
+                   transfers.id AS transfer_id,
+                   transfers.memo AS transfer_memo,
+                   transfers.tx_hash AS transfer_hash,
+                   transfers.previous_hash AS transfer_previous_hash,
+                   sender.public_uid AS transfer_sender_uid,
+                   sender.email AS transfer_sender_email,
+                   recipient.public_uid AS transfer_recipient_uid,
+                   recipient.email AS transfer_recipient_email
+            FROM ledger_entries
+            LEFT JOIN receipts ON receipts.id = ledger_entries.receipt_id
+            LEFT JOIN user_transfers transfers
+                ON transfers.sender_entry_id = ledger_entries.id
+                OR transfers.recipient_entry_id = ledger_entries.id
+            LEFT JOIN users sender ON sender.id = transfers.sender_id
+            LEFT JOIN users recipient ON recipient.id = transfers.recipient_id
+            WHERE ledger_entries.user_id = ?
+            ORDER BY ledger_entries.created_at DESC LIMIT 200`).bind(user.id),
+      ]);
+      const summary = totals.results[0];
+      if (!Object.values(summary).every(Number.isSafeInteger)) return error(503, 'BALANCE_RANGE', '账本超出安全整数范围');
+      const { balance } = summary;
+      return respond({ balance_scope: 'universal', balance, summary, balances: [{ pool: 'acu/universal', balance }], entries: recent.results });
+    } catch {
+      return error(503, 'DATABASE_UNAVAILABLE', '数据库暂不可用');
+    }
+  },
+};
