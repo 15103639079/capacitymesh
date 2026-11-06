@@ -108,10 +108,11 @@ export class Rooms extends DurableObject {
       }
       if (Number(m.conditions?.stakeAcu || 0) !== 0) return fail('secure-stakes-unavailable');
       const game = Object.hasOwn(games,m.game) ? m.game : 'guandan';
-      const chipTier = [1000,5000,10000].includes(m.conditions?.chipTier) ? m.conditions.chipTier : 1000;
+      const chipTier = m.conditions?.chipTier ?? 1000;
+      if (!Number.isSafeInteger(chipTier) || chipTier<100 || chipTier>1000000) return fail('invalid-chips');
       const requireLogin = Boolean(m.conditions?.requireLogin);
       if (requireLogin && !a.uid) return fail('login-required');
-      const minPlayers = m.t==='match' ? games[game].length : Math.min(games[game].length,Math.max(2,Math.trunc(Number(m.minPlayers))||2));
+      const minPlayers = games[game].length;
       let group = [[ws,player]];
       if (m.t === 'match') {
         if (a.uid && this.ctx.getWebSockets().some(s=>s.deserializeAttachment()?.queue?.player.uid===a.uid)) return fail('duplicate-account');
@@ -124,6 +125,11 @@ export class Rooms extends DurableObject {
         conditions:{chipTier,requireLogin,stakeAcu:0,fairPlay:true}, players:group.map(([,p])=>p)};
       this.save(room);
       for (const [socket,p] of group) this.activate(socket,room,p,{matched:m.t==='match'});
+      if (m.t==='match') {
+        room.started=true;
+        this.save(room);
+        this.broadcast(room,{t:'start',...info(room),seats:seats(room)});
+      }
       return;
     }
     const room = this.get(a.code);
@@ -132,9 +138,8 @@ export class Rooms extends DurableObject {
     const host = room.host===p.id;
     if (m.t==='leave') { await this.disconnect(ws,true); ws.close(); return; }
     if (m.t==='ready' && !room.started) p.ready=Boolean(m.ready);
-    else if (m.t==='minPlayers' && host && !room.started) room.minPlayers=Math.min(games[room.game].length,Math.max(2,Math.trunc(Number(m.n))||2));
     else if (m.t==='start' && host && !room.started) {
-      if (room.players.length<room.minPlayers) return fail('not-enough');
+      if (room.players.length!==games[room.game].length) return fail('not-enough');
       if (room.players.some(p=>!p.ready || p.offlineAt)) return fail('not-ready');
       room.started=true;
       this.save(room);

@@ -25,17 +25,27 @@ function connect() {
   });
 }
 try {
-  const a=await connect(), b=await connect(), c=await connect(), d=await connect(), isolated=await connect();
+  const a=await connect(), b=await connect(), c=await connect(), d=await connect(), isolated=await connect(), host=await connect();
+  host.send({t:'create',game:'poker',minPlayers:2,conditions:{chipTier:12345}});
+  const privateRoom=await host.next(m=>m.you);
+  assert.equal(privateRoom.minPlayers,6);
+  assert.equal(privateRoom.conditions.chipTier,12345);
+  host.send({t:'minPlayers',n:2});
+  host.send({t:'start'});
+  await host.next(m=>m.msg==='not-enough');
+  isolated.send({t:'match',game:'mahjong',conditions:{chipTier:1}});
+  await isolated.next(m=>m.msg==='invalid-chips');
   const match=(client,chipTier)=>client.send({t:'match',game:'mahjong',conditions:{chipTier}});
-  match(a,1000); await a.next(m=>m.t==='matching' && m.position===1);
-  match(isolated,5000); await isolated.next(m=>m.t==='matching' && m.position===1);
-  match(b,1000); await b.next(m=>m.t==='matching' && m.position===2);
-  match(c,1000); await c.next(m=>m.t==='matching' && m.position===3);
-  match(d,1000);
+  match(a,1777); await a.next(m=>m.t==='matching' && m.position===1);
+  match(isolated,1778); await isolated.next(m=>m.t==='matching' && m.position===1);
+  match(b,1777); await b.next(m=>m.t==='matching' && m.position===2);
+  match(c,1777); await c.next(m=>m.t==='matching' && m.position===3);
+  match(d,1777);
   const [ra,rb,rc,rd]=await Promise.all([a,b,c,d].map(s=>s.next(m=>m.matched)));
   assert.ok([rb,rc,rd].every(r=>r.code===ra.code));
-  assert.equal(ra.conditions.chipTier,1000);
-  a.send({t:'start'}); await b.next(m=>m.t==='start');
+  assert.equal(ra.conditions.chipTier,1777);
+  const started=await b.next(m=>m.t==='start');
+  assert.equal(started.seats.length,4);
   b.send({t:'act',seq:1,act:{type:'test'}});
   await a.next(m=>m.t==='act' && m.from===rb.you);
   a.send({t:'sync',revision:1,snaps:{[rb.you]:{own:true},[rc.you]:{private:true}}});
