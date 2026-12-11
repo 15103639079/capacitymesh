@@ -1,3 +1,27 @@
+## 统一源码仓库
+
+平台与三款游戏统一保存在本仓库，网站品牌为 WeaveToken。
+
+- 根目录包含平台网页、服务端与部署配置。
+- `games/mahjong/web/` 包含三合一游戏大厅与好友房前端。
+- `games/mahjong/src/`、`games/guandan/src/`、`games/texas-holdem/src/` 包含三个游戏引擎。
+- `deploy/cloudflare/` 包含 Cloudflare Worker、D1 迁移与联机房间服务。
+
+克隆后安装游戏依赖并启动本地版本。
+
+```sh
+npm --prefix games/mahjong/web ci
+./scripts/start-local.sh
+```
+
+构建 Cloudflare 发布资源。
+
+```sh
+./deploy/cloudflare/prepare-assets.sh
+```
+
+脚本默认使用仓库内游戏源码，也支持通过 `GAME_WEB` 指定其他目录。线上密钥与用户数据保存在部署环境中，克隆后需要单独配置。
+
 # CapacityMesh
 
 **AI Capacity Clearing Network · AI 容量清算网络**
@@ -55,7 +79,7 @@ python3 server/app.py
 # 终端 2：平台同源预览网关
 node scripts/local-preview.mjs
 
-# 终端 3：在 game-lounge/mahjong/web 下启动游戏服务
+# 终端 3：在 games/mahjong/web 下启动游戏服务
 npm run serve
 ```
 

@@ -4,11 +4,10 @@ import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import path from 'node:path';
-import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const data = path.join(root, '.local');
-const game = process.env.GAME_WEB || path.join(os.homedir(), 'Desktop/game-lounge/mahjong/web');
+const game = process.env.GAME_WEB || path.join(root, 'games/mahjong/web');
 await mkdir(data, { recursive: true, mode: 0o700 });
 const key = path.join(data, 'master.key');
 try { await writeFile(key, randomBytes(32).toString('base64url'), { flag: 'wx', mode: 0o600 }); } catch (error) { if (error.code !== 'EEXIST') throw error; }

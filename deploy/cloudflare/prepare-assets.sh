@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/../.."
-game=${GAME_WEB:-"$HOME/Desktop/game-lounge/mahjong/web"}
+game=${GAME_WEB:-"$PWD/games/mahjong/web"}
 npm --prefix "$game" run build
 test -s "$game/dist/index.html"
 output=deploy/cloudflare/public

@@ -21,7 +21,7 @@ npm exec --yes --package=wrangler@4.158.0 -- wrangler dev --local --port 8798 --
 ```
 
 从平台仓库运行 `node --test deploy/cloudflare/worker.test.mjs` 和 `node deploy/cloudflare/transfers.smoke.mjs`。
-房间测试：`SMOKE_WS_MODULE="$HOME/Desktop/game-lounge/mahjong/web/node_modules/ws" node deploy/cloudflare/rooms.smoke.mjs`。
+房间测试：`SMOKE_WS_MODULE="$PWD/games/mahjong/web/node_modules/ws" node deploy/cloudflare/rooms.smoke.mjs`。
 
 ## 发布验收门槛
 

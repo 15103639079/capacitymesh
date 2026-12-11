@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/../.."
-game=${GAME_WEB:-"$HOME/Desktop/game-lounge/mahjong/web"}
+game=${GAME_WEB:-"$PWD/games/mahjong/web"}
 test -s "$game/dist/index.html"
 bundle=$(mktemp -d /tmp/wtosi-origin.XXXXXX)
 mkdir -p "$bundle/site" "$bundle/platform/server" "$bundle/platform/deploy/tunnel" "$bundle/game/server"

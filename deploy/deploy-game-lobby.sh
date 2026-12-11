@@ -17,7 +17,7 @@ fi
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CM="$(dirname "$HERE")"
-GAME_WEB="${GAME_WEB:-}"
+GAME_WEB="${GAME_WEB:-"$CM/games/mahjong/web"}"
 if [[ -z "$GAME_WEB" || ! -d "$GAME_WEB/dist" || ! -f "$GAME_WEB/server/rooms.mjs" ]]; then
   echo "请先构建游戏，并用 GAME_WEB 指定包含 dist/ 与 server/ 的 mahjong/web 目录。" >&2
   exit 64
