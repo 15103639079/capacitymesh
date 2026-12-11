@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-felt-900: #0a3622;
+  --color-felt-800: #0d4529;
+  --color-felt-700: #0f5733;
+  --color-felt-600: #146b3f;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f59e0b;
+  --color-gold-300: #fcd34d;
+  --color-carpet: #071a12;
+  --color-panel: #0c2818;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 35%, #0f2d1d 0%, var(--color-carpet) 70%);
+  color: #e8f3ec;
+  font-family: var(--font-sans);
+  overflow: hidden;
+  user-select: none;
+}
+
+.card-face {
+  border-radius: 0.4rem;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.card-back {
+  background:
+    repeating-linear-gradient(45deg, #1e3a8a 0 6px, #1e40af 6px 12px),
+    #1e3a8a;
+  border: 2px solid #93c5fd;
+  border-radius: 0.4rem;
+}
+
+.felt-ring {
+  background:
+    radial-gradient(ellipse at 50% 42%, var(--color-felt-600) 0%, var(--color-felt-800) 58%, var(--color-felt-900) 100%);
+  box-shadow:
+    0 0 0 10px #3b2f1e,
+    0 0 0 14px #8b6b3a,
+    0 30px 80px rgb(0 0 0 / 0.65),
+    inset 0 0 60px rgb(0 0 0 / 0.35);
+}
+
+.glow-gold {
+  box-shadow: 0 0 0 2px var(--color-gold-500), 0 0 18px 2px rgb(251 191 36 / 0.55);
+}
+
+.chip {
+  background: radial-gradient(circle at 35% 30%, #fff3 0 18%, transparent 19%),
+    conic-gradient(#dc2626 0 25%, #f8fafc 25% 50%, #dc2626 50% 75%, #f8fafc 75% 100%);
+  border: 2px solid #0f172a;
+  border-radius: 999px;
+}
+.chip-green {
+  background: radial-gradient(circle at 35% 30%, #fff3 0 18%, transparent 19%),
+    conic-gradient(#16a34a 0 25%, #f8fafc 25% 50%, #16a34a 50% 75%, #f8fafc 75% 100%);
+}
+.chip-blue {
+  background: radial-gradient(circle at 35% 30%, #fff3 0 18%, transparent 19%),
+    conic-gradient(#2563eb 0 25%, #f8fafc 25% 50%, #2563eb 50% 75%, #f8fafc 75% 100%);
+}
+
+.pot-pulse {
+  animation: pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(251 191 36 / 0.35); }
+  50% { box-shadow: 0 0 24px 6px rgb(251 191 36 / 0.25); }
+}

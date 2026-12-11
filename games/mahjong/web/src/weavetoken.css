@@ -1,0 +1,275 @@
+/* Shared with the platform's Figma palette. Table felt stays dark in both modes. */
+:root,html[data-theme="dark"]{--cm-bg:#101c30;--cm-surface:#172940;--cm-surface-2:#20354f;--cm-text:#f2f5fa;--cm-muted:#b5c2d4;--cm-line:#354a65;--cm-accent:#ff9d82;--cm-accent-ink:#19253a;--cm-line-strong:#7d91ae;--cm-blue:#a8c8f1;--cm-orange:#ffb398;--color-panel:#172940;--color-carpet:#101c30;--color-felt-900:#142e39;--color-felt-800:#1b3d47;--color-felt-700:#24525b;--color-felt-600:#326a70;--color-gold-400:#ffb399;--color-gold-500:#ff9d82;--color-gold-300:#ffc5b1}
+html[data-theme="light"]{--cm-bg:#f2f4f8;--cm-surface:#fff;--cm-surface-2:#eaf0f7;--cm-text:#19253a;--cm-muted:#58657b;--cm-line:#d6dde8;--cm-line-strong:#8a9cb5;--cm-accent:#a94732;--cm-accent-ink:#fff;--cm-blue:#346b9a;--cm-orange:#aa4b37;--color-panel:#fff;--color-carpet:#f2f4f8;--color-gold-400:#a94732;--color-gold-500:#a94732;--color-gold-300:#903c2a}
+html,body,#root{background:var(--cm-bg);color:var(--cm-text)}
+.cm-brand-mark{background:#ff9d82;border:0;border-radius:12px}.cm-brand-mark img{width:34px;height:34px}
+.cm-lounge-header{background:var(--cm-surface);border-bottom:1px solid var(--cm-line);height:80px}
+.cm-brand strong{letter-spacing:-.05em;font-size:23px}
+.cm-lounge-main{height:calc(100dvh - 80px)}
+.cm-lounge-hero{background:#192b46;border-radius:22px;padding:38px;margin-top:28px}
+.cm-hero-copy h1{font-size:clamp(30px,4.2vw,54px);color:#fff;letter-spacing:-.045em;line-height:1.17}
+html .cm-lounge-hero .cm-hero-copy>p,html .cm-lounge-hero .cm-kicker,html .cm-lounge-hero .cm-trust-grid p{color:#c6d4e8!important}
+.cm-lounge-hero .cm-hero-accent{color:#ff9d82!important}.cm-lounge-hero .cm-trust-grid strong{color:#fff}.cm-trust-grid article>span{color:#ff9d82}
+.cm-primary-button{background:#ff9d82!important;color:#19253a!important;border:0!important}.cm-primary-button:hover{background:#ffb39e!important}
+.cm-secondary-button,.cm-toolbar-button{background:var(--cm-surface);color:var(--cm-text);border-color:var(--cm-line)}
+.cm-games-section{padding-top:32px}.cm-section-heading{padding-bottom:20px}.cm-section-heading p{color:var(--cm-muted)}
+.cm-game-list{gap:22px}.cm-game-row{background:var(--cm-surface);border:1px solid var(--cm-line);border-radius:20px;padding:22px;box-shadow:0 8px 24px #10263f08}
+.cm-game-copy h3{font-size:27px;line-height:1.3;color:var(--cm-text)}
+.cm-game-copy p,.cm-game-copy>div span{color:var(--cm-muted)}
+.cm-game-copy>div{gap:8px;display:flex;flex-wrap:wrap}
+.cm-game-copy>div span{padding:4px 8px;background:var(--cm-surface-2);border-radius:6px;font-size:11px}
+.cm-game-visual{height:190px;box-shadow:inset 0 1px 0 #ffffff2b;position:relative}
+.cm-game-visual.is-mahjong{background:radial-gradient(ellipse at 50% 30%,#497e83,#254c59)!important}
+.cm-game-visual.is-poker{background:radial-gradient(ellipse at 50% 30%,#536e9e,#293e65)!important}
+.cm-game-visual.is-guandan{background:radial-gradient(ellipse at 50% 30%,#b98574,#714c48)!important}
+.cm-mahjong-tiles span{background:#fffaf1!important;color:#286267;border-radius:6px;box-shadow:0 5px 0 #aec9c1,0 10px 14px #12252e4a}
+.cm-mahjong-tiles span:nth-child(2){color:#b54140}
+.cm-poker-cards span{background:#fffaf5;color:#172a40;box-shadow:0 6px 14px #10223b55;border-radius:7px}
+.cm-team-badge{color:#fff3e7!important}.cm-team-badge b{color:#fff3e7!important}.cm-team-badge i{color:#ffe1cf!important}
+.cm-guandan-cards{transform:scale(1.25);transform-origin:center}.cm-guandan-cards span{box-shadow:0 4px 10px #251d2540}
+.cm-game-actions button{min-height:44px;transition:transform .18s}.cm-game-actions button:active{transform:scale(.98)}
+.cm-account-section{border-top:1px solid var(--cm-line)}.cm-acu-panel{background:var(--cm-surface);color:var(--cm-text);border-color:var(--cm-line);border-radius:18px}
+.cm-game-screen{background:var(--cm-bg)}.cm-game-toolbar{background:var(--cm-surface);border-color:var(--cm-line);color:var(--cm-text);border-radius:12px}.cm-toolbar-button{min-height:36px;border-radius:8px}
+:focus-visible{outline:3px solid var(--cm-blue);outline-offset:3px}
+@media(max-width:1000px){.cm-game-row{grid-template-columns:180px 1fr}.cm-game-visual{height:180px}.cm-game-actions{grid-column:2}}
+@media(max-width:600px){.cm-lounge-header{height:68px;padding:0 16px}.cm-lounge-main{height:calc(100dvh - 68px)}.cm-brand strong{font-size:19px}.cm-lounge-hero{padding:26px 20px;margin:18px 16px 0}.cm-hero-copy h1{font-size:30px}.cm-trust-grid{display:none}.cm-games-section{padding:28px 16px}.cm-game-row{grid-template-columns:100px 1fr;padding:16px;gap:14px}.cm-game-visual{height:130px}.cm-game-copy h3{font-size:23px}.cm-game-copy p{font-size:12px}.cm-game-copy>div span{font-size:10px;padding:3px 5px}.cm-game-actions{grid-column:1/-1}.cm-game-actions button{min-height:46px}.cm-account-section{padding:24px 16px}.cm-section-heading{gap:12px;align-items:flex-start}.cm-section-heading p{font-size:12px}.cm-guandan-cards{transform:scale(.9)}.cm-team-badge{transform:scale(.9)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.cm-game-row:hover{transform:none}}
+html[data-theme] .cm-lounge-shell,html[data-theme] .cm-game-screen,html[data-theme] .cm-room-shell{background:var(--cm-bg)}
+html[data-theme] .cm-lounge-header,html[data-theme] .cm-game-toolbar{background:var(--cm-surface);color:var(--cm-text)}
+html[data-theme] .cm-games-section{background:var(--cm-bg)}
+html[data-theme] .cm-room-panel,html[data-theme] .cm-match-status,html[data-theme] .cm-fair-play-note,html[data-theme] .cm-platform-login,html[data-theme] .cm-ledger-block,html[data-theme] .cm-form-input{background:var(--cm-surface);border-color:var(--cm-line);color:var(--cm-text)}
+html[data-theme] .cm-room-panel input{background:var(--cm-surface-2)!important;color:var(--cm-text)!important;border-color:var(--cm-line)!important}
+.cm-game-screen{--game-text:var(--cm-text);--game-muted:var(--cm-muted);--game-subtle:var(--cm-muted);--game-border:var(--cm-line)}
+html[data-theme="light"] .cm-game-screen{--game-text:var(--cm-text);--game-muted:var(--cm-muted);--game-subtle:var(--cm-muted);--game-border:var(--cm-line)}
+html[data-theme] .felt-ring{background:radial-gradient(ellipse at 50% 40%,#326373,#1c3b4a 70%,#172f3d);box-shadow:0 0 0 8px #192b46,0 0 0 10px #ff9d8255,0 20px 48px #07142640,inset 0 0 60px #07142633}
+html[data-theme="light"] .felt-ring{background:radial-gradient(ellipse at 50% 40%,#d9e9f2,#bfd5e3 70%,#abc6d7);box-shadow:0 0 0 8px #fff,0 0 0 10px #93aebb,0 20px 48px #172d492b,inset 0 0 50px #547f971a}
+html[data-theme] .felt-ring::before{border-color:#ffffff33}
+html[data-theme] .cm-turn-orbit{background:#192b46;border-color:#ff9d8277}
+html[data-theme] .cm-center-kicker,html[data-theme] .cm-center-status span{color:#c6d4e8}
+html[data-theme] .cm-center-status strong{color:#fff}
+html[data-theme="light"] .cm-game-screen .bg-felt-600.text-white{background:#326373!important;color:#fff!important}
+html[data-theme] .cm-game-screen [class*="text-emerald-"]{color:var(--game-muted)!important}
+html[data-theme] .cm-game-screen [class~="text-emerald-300"]{color:var(--cm-accent)!important}
+html[data-theme] .cm-game-screen [class*="text-amber-"]{color:var(--cm-orange)!important}
+html[data-theme] .cm-game-screen [class*="bg-gold-500"]{background:#ff9d82!important;color:#19253a!important}
+html[data-theme] .cm-game-screen [class*="bg-gold-500"] [class*="text-"]{color:#19253a!important}
+
+/* Consistent weave identity in rooms, settlement and compact navigation. */
+.cm-brand-mark{flex-shrink:0;padding:2px}
+.cm-brand-mark img,.cm-room-brand img{display:block;object-fit:contain}
+.cm-room-brand>span{width:42px;height:42px;flex-shrink:0;background:#ff9d82;border:0;border-radius:12px}
+.cm-room-brand small{font-family:var(--cm-sans);font-size:11px;letter-spacing:0;text-transform:none}
+.cm-settlement-brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.cm-settlement-brand>span{width:34px;height:34px;display:grid;place-items:center;background:#ff9d82;border-radius:10px;flex-shrink:0}
+.cm-settlement-brand img{display:block}
+@media(max-width:600px){.cm-brand>span:last-child{display:grid}.cm-brand small{display:none}.cm-brand{gap:8px}.cm-brand strong{font-size:19px}.cm-lounge-header{gap:12px}}
+
+html[data-theme] .cm-room-shell [class*="text-emerald-"]{color:var(--cm-muted)!important}
+html[data-theme] .cm-room-shell [class*="bg-gold-500"]{background:#ff9d82!important;color:#19253a!important}
+html[data-theme] .cm-room-shell [class*="bg-gold-500"] [class*="text-"]{color:#19253a!important}
+
+.cm-toolbar-home{display:inline-flex;align-items:center;gap:6px}
+.cm-toolbar-home img{display:block;background:#ff9d82;border-radius:6px;flex-shrink:0}
+
+/* Figma 03 / 立体精修 V2 — one workspace across platform and games. */
+.wt-game-layout{height:100dvh;display:grid;grid-template-columns:228px minmax(0,1fr);grid-template-rows:80px minmax(0,1fr);background:var(--cm-bg);color:var(--cm-text)}
+.wt-game-header{grid-column:1/-1;display:grid;grid-template-columns:228px minmax(0,1fr) auto;gap:20px;padding:0 32px;align-items:center;background:var(--cm-surface);border-bottom:1px solid var(--cm-line);z-index:45}
+.wt-game-header .cm-brand{gap:10px}.wt-game-header .cm-brand strong{font-size:21px;letter-spacing:-.04em}.wt-brand-symbol{display:block;width:32px;height:32px;flex-shrink:0}.wt-brand-symbol img{display:block;width:32px;height:32px}
+.wt-logo-dark{display:none!important}html[data-theme="dark"] .wt-logo-dark{display:block!important}html[data-theme="dark"] .wt-logo-light{display:none!important}
+.wt-game-breadcrumb{justify-self:center;color:var(--cm-muted);font-size:12px}
+.wt-game-header-actions{display:flex;align-items:center;gap:12px;font-size:12px;white-space:nowrap}
+.wt-game-header-actions .cm-theme-button,.wt-game-header-actions .cm-language-button{background:transparent;border:0;padding:5px;min-width:32px;font-size:12px}
+.wt-pro-link{background:#ff9d8226;color:var(--cm-text);padding:6px 10px;border-radius:6px;font-size:11px;text-decoration:none}
+.wt-account-link{color:var(--cm-text);text-decoration:none}.wt-game-navigation{grid-column:1;grid-row:2;padding:28px 24px;display:flex;flex-direction:column;gap:8px;background:var(--cm-surface);overflow:auto}
+.wt-game-navigation small{font-size:11px;color:var(--cm-muted);margin:0 12px 12px}.wt-game-navigation a,.wt-game-navigation>button{display:block;background:transparent;padding:14px 12px;border:0;border-radius:10px;font-size:14px;text-decoration:none;color:var(--cm-text);text-align:left;cursor:pointer}
+.wt-game-navigation a:hover,.wt-game-navigation .is-active{background:#ff9d8226}.wt-game-navigation .wt-more-label{margin-top:24px}
+.wt-game-navigation p{font-size:11px;line-height:1.8;color:var(--cm-muted);border-top:1px solid var(--cm-line);margin-top:14px;padding-top:18px}
+.wt-game-workspace{grid-column:2;grid-row:2;overflow:auto;min-height:0;scrollbar-width:thin}
+.wt-menu-toggle,.wt-game-scrim{display:none}
+html[data-theme] .cm-lounge-shell{height:auto;min-height:100%;display:block;background:var(--cm-bg)}
+html[data-theme] .cm-lounge-main{height:auto;overflow:visible;max-width:1440px;margin:0 auto;padding:40px}
+html[data-theme] .cm-lounge-hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:center;gap:30px;margin:0;padding:36px;border-radius:24px;background:linear-gradient(115deg,#192b46,#284b59);min-height:290px}
+html[data-theme] .cm-hero-copy h1{font-size:40px;line-height:1.2;letter-spacing:-.04em;margin:20px 0}
+html[data-theme] .cm-hero-copy .cm-hero-accent{font-size:24px!important;line-height:1.5;margin-top:12px;font-weight:500}
+html[data-theme] .cm-hero-copy>p{font-size:13px;line-height:1.8}
+html[data-theme] .cm-hero-copy .cm-kicker{display:inline-block;font-size:11px;font-family:inherit;letter-spacing:0;padding:6px 10px;border-radius:6px;background:#ffffff10;color:#ffb49f!important}
+.cm-hero-art .cm-game-visual{height:200px;border-radius:18px}.cm-hero-art .cm-game-visual small{display:none}
+html[data-theme] .cm-trust-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:24px 0}
+html[data-theme] .cm-trust-grid article{display:block;padding:24px;border:1px solid var(--cm-line);border-radius:20px;background:var(--cm-surface);box-shadow:0 6px 18px #19253a04}
+html[data-theme] .cm-trust-grid strong{font-size:18px;color:var(--cm-text);font-family:inherit;letter-spacing:0}.cm-trust-grid p{font-size:12px!important;line-height:1.8;color:var(--cm-muted)!important;margin:12px 0}.cm-trust-grid small{font-size:11px;color:var(--cm-muted);line-height:1.7}.cm-trust-grid a{display:inline-block;text-decoration:none;padding:10px 14px;border-radius:9px;font-size:12px}
+html[data-theme] .cm-games-section{padding:8px 0 0;background:transparent}
+html[data-theme] .cm-section-heading{padding:0;align-items:center;margin-bottom:22px;border:0}
+html[data-theme] .cm-section-heading h2{font-size:24px;color:var(--cm-text);font-family:inherit;letter-spacing:-.02em}.cm-section-heading p{font-size:12px;max-width:430px;line-height:1.7}
+html[data-theme] .cm-game-list{display:flex;flex-direction:column;gap:22px}
+html[data-theme] .cm-game-row{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto auto;padding:24px;gap:18px 28px;border-radius:20px;background:var(--cm-surface);align-items:center;box-shadow:0 6px 18px #19253a04;transform:none}
+html[data-theme] .cm-game-row:hover{border-color:var(--cm-line-strong);transform:none}
+html[data-theme] .cm-game-row .cm-game-visual{grid-column:1;grid-row:1/3;width:100%;height:190px;margin:0}
+html[data-theme] .cm-game-copy{grid-column:2;grid-row:1;align-self:end}.cm-game-copy h3{font-size:26px!important;margin:0 0 12px}.cm-game-copy p{font-size:13px;line-height:1.7;margin-bottom:10px}.cm-game-copy>div span{font-size:11px;background:transparent!important;padding:0!important}
+html[data-theme] .cm-game-actions{grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-self:start;max-width:440px;width:100%}.cm-game-actions button{min-height:44px;border-radius:10px;font-size:13px;padding:12px}
+html[data-theme] .cm-game-visual.is-mahjong,html[data-theme] .cm-game-visual.is-poker,html[data-theme] .cm-game-visual.is-guandan{background:radial-gradient(ellipse at 30% 30%,#396c72,#163440)!important;box-shadow:inset 0 5px 18px #0d283e66;border:1px solid #416b77;border-radius:16px}
+html[data-theme] .cm-mahjong-wall,html[data-theme] .cm-poker-pot{display:none}
+html[data-theme] .cm-mahjong-tiles{gap:8px;transform:none;justify-content:center}.cm-mahjong-tiles span{width:38px!important;height:62px!important;font-size:23px!important;transform:rotate(-6deg);background:linear-gradient(110deg,#fffef7,#e9e9dd)!important;box-shadow:2px 5px 0 #a4c3ba,4px 10px 14px #0d223b55!important}.cm-mahjong-tiles span:nth-child(2){color:#506386!important;transform:rotate(0)}.cm-mahjong-tiles span:nth-child(4){color:#2b666a;transform:rotate(2deg)}.cm-mahjong-tiles span:last-child{color:#b44642;transform:rotate(7deg)}
+html[data-theme] .cm-poker-cards,html[data-theme] .cm-guandan-cards{transform:scale(1.15);transform-origin:center}.cm-poker-cards>span{width:54px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(110deg,#fffdf6,#ecece2)!important;border:1px solid #dce0d4;box-shadow:3px 6px 10px #0d223b55!important;font-size:17px}.cm-poker-cards>span em{font-size:34px;margin-top:0;font-style:normal}.cm-guandan-cards>span:nth-child(1),.cm-guandan-cards>span:nth-child(2){color:#b14647!important}.cm-guandan-cards>span:nth-child(3){color:#19253a!important}
+html[data-theme] .cm-game-visual small{display:none}
+html[data-theme] .cm-account-section{display:block;border:0;margin:24px 0 0;padding:0}.cm-account-copy{display:none}.cm-acu-panel{border-radius:20px;padding:26px}.cm-acu-heading{margin-bottom:20px}.cm-acu-title{font-size:18px}.cm-acu-tagline{font-size:12px}.cm-platform-login{padding:0!important;border:0!important;background:transparent!important}.cm-platform-login>strong{font-size:22px;line-height:1.4}.cm-platform-login p{font-size:13px;line-height:1.8;margin:16px 0;color:var(--cm-muted)}.cm-platform-link-line{display:none}.cm-platform-login .cm-primary-button{display:inline-flex;gap:10px;padding:12px 16px;border-radius:10px;font-size:13px}
+/* Keep live table geometry; split the controls from the felt like the original design. */
+html[data-theme] .wt-game-workspace>.cm-game-screen{height:calc(100dvh - 80px);min-height:820px;padding:28px;gap:22px;max-width:1440px;margin:auto;overflow:visible;background:var(--cm-bg)}
+html[data-theme] .wt-game-workspace .cm-game-toolbar{background:transparent;border:0;border-radius:0;width:100%;padding:0;justify-content:flex-start;gap:10px;backdrop-filter:none;min-height:64px}
+html[data-theme] .cm-game-title{font-size:23px;letter-spacing:-.02em;margin-right:12px}.cm-game-title>span{display:none}.cm-toolbar-meta{font-family:inherit;font-size:11px;line-height:1.6}.cm-toolbar-button{font-size:12px!important;min-height:42px;padding:0 14px;border-radius:10px}.cm-game-toolbar .cm-toolbar-button{background:var(--cm-surface);color:var(--cm-text);border:1px solid var(--cm-line)}
+html[data-theme] .cm-game-controls{background:var(--cm-surface);padding:20px;border:1px solid var(--cm-line);border-radius:20px;gap:12px;max-width:none;color:var(--cm-text)}
+html[data-theme] .cm-game-stage{padding:12px 14px;min-height:400px;width:100%;border-radius:26px;background:linear-gradient(110deg,#1b3543,#112d3b);overflow:hidden}
+html[data-theme] .felt-ring{background:radial-gradient(ellipse at 35% 30%,#3c7579,#225458 75%,#23484f)!important;box-shadow:0 0 0 9px #526f70,0 0 0 11px #6f8581,0 18px 28px #061b2b66,inset 0 0 0 3px #163e4d55!important}
+html[data-theme] .felt-ring::before{border-color:#ffffff1c!important;inset:14px}
+html[data-theme] .cm-game-screen .felt-ring{--game-muted:#c6d8da;--game-subtle:#a7c5cb}
+html[data-theme] .cm-game-screen .felt-ring [style*="var(--color-panel)"]{color:var(--cm-text)}
+html[data-theme] .tile-face{background:linear-gradient(110deg,#fffef7,#efeee4);border-color:#c4d4ce;box-shadow:1px 3px 0 #a4c4ba,2px 6px 8px #0a223b33}
+html[data-theme] .tile-sel{box-shadow:0 0 0 2px #ff9d82,1px 5px 0 #a4c4ba,0 8px 12px #11253a33}
+html[data-theme] .cm-deal-button{background:#ff9d82;color:#19253a;border-radius:10px;box-shadow:none;min-height:46px}
+html[data-theme] .cm-room-shell{min-height:calc(100dvh - 80px);padding:32px;overflow:visible}.cm-room-panel{border-radius:20px;padding:26px}.cm-room-subtitle{font-size:13px;line-height:1.8}.cm-room-form{width:100%;max-width:1000px;gap:24px;flex:none}.cm-room-header{width:100%;max-width:1000px}.cm-room-panel label{font-size:12px}.cm-room-panel p{font-size:12px}.cm-room-panel input{min-height:46px;font-size:14px}.cm-stake-options button{font-size:11px;min-height:42px;border-radius:10px}.cm-fair-play-note{font-size:12px}.cm-room-panel>.cm-primary-button{min-height:46px;font-size:14px;border-radius:10px}
+.wt-game-layout :focus-visible{outline:3px solid var(--cm-blue);outline-offset:3px}
+html[data-motion="reduce"] *,html[data-motion="reduce"] *:before,html[data-motion="reduce"] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:1180px){.wt-game-header{grid-template-columns:190px minmax(0,1fr) auto;padding:0 24px;gap:12px}html[data-theme] .cm-lounge-main{padding:28px}html[data-theme] .cm-lounge-hero{grid-template-columns:minmax(0,1fr) 230px;padding:28px}.cm-hero-art .cm-game-visual{height:170px}html[data-theme] .cm-game-row{grid-template-columns:240px minmax(0,1fr);padding:20px;gap:16px 22px}.cm-mahjong-tiles span{width:32px!important;height:54px!important;font-size:20px!important}}
+@media(max-width:920px){.wt-game-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:112px minmax(0,1fr)}.wt-game-header{grid-template-columns:1fr auto;grid-template-rows:48px 32px;padding:12px 20px;gap:8px}.wt-game-header .cm-brand{grid-column:1;grid-row:1}.wt-game-header .cm-brand strong{font-size:20px}.wt-menu-toggle{display:block;grid-column:2;grid-row:1;min-height:38px}.wt-game-breadcrumb{display:none}.wt-game-header-actions{grid-column:1/-1;grid-row:2;justify-content:flex-start;font-size:11px}.wt-game-navigation{display:none;position:absolute;left:0;top:112px;bottom:0;width:min(300px,85vw);z-index:60;padding:24px;overflow:auto}.is-menu-open .wt-game-navigation{display:flex}.wt-game-scrim{display:block;position:absolute;inset:112px 0 0;background:#07142666;border:0;z-index:55}.wt-game-workspace{grid-column:1}.wt-game-workspace>.cm-game-screen{height:calc(100dvh - 112px)!important;min-height:760px!important;padding:24px!important}.wt-game-header-actions .cm-language-button{min-height:30px;height:30px}.wt-game-header-actions .cm-theme-button{font-size:11px!important;min-height:30px;height:30px}.wt-game-layout .cm-brand small{display:none}}
+@media(max-width:680px){html[data-theme] .cm-lounge-main{padding:20px}html[data-theme] .cm-lounge-hero{display:flex;flex-direction:column;gap:24px;padding:26px;border-radius:22px;align-items:stretch}html[data-theme] .cm-hero-copy h1{font-size:30px;margin:14px 0}.cm-hero-copy .cm-hero-accent{font-size:22px!important}.cm-hero-art .cm-game-visual{height:170px;width:100%}html[data-theme] .cm-trust-grid{grid-template-columns:1fr;gap:20px;margin:20px 0}.cm-trust-grid article{padding:22px!important}html[data-theme] .cm-section-heading{display:block;margin-bottom:20px}.cm-section-heading p{margin-top:12px}.cm-section-heading h2{font-size:23px!important}html[data-theme] .cm-game-row{display:flex;flex-direction:column;gap:20px;padding:20px;border-radius:20px;align-items:stretch}html[data-theme] .cm-game-row .cm-game-visual{height:170px;width:100%}html[data-theme] .cm-game-copy{align-self:stretch}.cm-game-copy h3{font-size:24px!important;margin-bottom:10px}.cm-game-copy p{font-size:13px!important}.cm-game-copy>div span{font-size:11px!important}html[data-theme] .cm-game-actions{display:flex;flex-direction:column;max-width:none;width:100%;gap:10px}.cm-game-actions button{min-height:46px;font-size:13px}html[data-theme] .cm-mahjong-tiles{gap:10px}.cm-mahjong-tiles span{width:38px!important;height:62px!important;font-size:23px!important}.cm-acu-panel{padding:22px}.wt-game-workspace>.cm-game-screen{padding:16px!important;gap:16px!important;min-height:720px!important}.cm-game-toolbar{gap:7px!important}.cm-game-title{font-size:20px!important}.cm-toolbar-meta{margin-right:0;font-size:10px!important}.cm-toolbar-button{padding:0 10px;min-height:38px;font-size:11px!important}html[data-theme] .cm-game-stage{padding:10px;min-height:300px;border-radius:20px}html[data-theme] .cm-game-controls{padding:14px;border-radius:18px}html[data-theme] .cm-room-shell{padding:20px;min-height:calc(100dvh - 112px)}.cm-room-header-actions{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:170px}.cm-room-brand h1{font-size:17px}.cm-room-subtitle{font-size:12px}.cm-room-panel{padding:20px}.cm-room-form{gap:20px}}
+html[data-theme] .cm-trust-grid{border:0;padding:0}
+html[data-theme] .cm-game-screen{min-height:0!important}
+@media(min-width:921px) and (max-height:850px){html[data-theme] .wt-game-workspace>.cm-game-screen{min-height:0;height:calc(100dvh - 80px);padding:20px;gap:14px}html[data-theme] .cm-game-toolbar{min-height:44px}html[data-theme] .cm-game-stage{min-height:260px}html[data-theme] .cm-game-controls{padding:14px;gap:8px}}
+@media(max-width:680px){html[data-theme] .wt-game-workspace>.cm-game-screen{min-height:0!important;height:calc(100dvh - 112px)!important}html[data-theme] .cm-game-stage{min-height:230px}.cm-toolbar-meta{flex-basis:calc(100% - 100px)}}
+.cm-poker-seat:not(.is-you) .wt-playing-card{width:36px!important;height:50px!important}
+html[data-theme] .wt-strength-hud{border-color:var(--cm-line);padding:10px 14px;font-size:12px;color:var(--cm-text)}
+html[data-theme] .wt-strength-hud [class*="text-gold-"],html[data-theme] .wt-strength-hud [class*="text-emerald-"]{color:var(--cm-text)!important}
+@media(max-width:680px){.cm-poker-seat:not(.is-you) .wt-playing-card{width:26px!important;height:36px!important}.cm-poker-seat .text-xs{font-size:10px}.cm-poker-seat [class*="w-8"]{width:22px;height:22px}.cm-poker-seat .wt-playing-card{width:40px!important;height:56px!important}.wt-strength-hud{gap:6px;font-size:10px!important;max-width:100%;flex-wrap:wrap;justify-content:center}}
+html[data-theme] .cm-game-stage{--game-muted:#c6d8da;--game-subtle:#abc2ca}
+html[data-theme] .cm-game-stage [style*="var(--color-panel)"]{--game-muted:var(--cm-muted);--game-subtle:var(--cm-muted);color:var(--cm-text)}
+html[data-theme] .cm-game-controls [class*="bg-white/"]{background:var(--cm-surface-2)!important;color:var(--cm-text)!important}
+html[data-theme] .cm-game-stage .pot-pulse{color:#ffb29b;--game-muted:#c6d8da}
+html[data-theme] .cm-game-stage .pot-pulse [class*="text-gold-"]{color:#ffb29b!important}
+html[data-theme] .cm-game-stage [class*="text-emerald-"]{color:#c6d8da!important}
+html[data-theme] .cm-game-stage [class*="text-emerald-300"],html[data-theme] .cm-game-stage [class*="text-amber-"],html[data-theme] .cm-game-stage [class*="text-gold-"]{color:#ffb29b!important}
+html[data-theme] .cm-game-controls button.bg-rose-700,html[data-theme] .cm-game-controls button.bg-sky-700,html[data-theme] .cm-game-controls button.bg-felt-600{color:#fff!important}
+/* Labels remain readable when the fixed rule-engine canvas scales down. */
+.cm-scaled-board .cm-mahjong-nameplate{display:none}
+.cm-mahjong-seat-label{position:absolute;z-index:12;max-width:150px}
+.cm-mahjong-seat-label.is-seat-0{left:50%;bottom:4px;transform:translateX(-50%)}
+.cm-mahjong-seat-label.is-seat-2{left:50%;top:4px;transform:translateX(-50%)}
+.cm-mahjong-seat-label.is-seat-1{right:2px;top:50%;transform:translateY(-50%)}
+.cm-mahjong-seat-label.is-seat-3{left:2px;top:50%;transform:translateY(-50%)}
+.cm-mahjong-seat-label .cm-mahjong-nameplate{padding:8px 10px;border-color:var(--cm-line);border-radius:12px;background:var(--cm-surface)!important;color:var(--cm-text);--game-muted:var(--cm-muted)}
+.cm-mahjong-seat-label [class*="text-[11px]"]{font-size:13px!important;line-height:1.3}
+@media(max-width:680px){.cm-mahjong-seat-label{max-width:100px}.cm-mahjong-seat-label .cm-mahjong-nameplate{padding:5px 7px;gap:5px}.cm-mahjong-seat-label [class*="text-[11px]"]{font-size:11px!important}}
+
+/* Same warm-paper and forest palette as the platform; keep cards on dark felt. */
+html[data-theme="light"] {
+  --cm-bg:#f5f3ed; --cm-surface:#fffdf8; --cm-surface-2:#edf1ea;
+  --cm-text:#182d26; --cm-muted:#4e6258; --cm-line:#ccd5ca; --cm-line-strong:#738779;
+  --cm-accent:#205941; --cm-accent-ink:#fffdf8; --cm-blue:#27634c; --cm-orange:#91502e;
+  --color-panel:var(--cm-surface); --color-carpet:var(--cm-bg);
+  --color-gold-300:#205941; --color-gold-400:#205941; --color-gold-500:#205941;
+  color-scheme:light;
+}
+html[data-theme="dark"] {
+  --cm-bg:#131d19; --cm-surface:#1c2a24; --cm-surface-2:#283a30;
+  --cm-text:#edf3e9; --cm-muted:#b7c9bd; --cm-line:#42594c; --cm-line-strong:#819b89;
+  --cm-accent:#cde1bc; --cm-accent-ink:#173227; --cm-blue:#b4d8bc; --cm-orange:#f3b590;
+  --color-panel:var(--cm-surface); --color-carpet:var(--cm-bg);
+  --color-gold-300:#d5e8c4; --color-gold-400:#d5e8c4; --color-gold-500:#cde1bc;
+  color-scheme:dark;
+}
+html[data-theme] .cm-lounge-hero,html[data-theme] .cm-game-stage {
+  background:linear-gradient(135deg,#18372d,#25483a);
+}
+html[data-theme] .cm-hero-copy h1 {font-size:clamp(32px,4.2vw,58px);line-height:1.16}
+html[data-theme] .cm-lounge-hero .cm-hero-accent {color:#d5e8c4!important}
+html[data-theme] .cm-lounge-hero .cm-hero-copy>p,html[data-theme] .cm-lounge-hero .cm-kicker {color:#e0ebe3!important}
+html[data-theme] .cm-primary-button {background:#cde1bc!important;color:#173227!important}
+html[data-theme] .cm-primary-button:hover:not(:disabled) {background:#bcd6a8!important}
+html[data-theme] .cm-game-stage {--game-muted:#e0ebe3;--game-subtle:#c6d9cb}
+html[data-theme] .cm-game-stage [class*="text-emerald-"] {color:#e0ebe3!important}
+html[data-theme] .cm-game-stage [class*="text-emerald-300"],
+html[data-theme] .cm-game-stage [class*="text-amber-"],
+html[data-theme] .cm-game-stage [class*="text-gold-"] {color:#d5e8c4!important}
+html[data-theme] .cm-game-stage .cm-mahjong-nameplate [class*="text-gold-"] {color:var(--cm-accent)!important}
+html[data-theme] .cm-room-panel :is(input,select) {background:var(--cm-surface-2);color:var(--cm-text);border-color:var(--cm-line-strong)}
+html[data-theme] :focus-visible {outline:3px solid var(--cm-blue);outline-offset:3px}
+@media(max-width:680px) {
+  html[data-theme] .cm-room-panel :is(input,select) {font-size:16px;min-height:44px}
+  html[data-theme] .cm-game-actions button {min-height:44px}
+}
+
+html[data-theme] .cm-game-screen.cm-poker-screen {
+  height: auto !important;
+}
+.cm-poker-screen .cm-game-toolbar { flex-wrap: wrap }
+.cm-poker-screen .cm-game-controls { width: 100%; min-width: 0 }
+.cm-poker-settlement { width: 100%; max-width: 42rem; margin-inline: auto }
+.cm-poker-table {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-areas: "a b c" "board board board" "d hero e";
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 20px);
+  width: min(100%, 56rem);
+  padding: clamp(4px, 2vw, 24px);
+  container-type: inline-size;
+}
+.cm-poker-table .felt-ring { inset: 10% 1%; z-index: -1 }
+.cm-poker-center { grid-area: board; min-width: 0; padding-block: 6px }
+.cm-poker-board {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(4px, 1.1cqw, 10px);
+  min-height: calc(clamp(34px, 14cqw, 66px) * 1.4);
+}
+.cm-poker-board .wt-playing-card {
+  width: clamp(34px, 14cqw, 66px) !important;
+  height: auto !important;
+  aspect-ratio: 5 / 7;
+}
+.cm-poker-seat { min-width: 0; align-self: end }
+.cm-poker-seat[data-seat="4"] { grid-area: a }
+.cm-poker-seat[data-seat="3"] { grid-area: b }
+.cm-poker-seat[data-seat="2"] { grid-area: c }
+.cm-poker-seat[data-seat="5"] { grid-area: d }
+.cm-poker-seat[data-seat="0"] { grid-area: hero }
+.cm-poker-seat[data-seat="1"] { grid-area: e }
+.cm-poker-hole { min-height: 36px }
+.cm-poker-seat.is-folded .cm-poker-hole { opacity: .45 }
+.cm-poker-seat .cm-poker-nameplate { max-width: 100%; overflow-wrap: anywhere }
+.cm-poker-seat .cm-poker-nameplate > :first-child { flex-shrink: 0 }
+html[data-theme] .cm-poker-nameplate [class*="text-gold-300"] { color: var(--cm-text) !important }
+.cm-poker-bet {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  color: #f3e3b8;
+  font-size: 12px;
+  font-weight: 700;
+}
+@media (max-width: 680px) {
+  .cm-poker-seat .cm-poker-nameplate { padding: 4px 6px; gap: 4px }
+  .cm-poker-seat .cm-poker-nameplate > :first-child { display: none }
+}
+
+html[data-theme] .cm-poker-screen .cm-game-stage { min-height: 0 }
+@media (min-width: 681px) {
+  .cm-poker-table { padding: 12px 20px; gap: 12px }
+  .cm-poker-board { min-height: 76px }
+  .cm-poker-board .wt-playing-card { width: 54px !important }
+}
+html[data-theme="light"] .cm-poker-nameplate .text-sky-200 { color: #174d64 !important }
+html[data-theme="light"] .cm-poker-nameplate .text-rose-200 { color: #7f2445 !important }
+
+.wt-menu-icon{display:flex;flex-direction:column;justify-content:center;gap:4px;width:20px;height:22px;flex-shrink:0}
+.wt-menu-icon span{display:block;width:20px;height:2px;border-radius:2px;background:currentColor}
+@media(max-width:920px){
+  html[data-theme] .wt-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:108px;min-height:46px;padding:0 14px;border:1px solid #183d30;border-radius:12px;background:#183d30;color:#fff;font-size:14px;font-weight:700;box-shadow:0 3px 10px #183d3020;white-space:nowrap}
+  html[data-theme="dark"] .wt-menu-toggle{background:#d5e8c4;color:#18372d;border-color:#d5e8c4}
+  .wt-menu-toggle:focus-visible{outline:3px solid #ef896c;outline-offset:3px}
+  .wt-menu-toggle[aria-expanded="true"] .wt-menu-icon span:first-child{transform:translateY(6px) rotate(45deg)}
+  .wt-menu-toggle[aria-expanded="true"] .wt-menu-icon span:nth-child(2){opacity:0}
+  .wt-menu-toggle[aria-expanded="true"] .wt-menu-icon span:last-child{transform:translateY(-6px) rotate(-45deg)}
+}
