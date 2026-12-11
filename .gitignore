@@ -20,3 +20,8 @@ __pycache__/
 # Cloudflare local runtime and generated assets
 .wrangler/
 deploy/cloudflare/public/
+*.key
+*.pem
+credentials*
+*.sqlite
+*.db
