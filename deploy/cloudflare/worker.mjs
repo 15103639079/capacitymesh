@@ -1,3 +1,5 @@
+import { accessAccount, expireHosted, hostedRouting, publicCapacity } from './hosted-routing.mjs';
+import { operations } from './operations.mjs';
 import { runModelTrial } from './model-trial.mjs';
 import { liveCatalog, refreshCatalog } from './live-catalog.mjs';
 import { allowedEmail } from './access.mjs';
@@ -22,10 +24,14 @@ async function account(request, db, env) {
 }
 
 export default {
-  async scheduled(event, env) { await refreshCatalog(env); },
+  async scheduled(event, env) { await Promise.all([refreshCatalog(env),expireHosted(env.DB)]); },
   async fetch(request, env) {
     const url = new URL(request.url);
     const { pathname } = url;
+    if (request.method==='GET' && pathname==='/api/capacity-summary') {
+      try { return respond(await publicCapacity(env)); }
+      catch { return error(503,'CAPACITY_UNAVAILABLE','容量快照暂不可用'); }
+    }
     if (request.method === 'GET' && pathname === '/api/rates') return respond(await liveCatalog(env));
     if (request.method === 'POST' && pathname === '/api/models/trial') {
       try {
@@ -33,11 +39,30 @@ export default {
         return await runModelTrial(request, env, respond, error);
       } catch { return error(503,'MODEL_TRIAL_UNAVAILABLE','模型试跑暂不可用'); }
     }
+    if (/^\/api\/operations(?:\/(?:managers|tasks|grant|claim|approve|budget))?$/.test(pathname)) {
+      try {
+        const user = await account(request, env.DB, env);
+        return user ? await operations(request, env.DB, user, respond, error) : error(401,'AUTH_REQUIRED','请先登录');
+      } catch (cause) {
+        console.error('operations handler failed', cause?.name);
+        return error(503,'OPERATIONS_UNAVAILABLE','运营服务暂不可用');
+      }
+    }
+    if (/^\/api\/(?:credentials(?:\/review|\/cred_[\w-]+\/(?:status|approve))?|access-keys(?:\/key_[\w-]+\/revoke)?|pools|reserve-health|inference(?:\/req_[\w-]+)?)$/.test(pathname)
+      || ['/v1/models','/v1/chat/completions','/v1/messages'].includes(pathname)) {
+      try {
+        const user = pathname.startsWith('/v1/') ? await accessAccount(request,env) : await account(request,env.DB,env);
+        return user ? await hostedRouting(request,env,user,respond,error) : error(401,'AUTH_REQUIRED','请先登录或提供有效调用密钥');
+      } catch (cause) {
+        console.error('hosted routing failed',cause?.name);
+        return error(503,'ROUTING_UNAVAILABLE','托管调度暂不可用，请稍后重试');
+      }
+    }
     if (pathname === '/ws') {
       if (request.headers.get('Origin') !== url.origin) return error(403, 'ORIGIN_DENIED', '仅允许本站连接');
       try {
         const user = await account(request, env.DB, env);
-        if (env.BETA_MODE === 'closed' && !user?.uid) return error(401, 'AUTH_REQUIRED', '内测联机需要登录指定账号');
+        if (!user?.uid) return error(401, 'AUTH_REQUIRED', '请登录后参加联机游戏');
         const headers = new Headers(request.headers);
         headers.delete('Cookie');
         headers.set('X-Verified-Uid',user?.uid || '');
@@ -96,10 +121,10 @@ export default {
                    COALESCE(SUM(credits), 0) AS balance,
                    COALESCE(SUM(CASE WHEN kind IN ('credit', 'signup_grant', 'pilot_credit') AND credits > 0 THEN credits ELSE 0 END), 0) AS earned,
                    COALESCE(SUM(CASE WHEN kind = 'credit' AND credits > 0 THEN credits ELSE 0 END), 0) AS verified_earned,
-                   COALESCE(SUM(CASE WHEN kind IN ('signup_grant', 'pilot_credit') AND credits > 0 THEN credits ELSE 0 END), 0) AS promotional,
+                   COALESCE(SUM(CASE WHEN kind IN ('signup_grant', 'pilot_credit','operations_budget') AND credits > 0 THEN credits ELSE 0 END), 0) AS promotional,
                    COALESCE(-SUM(CASE WHEN kind = 'debit' AND credits < 0 THEN credits ELSE 0 END), 0) AS spent,
-                   COALESCE(-SUM(CASE WHEN kind = 'transfer_out' AND credits < 0 THEN credits ELSE 0 END), 0) AS transferred_out,
-                   COALESCE(SUM(CASE WHEN kind = 'transfer_in' AND credits > 0 THEN credits ELSE 0 END), 0) AS transferred_in,
+                   COALESCE(-SUM(CASE WHEN kind IN ('transfer_out','operations_out') AND credits < 0 THEN credits ELSE 0 END), 0) AS transferred_out,
+                   COALESCE(SUM(CASE WHEN kind IN ('transfer_in','operations_in') AND credits > 0 THEN credits ELSE 0 END), 0) AS transferred_in,
                    COALESCE(-SUM(CASE WHEN kind IN ('hold', 'release') THEN credits ELSE 0 END), 0) AS reserved
                FROM ledger_entries WHERE user_id = ?`).bind(user.id),
         env.DB.prepare(`SELECT ledger_entries.id, ledger_entries.pool, ledger_entries.kind, ledger_entries.credits,
@@ -107,8 +132,8 @@ export default {
                    COALESCE(receipts.input_tokens, 0) AS input_tokens,
                    COALESCE(receipts.output_tokens, 0) AS output_tokens,
                    COALESCE(receipts.input_tokens + receipts.output_tokens, 0) AS tokens,
-                   transfers.id AS transfer_id,
-                   transfers.memo AS transfer_memo,
+                   COALESCE(transfers.id,rewards.id) AS transfer_id,
+                   COALESCE(transfers.memo,rewards.memo) AS transfer_memo,
                    transfers.tx_hash AS transfer_hash,
                    transfers.previous_hash AS transfer_previous_hash,
                    sender.public_uid AS transfer_sender_uid,
@@ -120,8 +145,10 @@ export default {
             LEFT JOIN user_transfers transfers
                 ON transfers.sender_entry_id = ledger_entries.id
                 OR transfers.recipient_entry_id = ledger_entries.id
-            LEFT JOIN users sender ON sender.id = transfers.sender_id
-            LEFT JOIN users recipient ON recipient.id = transfers.recipient_id
+            LEFT JOIN operations_rewards rewards ON ledger_entries.kind IN ('operations_in','operations_out')
+              AND rewards.id=substr(ledger_entries.id,1,36)
+            LEFT JOIN users sender ON sender.id = COALESCE(transfers.sender_id,rewards.treasury_id)
+            LEFT JOIN users recipient ON recipient.id = COALESCE(transfers.recipient_id,rewards.recipient_id)
             WHERE ledger_entries.user_id = ?
             ORDER BY ledger_entries.created_at DESC LIMIT 200`).bind(user.id),
       ]);

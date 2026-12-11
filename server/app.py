@@ -40,7 +40,6 @@ RETENTION_CLEANUP_INTERVAL = 60 * 60
 RATE_VERSION = "2026-09-20-settlement-aligned"
 FREE_TIER_EARN_NUMERATOR = 1
 FREE_TIER_EARN_DENOMINATOR = 5
-FREE_TIER_DAILY_CALL_LIMIT = 20
 PRO_LIST_PRICE_USD_CENTS = 2000
 PRO_OFFER_PRICE_USD_CENTS = 800
 STRIPE_SECRET_KEY = os.environ.get("CAPACITYMESH_STRIPE_SECRET_KEY", "").strip()
@@ -1270,7 +1269,6 @@ class CapacityMeshApp(object):
         if plan == "free-tier":
             if not self.is_pro(user):
                 raise ApiError(403, "PRO_REQUIRED", "接入免费额度模型池需要有效的 CapacityMesh Pro 会员")
-            daily_cap = min(daily_cap, 1000000)
         if start < 0 or start > 1439 or end < 0 or end > 1439 or offset < -720 or offset > 840:
             raise ApiError(400, "INVALID_SCHEDULE", "共享时间配置无效")
         if daily_cap < 1 or daily_cap > 100000000:
@@ -1772,17 +1770,6 @@ class CapacityMeshApp(object):
             for row in rows:
                 day, minute = local_clock(row["timezone_offset"], timezone_name=row["timezone_name"])
                 used = row["used_tokens"] if row["used_date"] == day else 0
-                if row["plan"] == "free-tier":
-                    completed_calls = connection.execute(
-                        "SELECT COUNT(*) FROM receipts WHERE node_id = ? AND created_at >= ?",
-                        (row["node_id"], now() - 86400),
-                    ).fetchone()[0]
-                    running_calls = connection.execute(
-                        "SELECT COUNT(*) FROM inference_requests WHERE node_id = ? AND status = 'running'",
-                        (row["node_id"],),
-                    ).fetchone()[0]
-                    if completed_calls + running_calls >= FREE_TIER_DAILY_CALL_LIMIT:
-                        continue
                 if row["sharing_mode"] == "exclusive":
                     busy = connection.execute(
                         "SELECT 1 FROM inference_requests WHERE node_id = ? AND status = 'running' LIMIT 1",

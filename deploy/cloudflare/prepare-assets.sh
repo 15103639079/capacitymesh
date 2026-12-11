@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 game=${GAME_WEB:-"$HOME/Desktop/game-lounge/mahjong/web"}
+npm --prefix "$game" run build
 test -s "$game/dist/index.html"
 output=deploy/cloudflare/public
 mkdir -p "$output/game"

@@ -42,6 +42,11 @@ export async function liveCatalog(env) {
     const row=await env.DB?.prepare('SELECT payload, synced_at FROM model_catalog_cache WHERE id=?').bind(key).first();
     if(row) {
       const result=JSON.parse(row.payload);
+      result.rates=baseline.rates;
+      for (const [provider,models] of Object.entries(baseline.hosted_models)) {
+        const published=new Set(models.map(model=>model.api_model));
+        result.hosted_models[provider]=[...models,...(result.hosted_models[provider]||[]).filter(model=>!published.has(model.api_model))];
+      }
       if(Date.now()/1000-row.synced_at>43200) result.live_sync.status='stale';
       return result;
     }

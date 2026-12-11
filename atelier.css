@@ -507,3 +507,123 @@ html[data-theme] .ledger-balance-line small{font-size:32px;color:#fff}
 html[data-theme] .acu-account-card>p{margin:0;font-size:12px;line-height:1.8}
 html[data-theme] .acu-account-tags{display:flex;gap:12px;flex-wrap:wrap}
 html[data-theme] #contribution-form{background:transparent;border:0;padding:0;box-shadow:none}
+
+/* Quiet reading palette and a clearer hierarchy across the workspace. */
+html[data-theme="light"] {
+  --bg:#f5f3ed; --surface:#fffdf8; --surface-2:#edf1ea;
+  --ink:#182d26; --muted:#4e6258; --line:#ccd5ca; --input-bg:#f8f9f4;
+  --lime:#205941; --lime-dark:#174530; --orange:#91502e;
+  --blue:#27634c; --soft-accent:#e6efe3;
+  --wt-hero:#18372d; --wt-accent:#cde1bc; --wt-accent-ink:#173227;
+  color-scheme:light;
+}
+html[data-theme="dark"] {
+  --bg:#131d19; --surface:#1c2a24; --surface-2:#283a30;
+  --ink:#edf3e9; --muted:#b7c9bd; --line:#42594c; --input-bg:#17251e;
+  --lime:#cde1bc; --lime-dark:#b7d2a3; --orange:#f3b590;
+  --blue:#b4d8bc; --soft-accent:#2d4436;
+  --wt-hero:#18372d; --wt-accent:#cde1bc; --wt-accent-ink:#173227;
+  color-scheme:dark;
+}
+body { font-size:15px; line-height:1.65 }
+html[data-theme] .intro-row {
+  background:linear-gradient(135deg,#18372d,#25483a);
+  padding:clamp(24px,4vw,54px);
+}
+html[data-theme] .intro-row h1 {
+  font-size:clamp(34px,4.4vw,64px); line-height:1.14; letter-spacing:-.045em;
+  font-weight:750; overflow-wrap:anywhere;
+}
+html[data-theme] .intro-row h1 em { color:#d5e8c4 }
+html[data-theme] .intro-row h1 { text-wrap: balance }
+html[data-theme] .intro-row .intro-copy { color:#e0ebe3; font-size:15px; line-height:1.8 }
+html[data-theme] .intro-row .section-kicker { color:#e6efdb; background:#ffffff14 }
+html[data-theme] .brand-insight { background:#ffffff09; border-color:#ffffff29 }
+html[data-theme] .brand-insight p { color:#e0ebe3 }
+html[data-theme] .intro-row .button-outline { border-color:#94aa99; color:#f5f9f3 }
+html[data-theme] .intro-row .button-outline:hover { background:#ffffff18 }
+html[data-theme] .section-heading h2,html[data-theme] .empty-view h2 {
+  color:var(--ink); font-size:clamp(26px,3vw,40px); line-height:1.24;
+  letter-spacing:-.035em; text-wrap:balance;
+}
+html[data-theme] .section-heading.compact h2 { font-size:clamp(20px,2.2vw,28px) }
+html[data-theme] .section-heading p:not(.section-kicker) { color:var(--muted); line-height:1.75 }
+html[data-theme] .auth-brand,html[data-theme] .acu-account-card { background:var(--wt-hero) }
+html[data-theme] .nav-item.active { background:var(--soft-accent); color:var(--ink); font-weight:700 }
+html[data-theme] .button-accent { font-weight:700 }
+html[data-theme] .button-accent:hover:not(:disabled) { background:#bcd6a8; color:#173227 }
+html[data-theme] .contribution-group label>span,html[data-theme] .auth-card label>span { font-size:14px }
+html[data-theme] .contribution-group :is(input,select) { font-size:15px!important }
+html[data-theme] .auth-note { color:var(--muted); font-size:13px!important }
+@media(max-width:680px) {
+  html[data-theme] .intro-row h1 { font-size:clamp(30px,8vw,43px); letter-spacing:-.035em }
+  html[data-theme] .intro-row .intro-copy { font-size:14px }
+  html[data-theme] .intro-actions .button { min-height:44px }
+  html[data-theme] .contribution-group :is(input,select),
+  html[data-theme] .auth-card input:not([type=checkbox]) { font-size:16px!important }
+}
+
+html[data-theme] .pro-membership-details {
+  margin-top: 1rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+html[data-theme] .pro-membership-details summary {
+  cursor: pointer;
+  padding-block: .5rem;
+  color: var(--ink);
+}
+html[data-theme] .pro-membership-details ul { padding-inline-start: 1.25rem }
+
+@media (max-width: 680px) {
+  html[data-theme] .pro-membership-card.pro-membership-primary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme] .pro-membership-card :is(.pro-membership-copy,.pro-membership-offer) {
+    grid-column: 1;
+    min-width: 0;
+  }
+  html[data-theme] .pro-membership-card :is(summary,button) { min-height: 44px }
+  html[data-theme] :is(.ledger-table-card,.rate-board,.consumer-api-panel,.transfer-panel,.contribution-group) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  html[data-theme] :is(.ledger-table,.rate-table,.reserve-pool-table,.company-pool-table,.receipt-list,.api-example) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  html[data-theme] :is(.auth-card,.transfer-panel,.consumer-api-panel) :is(button,select,input:not([type=checkbox])) {
+    min-height: 44px;
+  }
+  html[data-theme] :is(.transfer-panel,.consumer-api-panel) :is(input,textarea,select) {
+    max-width: 100%;
+    font-size: 16px;
+  }
+}
+
+/* A labelled, high-contrast mobile navigation entry. */
+.navigation-menu-icon { display:flex; flex-direction:column; justify-content:center; gap:4px; width:20px; height:22px; flex-shrink:0 }
+.navigation-menu-icon span { display:block; width:20px; height:2px; border-radius:2px; background:currentColor }
+@media (max-width:920px) {
+  html[data-theme] .mobile-menu-toggle {
+    display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    width:auto; min-width:108px; height:46px; padding:0 14px; border:1px solid #183d30;
+    border-radius:12px; background:#183d30; color:#fff; font-size:14px; font-weight:700;
+    box-shadow:0 3px 10px #183d3020; white-space:nowrap; cursor:pointer;
+  }
+  html[data-theme="dark"] .mobile-menu-toggle { background:#d5e8c4; color:#18372d; border-color:#d5e8c4 }
+  .mobile-menu-toggle:focus-visible { outline:3px solid #ef896c; outline-offset:3px }
+  .mobile-menu-toggle[aria-expanded="true"] .navigation-menu-icon span:first-child { transform:translateY(6px) rotate(45deg) }
+  .mobile-menu-toggle[aria-expanded="true"] .navigation-menu-icon span:nth-child(2) { opacity:0 }
+  .mobile-menu-toggle[aria-expanded="true"] .navigation-menu-icon span:last-child { transform:translateY(-6px) rotate(-45deg) }
+}
+@media (max-width:920px) {
+  html[data-theme] .sidebar .nav-group { display:flex; flex-direction:column; flex-wrap:nowrap; width:100%; overflow:visible; gap:8px }
+  html[data-theme] .sidebar .nav-item { display:flex; flex:0 0 auto; align-items:center; justify-content:flex-start; gap:12px; width:100%; min-height:48px; padding:12px 14px; text-align:left; white-space:normal }
+  html[data-theme] .sidebar .nav-item span { display:block; font-size:15px; line-height:1.5 }
+  html[data-theme] .sidebar .nav-item svg { display:block; flex-shrink:0; width:20px; height:20px }
+  html[data-theme] .sidebar .nav-label { display:block; margin:0 14px 8px; font-size:12px }
+  html[data-theme] .sidebar .nav-group-bottom { margin-top:24px; margin-bottom:24px }
+  html[data-theme] .sidebar .sidebar-footer { display:block }
+}

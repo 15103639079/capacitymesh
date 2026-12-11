@@ -13,6 +13,10 @@ test('仅有效会话可读取本人持久账本，未迁移写操作被拒绝',
       INSERT INTO ledger_entries(id,user_id,pool,kind,credits,created_at) VALUES ('1','a','acu/universal','credit',900,1),('2','a','acu/universal','debit',-100,2),('3','b','acu/universal','credit',500,1);`);
     sqlite.exec(readFileSync(new URL('./migrations/0002_auth_limits.sql', import.meta.url), 'utf8'));
     sqlite.exec(readFileSync(new URL('./migrations/0003_transfer_guard.sql', import.meta.url), 'utf8'));
+    sqlite.exec(readFileSync(new URL('./migrations/0007_operations.sql', import.meta.url), 'utf8'));
+    for (const migration of ['0010_login_codes.sql', '0011_signup_codes.sql']) {
+      sqlite.exec(readFileSync(new URL('./migrations/'+migration, import.meta.url), 'utf8'));
+    }
     const DB = {
       prepare(sql) {
         const run = (...args) => ({
@@ -60,18 +64,41 @@ test('仅有效会话可读取本人持久账本，未迁移写操作被拒绝',
     assert.equal((await next.json()).previous_hash, transaction.tx_hash);
     sqlite.exec('UPDATE sessions SET expires_at=0');
     assert.equal((await call('/api/auth/me')).status, 401);
+    let code;
+    const LOGIN_EMAIL = {send: async email => { code = email.text.match(/\d{6}/)[0]; }};
     const auth = (action, data, cookie = '', origin = 'https://test.invalid') => worker.fetch(
       new Request('https://test.invalid/api/auth/'+action, {method:'POST',
-        headers:{Origin:origin, 'Content-Type':'application/json', Cookie:cookie}, body:JSON.stringify(data)}), { DB, AUTH_PEPPER: 'local-test-pepper-not-for-production' });
+        headers:{Origin:origin, 'Content-Type':'application/json', Cookie:cookie}, body:JSON.stringify(data)}), { DB, LOGIN_EMAIL, LOGIN_EMAIL_FROM:'login@example.test', LOGIN_EMAIL_OTP:'enabled', BETA_MODE:'open', AUTH_PEPPER: 'local-test-pepper-not-for-production' });
     const credentials = {email:'new@example.test', password:'test-password-123'};
     assert.equal((await auth('register', credentials, '', 'https://elsewhere.invalid')).status, 403);
-    const registration = await auth('register', credentials);
+    sqlite.exec(readFileSync(new URL('./migrations/0004_official_designation.sql', import.meta.url), 'utf8'));
+    sqlite.exec(`INSERT INTO users(id,email,password_hash,created_at) VALUES ('official','1355714980@qq.com','test',1);
+      UPDATE official_designations SET user_id='official',status='active';
+      INSERT INTO ledger_entries VALUES ('official-budget','official','acu/universal','credit',80000000,NULL,NULL,1);`);
+    const start = await auth('register', credentials);
+    assert.equal(start.status, 202);
+    const {challenge} = await start.json();
+    assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM operations_rewards').get().n, 0);
+    assert.equal((await auth('register', {...credentials,challenge,code: code === '000000' ? '000001' : '000000'})).status, 401);
+    const registration = await auth('register', {...credentials,challenge,code});
     assert.equal(registration.status, 201);
     const setCookie = registration.headers.get('Set-Cookie');
     assert.match(setCookie, /Secure; HttpOnly; SameSite=Lax/);
     assert.equal((await auth('register', credentials)).status, 409);
+    const reward = sqlite.prepare('SELECT amount,treasury_id FROM operations_rewards').all();
+    assert.equal(reward.length, 1);
+    assert.equal(reward[0].amount, 80000000);
+    assert.equal(reward[0].treasury_id, 'official');
+    assert.equal(sqlite.prepare("SELECT SUM(credits) AS balance FROM ledger_entries WHERE user_id='official'").get().balance, 0);
+    const unfunded = {...credentials,email:'unfunded@example.test'};
+    const unfundedStart = await auth('register', unfunded);
+    assert.equal(unfundedStart.status, 202);
+    assert.equal((await auth('register', {...unfunded,challenge:(await unfundedStart.json()).challenge,code})).status, 503);
+    assert.equal(sqlite.prepare("SELECT id FROM users WHERE email='unfunded@example.test'").get(), undefined);
     assert.equal((await auth('login', {...credentials, password:'incorrect-password'})).status, 401);
-    const login = await auth('login', credentials, setCookie.split(';')[0]);
+    const loginStart = await auth('login', credentials);
+    assert.equal(loginStart.status, 202);
+    const login = await auth('login', {...credentials,challenge:(await loginStart.json()).challenge,code}, setCookie.split(';')[0]);
     assert.equal(login.status, 200);
     const loginCookie = login.headers.get('Set-Cookie').split(';')[0];
     assert.equal((await call('/api/auth/me','GET',setCookie.split(';')[0].slice(11))).status, 401);

@@ -2081,6 +2081,29 @@
         "composite": 74,
         "method": "market_behavior_v1"
       }
+    },
+    {
+      "provider": "Xiaomi MiMo",
+      "model": "MiMo-V2.6-Pro",
+      "api_model": "mimo-v2.6-pro",
+      "modality": "text",
+      "token_basis": 1000,
+      "base_acu_per_basis": 1100,
+      "acu_per_basis": 1100,
+      "reference_acu_per_basis": 1243,
+      "million_tokens_acu": 1100000,
+      "tokens_per_acu_numerator": 1000,
+      "tokens_per_acu_denominator": 1100,
+      "rate_source": "capability",
+      "capability_tier": "published",
+      "market_profile": {
+        "popularity": 70,
+        "preference": 72,
+        "scarcity": 65,
+        "quality": 94,
+        "composite": 76,
+        "method": "market_behavior_v1"
+      }
     }
   ],
   "media_rates": [
@@ -2672,6 +2695,12 @@
       {
         "name": "MiMo-V2.5",
         "api_model": "mimo-v2.5",
+        "modality": "text",
+        "unit": "token"
+      },
+      {
+        "name": "MiMo-V2.6-Pro",
+        "api_model": "mimo-v2.6-pro",
         "modality": "text",
         "unit": "token"
       }

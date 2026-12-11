@@ -182,6 +182,8 @@ const i18n = {
   }
 };
 
+Object.assign(i18n['zh-CN'], {operationsBudgetType:'官方活动预算',operationsInType:'官方活动奖励',operationsOutType:'官方活动发放'});
+Object.assign(i18n.en, {operationsBudgetType:'Official activity budget',operationsInType:'Activity reward',operationsOutType:'Activity payout'});
 Object.assign(i18n['zh-CN'], { recommendedRoute:'推荐路由',match:'匹配度',remainingQuota:'剩余额度',estimatedCost:'本次预估成本',meetsQuality:'能力满足质量要求',useExpiry:'优先消耗即将重置的额度',lowestCost:'按最低成本排序',estimatedUse:'预计消耗',estimatedSave:'预计比直接使用 GPT-4o 节省',routeReady:'正式接入后，这条策略会在每次调用前自动执行。',settingOn:'规则已开启',settingOff:'规则已关闭',routeGenerated:'已生成省资源路由',equivalentTo:'折合约',modelValue:'的模型调用价值',vsLastWeek:'vs 上周',lastSynced:'最后同步 · 2 分钟前',doingWell:'表现不错',reallocatable:'还有 51.4M token<br />可以被重新分配。',used:'已使用',unallocated:'待分配',availableTokens:'可用 token',reset:'重置' });
 Object.assign(i18n.en, { recommendedRoute:'Recommended route',match:'Match',remainingQuota:'Remaining quota',estimatedCost:'Estimated request cost',meetsQuality:'Capability meets the quality target',useExpiry:'Prioritizing quota that resets soon',lowestCost:'Sorted by lowest cost',estimatedUse:'Estimated usage',estimatedSave:'Estimated saving vs. GPT-4o',routeReady:'After provider integration, this policy will run before every request.',settingOn:'Policy enabled',settingOff:'Policy disabled',routeGenerated:'Efficient route generated',equivalentTo:'Equivalent to',modelValue:'in model usage value',vsLastWeek:'vs last week',lastSynced:'Last synced · 2 min ago',doingWell:'On track',reallocatable:'51.4M tokens remain<br />available for reallocation.',used:'Used',unallocated:'Unallocated',availableTokens:'available tokens',reset:'Resets' });
 Object.assign(i18n['zh-TW'], { equivalentTo:'約等於',modelValue:'的模型使用價值',vsLastWeek:'vs 上週',lastSynced:'最後同步 · 2 分鐘前',doingWell:'表現不錯',reallocatable:'還有 51.4M token<br />可以重新分配。',used:'已使用',unallocated:'待分配',availableTokens:'可用 token',reset:'重置' });
@@ -255,16 +257,16 @@ Object.assign(i18n.fr, {myBankedCredits:'Mes crédits conservés',ledgerTitle:'C
 Object.assign(i18n.es, {myBankedCredits:'Mis créditos guardados',ledgerTitle:'Cada aportación y gasto cuadra.',ledgerCopy:'Solo se abona uso real verificado. El gasto también conserva modelo, tokens y hora.',ledgerIntegrity:'Integridad del registro',localPersistence:'Guardado localmente',totalEarned:'Total ganado',totalSpent:'Total gastado',currentBalance:'Saldo actual',auditTrail:'Rastro de auditoría',allTransactions:'Todas las operaciones',filterTransactions:'Filtrar',filterAll:'Todas',filterEarned:'Ganadas',filterSpent:'Gastadas',transactionId:'Operación',transactionType:'Tipo',transactionTime:'Hora',ledgerEmpty:'Aún no hay operaciones',ledgerEmptyCopy:'Aporta uso verificado o completa una solicitud con ACU.',earnedType:'Aportación ganada',spentType:'Gasto de enrutamiento',payWithCredits:'Ejecutar con ACU',creditsRequired:'ACU necesarios',insufficientCredits:'Saldo ACU insuficiente.',requestPaid:'Solicitud liquidada con ACU'});
 Object.assign(i18n.pt, {myBankedCredits:'Meus créditos guardados',ledgerTitle:'Toda contribuição e gasto pode ser conferido.',ledgerCopy:'Somente uso real verificado recebe crédito. O gasto também registra modelo, tokens e hora.',ledgerIntegrity:'Integridade do registro',localPersistence:'Salvo localmente',totalEarned:'Total ganho',totalSpent:'Total gasto',currentBalance:'Saldo atual',auditTrail:'Trilha de auditoria',allTransactions:'Todas as transações',filterTransactions:'Filtrar',filterAll:'Todas',filterEarned:'Ganhos',filterSpent:'Gastos',transactionId:'Transação',transactionType:'Tipo',transactionTime:'Hora',ledgerEmpty:'Ainda não há transações',ledgerEmptyCopy:'Contribua uso verificado ou conclua uma solicitação com ACU.',earnedType:'Contribuição ganha',spentType:'Gasto de roteamento',payWithCredits:'Executar com ACU',creditsRequired:'ACU necessários',insufficientCredits:'Saldo ACU insuficiente.',requestPaid:'Solicitação liquidada com ACU'});
 Object.assign(i18n.it, {myBankedCredits:'I miei crediti conservati',ledgerTitle:'Ogni contributo e spesa torna.',ledgerCopy:'Solo l’uso reale verificato viene accreditato. Anche la spesa conserva modello, token e ora.',ledgerIntegrity:'Integrità del registro',localPersistence:'Salvato localmente',totalEarned:'Totale guadagnato',totalSpent:'Totale speso',currentBalance:'Saldo attuale',auditTrail:'Traccia di audit',allTransactions:'Tutte le operazioni',filterTransactions:'Filtra',filterAll:'Tutte',filterEarned:'Guadagnate',filterSpent:'Spese',transactionId:'Operazione',transactionType:'Tipo',transactionTime:'Ora',ledgerEmpty:'Ancora nessuna operazione',ledgerEmptyCopy:'Contribuisci uso verificato o completa una richiesta con ACU.',earnedType:'Contributo guadagnato',spentType:'Spesa di instradamento',payWithCredits:'Esegui con ACU',creditsRequired:'ACU necessari',insufficientCredits:'Saldo ACU insufficiente.',requestPaid:'Richiesta regolata con ACU'});
-Object.assign(i18n['zh-CN'], {pageTitle:'weavetoken · AI 容量清算网络',brandCaption:'AI 容量清算网络',heroTitle:'让闲置 AI 容量<br /><em>变成未来调用权。</em>',heroCopy:'在额度失效前承接真实请求，核验后换成不随原周期过期的 ACU，以后由全网容量兑付。',viewReserve:'查看容量储备',networkThesisLabel:'产品定位',networkThesisTitle:'不是又一个 Gateway，而是 AI 容量的清算层。',networkThesisCopy:'Gateway 只决定请求去哪里；weavetoken 还要回答谁贡献了容量、获得多少未来调用权，以及谁来兑付。',reserveTarget:'储备目标 ≥ 120%',verifiedCapacity:'已验证容量',verifiedCapacityCopy:'只对已完成的真实 API 用量入账。',durableRight:'持久调用权',durableRightCopy:'ACU 不随原额度周期过期，不可提现或转售。',capacityBacked:'容量支持兑付',capacityBackedCopy:'优先路由活跃节点，不足时由储备容量或队列承接。',complianceCopy:'weavetoken 只调度明确授权的 API 容量，不绕过供应商的账户、速率、地域或周期限制。ACU 仅支持站内账户转账，不可提现或转售。'});
-Object.assign(i18n['zh-TW'], {pageTitle:'weavetoken · AI 容量清算網路',brandCaption:'AI 容量清算網路',heroTitle:'讓閒置 AI 容量<br /><em>變成未來呼叫權。</em>',heroCopy:'在額度失效前承接真實請求，驗證後換成不隨原週期過期的 ACU，之後由全網容量兌付。',viewReserve:'查看容量儲備',networkThesisLabel:'產品定位',networkThesisTitle:'不是另一個 Gateway，而是 AI 容量的清算層。',networkThesisCopy:'Gateway 只決定請求去哪裡；weavetoken 還記錄誰貢獻、獲得多少未來呼叫權，以及誰來兌付。',reserveTarget:'儲備目標 ≥ 120%',verifiedCapacity:'已驗證容量',verifiedCapacityCopy:'只對已完成的真實 API 用量入帳。',durableRight:'持久呼叫權',durableRightCopy:'ACU 不隨原額度週期過期，不可提現或轉售。',capacityBacked:'容量支持兌付',capacityBackedCopy:'優先路由活躍節點，不足時由儲備或佇列承接。',complianceCopy:'weavetoken 僅調度明確授權的 API 容量，不繞過供應商的帳戶、速率、地區或週期限制。ACU 僅支援站內帳戶轉帳，不可提現或轉售。'});
-Object.assign(i18n.en, {pageTitle:'weavetoken · AI capacity clearing network',brandCaption:'AI capacity clearing network',heroTitle:'Turn idle AI capacity<br /><em>into future inference.</em>',heroCopy:'Serve real requests before capacity expires, convert verified usage into ACU that outlives the original cycle, and redeem it from the network later.',viewReserve:'View capacity reserve',networkThesisLabel:'Product thesis',networkThesisTitle:'Not another gateway—the clearing layer for AI capacity.',networkThesisCopy:'Gateways decide where requests go. weavetoken also records who supplied capacity, what future inference they earned, and how it will be fulfilled.',reserveTarget:'Reserve target ≥ 120%',verifiedCapacity:'Verified capacity',verifiedCapacityCopy:'Credit only completed, verifiable API usage.',durableRight:'Durable inference right',durableRightCopy:'ACU outlives the source cycle and cannot be cashed out or resold.',capacityBacked:'Capacity-backed redemption',capacityBackedCopy:'Use active nodes first, then reserve capacity or a queue.',complianceCopy:'weavetoken routes only explicitly authorized API capacity and never bypasses provider account, rate, region, or cycle limits. ACU supports internal account transfers only and cannot be cashed out or resold.'});
-Object.assign(i18n.ja, {pageTitle:'weavetoken · AI 容量清算ネットワーク',brandCaption:'AI 容量清算ネットワーク',heroTitle:'余剩 AI 容量を<br /><em>将来の推論へ。</em>',heroCopy:'失効前に実リクエストを処理し、検証済み利用を ACU に変え、後でネットワークから利用します。',viewReserve:'容量備蓄を表示',networkThesisLabel:'製品ポジション',networkThesisTitle:'単なる Gateway ではなく、AI 容量の清算層。',networkThesisCopy:'Gateway は行き先を決めます。weavetoken は提供者、獲得した将来利用権、兑付元も記録します。',reserveTarget:'備蓄目標 ≥ 120%',verifiedCapacity:'検証済み容量',verifiedCapacityCopy:'完了した実 API 利用だけを記帳。',durableRight:'持続する推論権',durableRightCopy:'ACU は元周期の後も有効で、現金化・転売不可。',capacityBacked:'容量裏付け兑付',capacityBackedCopy:'稼働ノード、備蓄容量、キューの順で処理。',complianceCopy:'weavetoken は明示許可された API 容量だけを調度し、アカウント、レート、地域、周期制限を回避しません。ACU は譲渡・現金化不可のサービス利用権です。'});
-Object.assign(i18n.ko, {pageTitle:'weavetoken · AI 용량 청산 네트워크',brandCaption:'AI 용량 청산 네트워크',heroTitle:'유휴 AI 용량을<br /><em>미래 추론으로.</em>',heroCopy:'만료 전 실제 요청을 처리하고 검증된 사용량을 ACU로 바꾸어 나중에 네트워크에서 사용합니다.',viewReserve:'용량 준비금 보기',networkThesisLabel:'제품 포지셔닝',networkThesisTitle:'다른 Gateway가 아닌 AI 용량 청산 계층.',networkThesisCopy:'Gateway는 요청 경로를 결정합니다. weavetoken는 공급자, 미래 추론권, 이행 주체까지 기록합니다.',reserveTarget:'준비 목표 ≥ 120%',verifiedCapacity:'검증된 용량',verifiedCapacityCopy:'완료되고 검증된 API 사용량만 적립.',durableRight:'지속 추론권',durableRightCopy:'ACU는 원래 주기 후에도 유효하며 현금화·재판매 불가.',capacityBacked:'용량 기반 이행',capacityBackedCopy:'활성 노드, 예비 용량, 대기열 순으로 처리.',complianceCopy:'weavetoken는 명시적으로 승인된 API 용량만 조정하며 계정, 속도, 지역, 주기 제한을 우회하지 않습니다. ACU는 양도·현금화 불가 서비스 사용권입니다.'});
-Object.assign(i18n.de, {pageTitle:'weavetoken · KI-Kapazitäts-Clearingnetz',brandCaption:'KI-Kapazitäts-Clearingnetz',heroTitle:'Ungenutzte KI-Kapazität wird<br /><em>zu künftiger Inferenz.</em>',heroCopy:'Echte Anfragen vor Ablauf bedienen, verifizierte Nutzung in zyklusunabhängige ACU umwandeln und später aus dem Netz einlösen.',viewReserve:'Kapazitätsreserve ansehen',networkThesisLabel:'Produktpositionierung',networkThesisTitle:'Kein weiteres Gateway, sondern die Clearing-Schicht für KI-Kapazität.',networkThesisCopy:'Gateways bestimmen das Ziel. weavetoken erfasst auch Anbieter, verdiente künftige Inferenz und deren Erfüllung.',reserveTarget:'Reserveziel ≥ 120%',verifiedCapacity:'Verifizierte Kapazität',verifiedCapacityCopy:'Nur abgeschlossene, prüfbare API-Nutzung wird gutgeschrieben.',durableRight:'Dauerhaftes Inferenzrecht',durableRightCopy:'ACU überdauert den Quellzyklus und ist nicht auszahl- oder verkaufbar.',capacityBacked:'Kapazitätsgedeckte Einlösung',capacityBackedCopy:'Zuerst aktive Knoten, dann Reserve oder Warteschlange.',complianceCopy:'weavetoken routet nur ausdrücklich autorisierte API-Kapazität und umgeht keine Konto-, Raten-, Regions- oder Zyklusgrenzen. ACU ist ein nicht übertragbares, nicht auszahlbares Nutzungsrecht.'});
-Object.assign(i18n.fr, {pageTitle:'weavetoken · Réseau de compensation de capacité IA',brandCaption:'Réseau de compensation de capacité IA',heroTitle:'Transformer la capacité IA inactive<br /><em>en inférence future.</em>',heroCopy:'Servir de vraies requêtes avant expiration, convertir l’usage vérifié en ACU indépendantes du cycle, puis les utiliser sur le réseau.',viewReserve:'Voir la réserve de capacité',networkThesisLabel:'Positionnement produit',networkThesisTitle:'Pas une autre Gateway : la couche de compensation de la capacité IA.',networkThesisCopy:'Les passerelles choisissent la destination. weavetoken enregistre aussi qui fournit, quelle inférence future est acquise et comment elle sera honorée.',reserveTarget:'Objectif de réserve ≥ 120%',verifiedCapacity:'Capacité vérifiée',verifiedCapacityCopy:'Seul l’usage API achevé et vérifiable est crédité.',durableRight:'Droit d’inférence durable',durableRightCopy:'Les ACU survivent au cycle source, sans retrait ni revente.',capacityBacked:'Rachat garanti par la capacité',capacityBackedCopy:'Nœuds actifs d’abord, puis réserve ou file d’attente.',complianceCopy:'weavetoken ne route que la capacité API explicitement autorisée et ne contourne aucune limite de compte, débit, région ou cycle. ACU est un droit de service non transférable et non encaissable.'});
-Object.assign(i18n.es, {pageTitle:'weavetoken · Red de compensación de capacidad de IA',brandCaption:'Red de compensación de capacidad de IA',heroTitle:'Convierte capacidad de IA ociosa<br /><em>en inferencia futura.</em>',heroCopy:'Atiende solicitudes reales antes del vencimiento, convierte uso verificado en ACU independientes del ciclo y canjéalas después en la red.',viewReserve:'Ver reserva de capacidad',networkThesisLabel:'Posicionamiento',networkThesisTitle:'No es otra Gateway: es la capa de compensación de capacidad de IA.',networkThesisCopy:'Las pasarelas deciden el destino. weavetoken también registra quién aportó, qué inferencia futura ganó y cómo se cumplirá.',reserveTarget:'Objetivo de reserva ≥ 120%',verifiedCapacity:'Capacidad verificada',verifiedCapacityCopy:'Solo se abona uso API completado y verificable.',durableRight:'Derecho de inferencia duradero',durableRightCopy:'Las ACU sobreviven al ciclo de origen y no se retiran ni revenden.',capacityBacked:'Canje respaldado por capacidad',capacityBackedCopy:'Primero nodos activos; después reserva o cola.',complianceCopy:'weavetoken solo enruta capacidad API autorizada y no elude límites de cuenta, velocidad, región o ciclo. ACU es un derecho de servicio no transferible y no canjeable por dinero.'});
-Object.assign(i18n.pt, {pageTitle:'weavetoken · Rede de compensação de capacidade de IA',brandCaption:'Rede de compensação de capacidade de IA',heroTitle:'Transforme capacidade de IA ociosa<br /><em>em inferência futura.</em>',heroCopy:'Atenda solicitações reais antes do vencimento, converta uso verificado em ACU independentes do ciclo e resgate depois na rede.',viewReserve:'Ver reserva de capacidade',networkThesisLabel:'Posicionamento',networkThesisTitle:'Não é outro Gateway, mas a camada de compensação da capacidade de IA.',networkThesisCopy:'Gateways escolhem o destino. weavetoken também registra quem forneceu, qual inferência futura ganhou e como será cumprida.',reserveTarget:'Meta de reserva ≥ 120%',verifiedCapacity:'Capacidade verificada',verifiedCapacityCopy:'Somente uso de API concluído e verificável recebe crédito.',durableRight:'Direito de inferência durável',durableRightCopy:'ACU sobrevive ao ciclo de origem, sem saque ou revenda.',capacityBacked:'Resgate lastreado em capacidade',capacityBackedCopy:'Primeiro nós ativos; depois reserva ou fila.',complianceCopy:'weavetoken roteia apenas capacidade API autorizada e não contorna limites de conta, taxa, região ou ciclo. ACU é um direito de serviço intransferível e não sacável.'});
-Object.assign(i18n.it, {pageTitle:'weavetoken · Rete di compensazione della capacità IA',brandCaption:'Rete di compensazione della capacità IA',heroTitle:'Trasforma la capacità IA inattiva<br /><em>in inferenza futura.</em>',heroCopy:'Servi richieste reali prima della scadenza, converti l’uso verificato in ACU indipendenti dal ciclo e riscattale poi dalla rete.',viewReserve:'Vedi riserva di capacità',networkThesisLabel:'Posizionamento',networkThesisTitle:'Non un altro Gateway, ma il livello di compensazione della capacità IA.',networkThesisCopy:'I gateway scelgono la destinazione. weavetoken registra anche chi fornisce, quale inferenza futura guadagna e come sarà onorata.',reserveTarget:'Obiettivo riserva ≥ 120%',verifiedCapacity:'Capacità verificata',verifiedCapacityCopy:'Solo l’uso API completato e verificabile viene accreditato.',durableRight:'Diritto di inferenza durevole',durableRightCopy:'ACU supera il ciclo di origine e non è prelevabile o rivendibile.',capacityBacked:'Riscatto coperto da capacità',capacityBackedCopy:'Prima nodi attivi, poi riserva o coda.',complianceCopy:'weavetoken instrada solo capacità API autorizzata e non aggira limiti di account, velocità, regione o ciclo. ACU è un diritto di servizio non trasferibile e non monetizzabile.'});
+Object.assign(i18n['zh-CN'], {pageTitle:'weavetoken · AI 容量清算网络',brandCaption:'AI 容量清算网络',heroTitle:'让 Token 流动，<br /><em>让价值留存。</em>',heroCopy:'让闲置 AI 额度流向有需要的人。经核验的实际用量可换成 ACU，长期留存，也可在平台内流转。',viewReserve:'查看容量储备',networkThesisLabel:'产品定位',networkThesisTitle:'不是又一个 Gateway，而是 AI 容量的清算层。',networkThesisCopy:'Gateway 只决定请求去哪里；weavetoken 还要回答谁贡献了容量、获得多少未来调用权，以及谁来兑付。',reserveTarget:'储备目标 ≥ 120%',verifiedCapacity:'已验证容量',verifiedCapacityCopy:'只对已完成的真实 API 用量入账。',durableRight:'持久调用权',durableRightCopy:'ACU 不随原额度周期过期，不可提现或转售。',capacityBacked:'容量支持兑付',capacityBackedCopy:'优先路由活跃节点，不足时由储备容量或队列承接。',complianceCopy:'weavetoken 只调度明确授权的 API 容量，不绕过供应商的账户、速率、地域或周期限制。ACU 仅支持站内账户转账，不可提现或转售。'});
+Object.assign(i18n['zh-TW'], {pageTitle:'weavetoken · AI 容量清算網路',brandCaption:'AI 容量清算網路',heroTitle:'讓 Token 流動，<br /><em>讓價值留存。</em>',heroCopy:'讓閒置 AI 額度流向有需要的人。經驗證的實際用量可換成 ACU，長期留存，也可在平台內流轉。',viewReserve:'查看容量儲備',networkThesisLabel:'產品定位',networkThesisTitle:'不是另一個 Gateway，而是 AI 容量的清算層。',networkThesisCopy:'Gateway 只決定請求去哪裡；weavetoken 還記錄誰貢獻、獲得多少未來呼叫權，以及誰來兌付。',reserveTarget:'儲備目標 ≥ 120%',verifiedCapacity:'已驗證容量',verifiedCapacityCopy:'只對已完成的真實 API 用量入帳。',durableRight:'持久呼叫權',durableRightCopy:'ACU 不隨原額度週期過期，不可提現或轉售。',capacityBacked:'容量支持兌付',capacityBackedCopy:'優先路由活躍節點，不足時由儲備或佇列承接。',complianceCopy:'weavetoken 僅調度明確授權的 API 容量，不繞過供應商的帳戶、速率、地區或週期限制。ACU 僅支援站內帳戶轉帳，不可提現或轉售。'});
+Object.assign(i18n.en, {pageTitle:'weavetoken · AI capacity clearing network',brandCaption:'AI capacity clearing network',heroTitle:'Keep tokens moving.<br /><em>Keep their value.</em>',heroCopy:'Put unused AI capacity to work. Verified usage earns ACU you can keep and transfer on the platform.',viewReserve:'View capacity reserve',networkThesisLabel:'Product thesis',networkThesisTitle:'Not another gateway—the clearing layer for AI capacity.',networkThesisCopy:'Gateways decide where requests go. weavetoken also records who supplied capacity, what future inference they earned, and how it will be fulfilled.',reserveTarget:'Reserve target ≥ 120%',verifiedCapacity:'Verified capacity',verifiedCapacityCopy:'Credit only completed, verifiable API usage.',durableRight:'Durable inference right',durableRightCopy:'ACU outlives the source cycle and cannot be cashed out or resold.',capacityBacked:'Capacity-backed redemption',capacityBackedCopy:'Use active nodes first, then reserve capacity or a queue.',complianceCopy:'weavetoken routes only explicitly authorized API capacity and never bypasses provider account, rate, region, or cycle limits. ACU supports internal account transfers only and cannot be cashed out or resold.'});
+Object.assign(i18n.ja, {pageTitle:'weavetoken · AI 容量清算ネットワーク',brandCaption:'AI 容量清算ネットワーク',heroTitle:'トークンを巡らせ、<br /><em>価値を残す。</em>',heroCopy:'余った AI 利用枠を必要な人へ。確認済みの使用量は、保有・移転できる ACU に換えられます。',viewReserve:'容量備蓄を表示',networkThesisLabel:'製品ポジション',networkThesisTitle:'単なる Gateway ではなく、AI 容量の清算層。',networkThesisCopy:'Gateway は行き先を決めます。weavetoken は提供者、獲得した将来利用権、兑付元も記録します。',reserveTarget:'備蓄目標 ≥ 120%',verifiedCapacity:'検証済み容量',verifiedCapacityCopy:'完了した実 API 利用だけを記帳。',durableRight:'持続する推論権',durableRightCopy:'ACU は元周期の後も有効で、現金化・転売不可。',capacityBacked:'容量裏付け兑付',capacityBackedCopy:'稼働ノード、備蓄容量、キューの順で処理。',complianceCopy:'weavetoken は明示許可された API 容量だけを調度し、アカウント、レート、地域、周期制限を回避しません。ACU は譲渡・現金化不可のサービス利用権です。'});
+Object.assign(i18n.ko, {pageTitle:'weavetoken · AI 용량 청산 네트워크',brandCaption:'AI 용량 청산 네트워크',heroTitle:'토큰은 흐르게,<br /><em>가치는 오래 남게.</em>',heroCopy:'남는 AI 용량을 필요한 사람에게 연결하세요. 검증된 사용량은 보유하고 이전할 수 있는 ACU로 전환됩니다.',viewReserve:'용량 준비금 보기',networkThesisLabel:'제품 포지셔닝',networkThesisTitle:'다른 Gateway가 아닌 AI 용량 청산 계층.',networkThesisCopy:'Gateway는 요청 경로를 결정합니다. weavetoken는 공급자, 미래 추론권, 이행 주체까지 기록합니다.',reserveTarget:'준비 목표 ≥ 120%',verifiedCapacity:'검증된 용량',verifiedCapacityCopy:'완료되고 검증된 API 사용량만 적립.',durableRight:'지속 추론권',durableRightCopy:'ACU는 원래 주기 후에도 유효하며 현금화·재판매 불가.',capacityBacked:'용량 기반 이행',capacityBackedCopy:'활성 노드, 예비 용량, 대기열 순으로 처리.',complianceCopy:'weavetoken는 명시적으로 승인된 API 용량만 조정하며 계정, 속도, 지역, 주기 제한을 우회하지 않습니다. ACU는 양도·현금화 불가 서비스 사용권입니다.'});
+Object.assign(i18n.de, {pageTitle:'weavetoken · KI-Kapazitäts-Clearingnetz',brandCaption:'KI-Kapazitäts-Clearingnetz',heroTitle:'Token im Umlauf.<br /><em>Wert, der bleibt.</em>',heroCopy:'Teile freie KI-Kapazität. Verifizierte Nutzung wird in ACU umgerechnet, die du behalten und übertragen kannst.',viewReserve:'Kapazitätsreserve ansehen',networkThesisLabel:'Produktpositionierung',networkThesisTitle:'Kein weiteres Gateway, sondern die Clearing-Schicht für KI-Kapazität.',networkThesisCopy:'Gateways bestimmen das Ziel. weavetoken erfasst auch Anbieter, verdiente künftige Inferenz und deren Erfüllung.',reserveTarget:'Reserveziel ≥ 120%',verifiedCapacity:'Verifizierte Kapazität',verifiedCapacityCopy:'Nur abgeschlossene, prüfbare API-Nutzung wird gutgeschrieben.',durableRight:'Dauerhaftes Inferenzrecht',durableRightCopy:'ACU überdauert den Quellzyklus und ist nicht auszahl- oder verkaufbar.',capacityBacked:'Kapazitätsgedeckte Einlösung',capacityBackedCopy:'Zuerst aktive Knoten, dann Reserve oder Warteschlange.',complianceCopy:'weavetoken routet nur ausdrücklich autorisierte API-Kapazität und umgeht keine Konto-, Raten-, Regions- oder Zyklusgrenzen. ACU ist ein nicht übertragbares, nicht auszahlbares Nutzungsrecht.'});
+Object.assign(i18n.fr, {pageTitle:'weavetoken · Réseau de compensation de capacité IA',brandCaption:'Réseau de compensation de capacité IA',heroTitle:'Les tokens circulent.<br /><em>La valeur reste.</em>',heroCopy:'Partagez votre capacité IA inutilisée. Les usages vérifiés donnent droit à des ACU que vous pouvez conserver et transférer.',viewReserve:'Voir la réserve de capacité',networkThesisLabel:'Positionnement produit',networkThesisTitle:'Pas une autre Gateway : la couche de compensation de la capacité IA.',networkThesisCopy:'Les passerelles choisissent la destination. weavetoken enregistre aussi qui fournit, quelle inférence future est acquise et comment elle sera honorée.',reserveTarget:'Objectif de réserve ≥ 120%',verifiedCapacity:'Capacité vérifiée',verifiedCapacityCopy:'Seul l’usage API achevé et vérifiable est crédité.',durableRight:'Droit d’inférence durable',durableRightCopy:'Les ACU survivent au cycle source, sans retrait ni revente.',capacityBacked:'Rachat garanti par la capacité',capacityBackedCopy:'Nœuds actifs d’abord, puis réserve ou file d’attente.',complianceCopy:'weavetoken ne route que la capacité API explicitement autorisée et ne contourne aucune limite de compte, débit, région ou cycle. ACU est un droit de service non transférable et non encaissable.'});
+Object.assign(i18n.es, {pageTitle:'weavetoken · Red de compensación de capacidad de IA',brandCaption:'Red de compensación de capacidad de IA',heroTitle:'Los tokens circulan.<br /><em>El valor permanece.</em>',heroCopy:'Comparte capacidad de IA sin usar. El uso verificado se convierte en ACU que puedes conservar y transferir.',viewReserve:'Ver reserva de capacidad',networkThesisLabel:'Posicionamiento',networkThesisTitle:'No es otra Gateway: es la capa de compensación de capacidad de IA.',networkThesisCopy:'Las pasarelas deciden el destino. weavetoken también registra quién aportó, qué inferencia futura ganó y cómo se cumplirá.',reserveTarget:'Objetivo de reserva ≥ 120%',verifiedCapacity:'Capacidad verificada',verifiedCapacityCopy:'Solo se abona uso API completado y verificable.',durableRight:'Derecho de inferencia duradero',durableRightCopy:'Las ACU sobreviven al ciclo de origen y no se retiran ni revenden.',capacityBacked:'Canje respaldado por capacidad',capacityBackedCopy:'Primero nodos activos; después reserva o cola.',complianceCopy:'weavetoken solo enruta capacidad API autorizada y no elude límites de cuenta, velocidad, región o ciclo. ACU es un derecho de servicio no transferible y no canjeable por dinero.'});
+Object.assign(i18n.pt, {pageTitle:'weavetoken · Rede de compensação de capacidade de IA',brandCaption:'Rede de compensação de capacidade de IA',heroTitle:'Os tokens circulam.<br /><em>O valor permanece.</em>',heroCopy:'Compartilhe capacidade de IA ociosa. O uso verificado rende ACU que você pode guardar e transferir.',viewReserve:'Ver reserva de capacidade',networkThesisLabel:'Posicionamento',networkThesisTitle:'Não é outro Gateway, mas a camada de compensação da capacidade de IA.',networkThesisCopy:'Gateways escolhem o destino. weavetoken também registra quem forneceu, qual inferência futura ganhou e como será cumprida.',reserveTarget:'Meta de reserva ≥ 120%',verifiedCapacity:'Capacidade verificada',verifiedCapacityCopy:'Somente uso de API concluído e verificável recebe crédito.',durableRight:'Direito de inferência durável',durableRightCopy:'ACU sobrevive ao ciclo de origem, sem saque ou revenda.',capacityBacked:'Resgate lastreado em capacidade',capacityBackedCopy:'Primeiro nós ativos; depois reserva ou fila.',complianceCopy:'weavetoken roteia apenas capacidade API autorizada e não contorna limites de conta, taxa, região ou ciclo. ACU é um direito de serviço intransferível e não sacável.'});
+Object.assign(i18n.it, {pageTitle:'weavetoken · Rete di compensazione della capacità IA',brandCaption:'Rete di compensazione della capacità IA',heroTitle:'I token circolano.<br /><em>Il valore rimane.</em>',heroCopy:'Condividi la capacità IA inutilizzata. L’utilizzo verificato genera ACU che puoi conservare e trasferire.',viewReserve:'Vedi riserva di capacità',networkThesisLabel:'Posizionamento',networkThesisTitle:'Non un altro Gateway, ma il livello di compensazione della capacità IA.',networkThesisCopy:'I gateway scelgono la destinazione. weavetoken registra anche chi fornisce, quale inferenza futura guadagna e come sarà onorata.',reserveTarget:'Obiettivo riserva ≥ 120%',verifiedCapacity:'Capacità verificata',verifiedCapacityCopy:'Solo l’uso API completato e verificabile viene accreditato.',durableRight:'Diritto di inferenza durevole',durableRightCopy:'ACU supera il ciclo di origine e non è prelevabile o rivendibile.',capacityBacked:'Riscatto coperto da capacità',capacityBackedCopy:'Prima nodi attivi, poi riserva o coda.',complianceCopy:'weavetoken instrada solo capacità API autorizzata e non aggira limiti di account, velocità, regione o ciclo. ACU è un diritto di servizio non trasferibile e non monetizzabile.'});
 Object.assign(i18n['zh-CN'], {navPools:'容量储备',sharedPoolsLabel:'容量储备',myBankedCredits:'我的已存 ACU'});
 Object.assign(i18n['zh-TW'], {navPools:'容量儲備',sharedPoolsLabel:'容量儲備',myBankedCredits:'我的已存 ACU'});
 Object.assign(i18n.en, {navPools:'Capacity reserve',sharedPoolsLabel:'Capacity reserve',myBankedCredits:'My banked ACU'});
@@ -303,9 +305,9 @@ Object.assign(i18n['zh-CN'], {planType:'容量来源类型',planHint:'只连接�
 Object.assign(i18n.en, {planType:'Capacity source',planHint:'Connect only official API accounts or enterprise capacity authorized for orchestration.',planPrepaid:'Official API prepaid balance',planBilling:'Official API postpaid account',planReserved:'Enterprise contract / reserved capacity',planPartner:'Provider partner capacity',capacityReference:'Billing project / contract reference',sharingScope:'Routing scope',scopeWorkspace:'Current organization only',scopeContract:'Cross-organization (provider approval required)',poolId:'Isolated capacity pool',sharedUsageLabel:'Shared usage',sharedUsageTitle:'How members use this isolated pool',goRouting:'Open smart routing',sharedStepOne:'Admin authorizes workspace members',sharedStepOneCopy:'Members never see the contributor API key; they receive model and ACU permissions only.',sharedStepTwo:'Requests match the right model pool',sharedStepTwoCopy:'MiMo, Alibaba, Claude and other pools route separately without cross-model debits.',sharedStepThree:'Usage is written to the ledger',sharedStepThreeCopy:'The server verifies tokens, project, member and provider receipt before debiting that pool.',windowAlways:'Realtime scheduling by budget and rate limits',windowCustom:'Custom idle window · local time',planMismatch:'Confirm that the model, provider, and capacity source belong to the same authorized entity.',crossScopeLocked:'This capacity is limited to your organization. Cross-organization routing requires provider approval.',providerNoteMimo:'MiMo Token Plan uses tp- keys; pay-as-you-go API uses sk- keys. Do not mix them.',providerNoteAlibaba:'Alibaba Model Studio Token Plan uses dedicated sk-sp- keys; standard API uses sk- / sk-ws- keys.'});
 Object.assign(i18n['zh-CN'], {preferredPool:'优先容量池',poolAuto:'自动选择最合适的池',matchedPool:'匹配容量池',poolCreditBalance:'该池可用积分',insufficientPoolCredits:'该模型容量池的 ACU 不足，请先让对应节点贡献已验证用量'});
 Object.assign(i18n.en, {preferredPool:'Preferred capacity pool',poolAuto:'Automatically choose the best pool',matchedPool:'Matched capacity pool',poolCreditBalance:'Available credits in this pool',insufficientPoolCredits:'This model pool does not have enough ACU. Contribute verified usage from a matching node first.'});
-Object.assign(i18n['zh-CN'], {accountOwnerType:'账户主体',ownerPersonal:'个人开发者',ownerOrganization:'企业 / 组织',planPersonalSubscription:'个人 Token Plan 套餐',planAuthorizedSubscription:'供应商授权共享套餐',planTeamSubscription:'团队 Token Plan / 席位套餐',scopeNetwork:'平台公共清算池',scopePrivate:'仅本人设备',networkEligible:'可加入公共清算池',networkEligibleCopy:'别人调用时平台自动匹配节点，密钥永不对使用者显示，只对真实 token 结算 ACU。',personalPlanRestricted:'私人容量模式',personalPlanRestrictedCopy:'可登记和跟踪套餐；获得供应商共享授权后，切换为“供应商授权共享套餐”即可自动路由并结算 ACU。',personalApiHint:'个人按量 API 或预付余额可在授权范围内由平台自动调度。',personalSubscriptionHint:'当前为私人容量；如已获供应商共享授权，请选择“供应商授权共享套餐”。',authorizedSubscriptionHint:'授权验证后进入公共池；别人发起调用时平台会自动路由、核验 token 并结算 ACU。',authorizationReferenceRequired:'请填写至少 6 位的供应商授权或合同标识',restrictedPlanNotice:'已保存为私人容量；获得共享授权后可开启公共路由',nodePrivate:'仅本人节点',contributeTitle:'个人和团队，都能把闲置 API 容量换成未来调用权。',contributeCopy:'个人 API 和已授权容量在闲时自动承接真实请求，完成后核验 token 并结算 ACU。',sharedUsageTitle:'其他个人怎样用上你的闲置 API 容量',sharedStepOne:'个人节点授权公共调度',sharedStepOneCopy:'贡献者的 API Key 加密托管，其他用户只提交请求，无法看到密钥。'});
+Object.assign(i18n['zh-CN'], {accountOwnerType:'账户主体',ownerPersonal:'个人开发者',ownerOrganization:'企业 / 组织',planPersonalSubscription:'个人套餐',planAuthorizedSubscription:'供应商授权共享套餐',planTeamSubscription:'团队 Token Plan / 席位套餐',scopeNetwork:'平台公共清算池',scopePrivate:'仅本人设备',networkEligible:'可加入公共清算池',networkEligibleCopy:'别人调用时平台自动匹配节点，密钥永不对使用者显示，只对真实 token 结算 ACU。',personalPlanRestricted:'私人容量模式',personalPlanRestrictedCopy:'可登记和跟踪套餐；获得供应商共享授权后，切换为“供应商授权共享套餐”即可自动路由并结算 ACU。',personalApiHint:'个人按量 API 或预付余额可在授权范围内由平台自动调度。',personalSubscriptionHint:'当前为私人容量；如已获供应商共享授权，请选择“供应商授权共享套餐”。',authorizedSubscriptionHint:'授权验证后进入公共池；别人发起调用时平台会自动路由、核验 token 并结算 ACU。',authorizationReferenceRequired:'请填写至少 6 位的供应商授权或合同标识',restrictedPlanNotice:'已保存为私人容量；获得共享授权后可开启公共路由',nodePrivate:'仅本人节点',contributeTitle:'个人和团队，都能把闲置 API 容量换成未来调用权。',contributeCopy:'个人 API 和已授权容量在闲时自动承接真实请求，完成后核验 token 并结算 ACU。',sharedUsageTitle:'其他个人怎样用上你的闲置 API 容量',sharedStepOne:'个人节点授权公共调度',sharedStepOneCopy:'贡献者的 API Key 加密托管，其他用户只提交请求，无法看到密钥。'});
 Object.assign(i18n.en, {accountOwnerType:'Account owner',ownerPersonal:'Individual developer',ownerOrganization:'Business / organization',planPersonalSubscription:'Personal Token Plan',planTeamSubscription:'Team Token Plan / seats',scopeNetwork:'Public clearing network',scopePrivate:'This user only',networkEligible:'Eligible for public clearing',networkEligibleCopy:'The node executes requests while the key stays local. Only verified tokens settle into ACU.',personalPlanRestricted:'Personal use only',personalPlanRestrictedCopy:'Provider rules prohibit multi-user or production proxy use for this personal plan, so it cannot mint public ACU.',personalApiHint:'Personal pay-as-you-go APIs and prepaid API balances can be node-routed within their authorized scope.',personalSubscriptionHint:'A personal Token Plan can be tracked and reminded, but is not publicly routed without provider authorization.',restrictedPlanNotice:'Private connector generated. This plan is not eligible for public clearing.',nodePrivate:'Private node',contributeTitle:'Individuals and teams can turn idle API capacity into future inference.',contributeCopy:'Personal APIs and authorized organization capacity serve real requests through a local node, then verified tokens settle into ACU.',sharedUsageTitle:'How other individuals use your idle API capacity',sharedStepOne:'Authorize public routing on a personal node',sharedStepOneCopy:'The contributor API key stays local. Other users submit requests but never see the key.'});
-Object.assign(i18n['zh-TW'], {accountOwnerType:'帳戶主體',ownerPersonal:'個人開發者',ownerOrganization:'企業 / 組織',planPersonalSubscription:'個人 Token Plan 套餐',planTeamSubscription:'團隊 Token Plan / 席位套餐',scopeNetwork:'平台公共清算池',scopePrivate:'僅本人裝置',networkEligible:'可加入公共清算池',networkEligibleCopy:'節點代為執行請求，金鑰不離開本機，僅對已驗證 token 結算 ACU。',personalPlanRestricted:'僅本人使用',personalPlanRestrictedCopy:'供應商規則禁止多人共用或生產代理，因此不產生公共 ACU。',personalApiHint:'個人按量 API 或預付餘額可在授權範圍內由本地節點執行。',personalSubscriptionHint:'個人 Token Plan 可登記與提醒，但未獲授權前不進入公共調度。',restrictedPlanNotice:'已產生僅本人連接器，不參與公共清算',nodePrivate:'僅本人節點',contributeTitle:'個人和團隊都能將閒置 API 容量轉為未來呼叫權。',contributeCopy:'個人 API 與授權組織容量由本地節點承接真實請求，核驗 token 後結算 ACU。',sharedUsageTitle:'其他個人如何使用你的閒置 API 容量',sharedStepOne:'個人節點授權公共調度',sharedStepOneCopy:'API Key 保留在本機，其他使用者只能提交請求。'});
+Object.assign(i18n['zh-TW'], {accountOwnerType:'帳戶主體',ownerPersonal:'個人開發者',ownerOrganization:'企業 / 組織',planPersonalSubscription:'個人套餐',planTeamSubscription:'團隊 Token Plan / 席位套餐',scopeNetwork:'平台公共清算池',scopePrivate:'僅本人裝置',networkEligible:'可加入公共清算池',networkEligibleCopy:'節點代為執行請求，金鑰不離開本機，僅對已驗證 token 結算 ACU。',personalPlanRestricted:'僅本人使用',personalPlanRestrictedCopy:'供應商規則禁止多人共用或生產代理，因此不產生公共 ACU。',personalApiHint:'個人按量 API 或預付餘額可在授權範圍內由本地節點執行。',personalSubscriptionHint:'個人 Token Plan 可登記與提醒，但未獲授權前不進入公共調度。',restrictedPlanNotice:'已產生僅本人連接器，不參與公共清算',nodePrivate:'僅本人節點',contributeTitle:'個人和團隊都能將閒置 API 容量轉為未來呼叫權。',contributeCopy:'個人 API 與授權組織容量由本地節點承接真實請求，核驗 token 後結算 ACU。',sharedUsageTitle:'其他個人如何使用你的閒置 API 容量',sharedStepOne:'個人節點授權公共調度',sharedStepOneCopy:'API Key 保留在本機，其他使用者只能提交請求。'});
 Object.assign(i18n.ja, {accountOwnerType:'アカウント区分',ownerPersonal:'個人開発者',ownerOrganization:'企業 / 組織',planPersonalSubscription:'個人 Token Plan',planTeamSubscription:'チーム Token Plan / シート',scopeNetwork:'公開清算ネットワーク',scopePrivate:'本人のみ',networkEligible:'公開清算に参加可能',networkEligibleCopy:'キーはローカルに保持し、ノードがリクエストを実行。検証済み token のみ ACU 精算します。',personalPlanRestricted:'個人利用のみ',personalPlanRestrictedCopy:'プロバイダー規約が複数人利用や代理実行を禁止しているため、公開 ACU は発行しません。',personalApiHint:'個人の従量 API とプリペイド残高は、許可範囲内でローカルノードから実行できます。',personalSubscriptionHint:'個人 Token Plan は記録と通知のみ。許可なしで公開ルーティングは行いません。',restrictedPlanNotice:'個人用コネクターを生成しました',nodePrivate:'個人ノード',contributeTitle:'個人もチームも、余った API 容量を将来の推論に変換。',contributeCopy:'ローカルノードが実リクエストを処理し、検証済み token を ACU として精算します。',sharedUsageTitle:'他の個人が余った API 容量を使う仕組み',sharedStepOne:'個人ノードで公開ルーティングを許可',sharedStepOneCopy:'API Key はローカルに残り、他の利用者からは見えません。'});
 Object.assign(i18n.ko, {accountOwnerType:'계정 유형',ownerPersonal:'개인 개발자',ownerOrganization:'기업 / 조직',planPersonalSubscription:'개인 Token Plan',planTeamSubscription:'팀 Token Plan / 좌석',scopeNetwork:'공개 청산 네트워크',scopePrivate:'본인만',networkEligible:'공개 청산 참여 가능',networkEligibleCopy:'키는 로컬에 남고 노드가 요청을 실행합니다. 검증된 token만 ACU로 정산합니다.',personalPlanRestricted:'개인 사용 전용',personalPlanRestrictedCopy:'공급자 규정이 다중 사용자 및 프록시 실행을 금지하므로 공개 ACU를 적립하지 않습니다.',personalApiHint:'개인 종량제 API와 선불 잔액은 허용 범위에서 로컬 노드로 실행할 수 있습니다.',personalSubscriptionHint:'개인 Token Plan은 기록과 알림만 제공하며 승인 없이 공개 라우팅하지 않습니다.',restrictedPlanNotice:'개인용 커넥터가 생성되었습니다',nodePrivate:'개인 노드',contributeTitle:'개인과 팀 모두 유휴 API 용량을 미래 추론으로 전환합니다.',contributeCopy:'로컬 노드가 실제 요청을 처리하고 검증된 token을 ACU로 정산합니다.',sharedUsageTitle:'다른 개인이 나의 유휴 API 용량을 사용하는 방법',sharedStepOne:'개인 노드의 공개 라우팅 허용',sharedStepOneCopy:'API Key는 로컬에 남아 다른 사용자에게 보이지 않습니다.'});
 Object.assign(i18n.de, {accountOwnerType:'Kontoinhaber',ownerPersonal:'Einzelentwickler',ownerOrganization:'Unternehmen / Organisation',planPersonalSubscription:'Persönlicher Token Plan',planTeamSubscription:'Team Token Plan / Plätze',scopeNetwork:'Öffentliches Clearing-Netz',scopePrivate:'Nur dieser Nutzer',networkEligible:'Für öffentliches Clearing geeignet',networkEligibleCopy:'Der Schlüssel bleibt lokal; nur verifizierte Tokens werden als ACU abgerechnet.',personalPlanRestricted:'Nur persönliche Nutzung',personalPlanRestrictedCopy:'Anbieterregeln untersagen Mehrfachnutzung oder Proxy-Betrieb; daher entstehen keine öffentlichen ACU.',personalApiHint:'Persönliche nutzungsbasierte APIs und Guthaben können im erlaubten Umfang lokal ausgeführt werden.',personalSubscriptionHint:'Persönliche Token Plans werden nur erfasst und erinnert, nicht ohne Freigabe öffentlich geroutet.',restrictedPlanNotice:'Privater Connector erstellt; kein öffentliches Clearing',nodePrivate:'Privater Knoten',contributeTitle:'Einzelpersonen und Teams wandeln freie API-Kapazität in künftige Inferenz um.',contributeCopy:'Lokale Knoten bedienen echte Anfragen; verifizierte Tokens werden als ACU abgerechnet.',sharedUsageTitle:'So nutzen andere Ihre freie API-Kapazität',sharedStepOne:'Öffentliches Routing am persönlichen Knoten erlauben',sharedStepOneCopy:'Der API-Schlüssel bleibt lokal und ist für andere Nutzer nie sichtbar.'});
@@ -526,12 +528,21 @@ Object.assign(i18n.it, {catalogScope:'Ambito catalogo',popularModels:'Modelli po
 Object.assign(i18n['zh-CN'], {navOverview:'总览',navMembers:'成员与权限',navRouting:'智能路由',navSettings:'规则设置',availableQuota:'共享池可用额度',running:'运行中',howItWorks:'看它怎么运作',modelMix:'模型额度分布',manageModels:'管理模型',recentActivity:'最近活动',viewAll:'查看全部',safety:'安全边界',safetyCopy:'每次调用都经过额度校验与审计，只能严格使用匹配的模型容量池。',noPasswords:'不托管模型账号密码',viewRules:'查看规则设置',complianceTitle:'关于合规使用',routingTitle:'让系统选择最合适的容量池',timeShiftTitle:'时间差调度'});
 Object.assign(i18n['zh-CN'], {profileKicker:'个人主页',profileTitle:'账户资料',profileName:'显示名称',profileUid:'公开 UID',profileEmail:'邮箱',profileSave:'保存资料',profileSaved:'资料已保存',profileAvatarTooLarge:'头像图片不能超过 240KB',profileAvatarInvalid:'请选择 PNG、JPG 或 WebP 图片'});
 
-Object.assign(i18n['zh-CN'], {planFreeTier:'Pro 免费 API 额度（真实调用后完整入账）',freeTierHint:'仅限有效 Pro，且供应商明确允许共享的官方免费 API；最多每日 20 次、100 万 token。只对真实回执按公开模型换算率结算，不预支 ACU。'});
-Object.assign(i18n.en, {planFreeTier:'Pro free API quota (full verified rate)',freeTierHint:'Active Pro only. Official free APIs must permit sharing. Up to 20 calls and 1M tokens/day; ACU settles at the published model rate only after a verified receipt.'});
+Object.assign(i18n['zh-CN'], {planFreeTier:'Pro 免费 API 额度（真实调用后完整入账）',freeTierHint:'仅限有效 Pro，且供应商明确允许共享的官方免费 API；平台不设固定日限额，仍受供应商和接入者配置的额度约束。只对真实回执按公开模型换算率结算，不预支 ACU。'});
+Object.assign(i18n.en, {planFreeTier:'Pro free API quota (full verified rate)',freeTierHint:'Active Pro only. Official free APIs must permit sharing. No fixed platform daily limit. Provider and contributor-configured limits apply. ACU settles at the published model rate only after a verified receipt.'});
 Object.assign(i18n['zh-CN'], {navGameLounge:'游戏大厅',gameNetworkKicker:'ACU 游戏清算网络',gameNetworkTitle:'同一个账户，进入三张可审计牌桌。',gameNetworkCopy:'麻将、德州扑克和掼蛋复用当前登录会话与 ACU 余额；好友局输赢直接进入双方账本，并保留交易哈希。',gameNetworkSession:'无需重复登录',gameNetworkAudit:'逐笔审计结算',gameNetworkRooms:'真人好友房',enterGameLounge:'进入游戏大厅'});
 Object.assign(i18n.en, {navGameLounge:'Game lounge',gameNetworkKicker:'ACU GAME SETTLEMENT NETWORK',gameNetworkTitle:'One account. Three auditable tables.',gameNetworkCopy:'Mahjong, Texas Hold’em, and Guandan reuse your current session and ACU balance. Private-room results settle directly to both ledgers with a transaction hash.',gameNetworkSession:'No second sign-in',gameNetworkAudit:'Audited settlement',gameNetworkRooms:'Private rooms',enterGameLounge:'Enter game lounge'});
 Object.assign(i18n['zh-CN'], {proKicker:'WEAVETOKEN PRO',proTitle:'完整模型，不降级路由。',proCopy:'解锁合规免费额度模型入池；调用严格匹配目标模型，真实回执按公开模型换算率获得完整 ACU。',proBenefitModels:'满血模型池',proBenefitRouting:'严格同模型路由',proBenefitRate:'完整 ACU 换算率',openPro:'立即以 $8 开通 Pro',proActive:'Pro 已生效',proSecureCheckout:'Stripe 安全月付，可随时取消',proLoginFirst:'登录后开通 Pro',proPaymentUnavailable:'支付配置尚未上线',proCheckoutFailed:'无法创建支付页面',proLimitedOffer:'限时优惠 · 立省 60%'});
 Object.assign(i18n.en, {proKicker:'WEAVETOKEN PRO',proTitle:'Full models. No silent downgrade.',proCopy:'Unlock compliant free-tier capacity pools, strict target-model routing, and full published ACU rates for verified usage.',proBenefitModels:'Full-capability pools',proBenefitRouting:'Strict model routing',proBenefitRate:'Full verified ACU rate',openPro:'Get Pro for $8 now',proActive:'Pro active',proSecureCheckout:'Secure monthly Stripe billing · cancel anytime',proLoginFirst:'Sign in to get Pro',proPaymentUnavailable:'Payments are not configured',proCheckoutFailed:'Unable to create checkout',proLimitedOffer:'LIMITED OFFER · SAVE 60%'});
+Object.assign(i18n.en, {
+  proDetailsTitle: 'Pro benefits and settlement details',
+  proDetailsEligibility: 'Active Pro members can submit official free API capacity that the provider explicitly permits sharing. Capacity joins the pool after review.',
+  proDetailsRouting: 'Requests use the selected model. If that model has no available capacity, the request returns an availability error.',
+  proDetailsSettlement: 'ACU settles at the published rate after model and usage verification. No ACU is issued in advance. Provider quotas and rate limits apply.',
+  proDetailsBilling: 'The promotional price is $8 per month. Stripe billing will renew monthly and can be canceled anytime. Online checkout is currently unavailable.'
+});
+Object.assign(i18n['zh-CN'], {authEmailCode:'邮箱验证码',authCodeSent:'验证码已发送到你的邮箱，10 分钟内有效。收不到时请检查垃圾邮件。',authCodeHelp:'填写邮箱和密码后，点击获取邮箱验证码。',authSendCode:'获取邮箱验证码',authResendCode:'重新发送验证码',authCodeRequired:'请输入邮件里的 6 位验证码',authVerifyRegister:'验证并注册',authVerifyCode:'验证并登录'});
+Object.assign(i18n.en, {authEmailCode:'Email verification code',authCodeSent:'Check your inbox or spam folder. The code expires in 10 minutes.',authCodeHelp:'Enter your email and password to request a code by email.',authSendCode:'Get email code',authResendCode:'Resend code',authCodeRequired:'Enter the six-digit code from your email',authVerifyRegister:'Verify and register',authVerifyCode:'Verify and sign in'});
 let currentLocale = 'zh-CN';
 const translate = (key, fallback = key) => i18n[currentLocale]?.[key] ?? i18n['zh-CN']?.[key] ?? i18n.en?.[key] ?? fallback;
 const translatedText = (key, fallback) => translate(key, fallback || key);
@@ -543,7 +554,7 @@ function applyLanguage(locale) {
   document.querySelectorAll('[data-i18n]').forEach((node) => { node.textContent = translatedText(node.dataset.i18n, node.textContent); });
   document.querySelectorAll('[data-i18n-html]').forEach((node) => { node.innerHTML = translatedText(node.dataset.i18nHtml, node.innerHTML); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => { node.placeholder = translatedText(node.dataset.i18nPlaceholder, node.placeholder); });
-  document.querySelector('#mobile-menu-toggle')?.setAttribute('aria-label', translate('openNavigation'));
+  document.querySelector('#mobile-menu-toggle')?.setAttribute('aria-label', translate(document.body.classList.contains('nav-open') ? 'closeNavigation' : 'openNavigation'));
   document.querySelector('#nav-scrim')?.setAttribute('aria-label', translate('closeNavigation'));
   document.querySelectorAll('[data-auth-close]').forEach((node) => node.setAttribute('aria-label', currentLocale === 'en' ? 'Close' : '关闭'));
   if (languageSelect) languageSelect.value = currentLocale;
@@ -595,9 +606,9 @@ function syncThemeControls() {
   window.lucide?.createIcons();
 }
 
-Object.assign(i18n['zh-CN'], {heroTitle:'让好想法，<br /><em>接上好算力。</em>',gameNetworkTitle:'好朋友，开一局。',brandInsight:'每一份贡献，都有依据。',brandInsightCopy:'连接授权算力，记录真实用量。',authBrandTitle:'好想法，从这里继续。',authBrandCopy:'模型、算力与 ACU，共用一个账户。'});
-Object.assign(i18n['zh-TW'], {heroTitle:'讓好想法，<br /><em>接上好算力。</em>',gameNetworkTitle:'好朋友，開一局。',brandInsight:'每一份貢獻，都有依據。',brandInsightCopy:'連接授權算力，記錄真實用量。',authBrandTitle:'好想法，從這裡繼續。',authBrandCopy:'模型、算力與 ACU，共用一個帳戶。'});
-Object.assign(i18n.en, {heroTitle:'Great ideas.<br /><em>Connected compute.</em>',gameNetworkTitle:'Good friends. Great games.',brandInsight:'Every contribution has a record.',brandInsightCopy:'Connect authorized capacity. Track real usage.',authBrandTitle:'Pick up your next great idea.',authBrandCopy:'One account for models, compute and ACU.'});
+Object.assign(i18n['zh-CN'], {gameNetworkTitle:'好朋友，开一局。',brandInsight:'每一份贡献，都有依据。',brandInsightCopy:'连接授权算力，记录真实用量。',authBrandTitle:'好想法，从这里继续。',authBrandCopy:'模型、算力与 ACU，共用一个账户。'});
+Object.assign(i18n['zh-TW'], {gameNetworkTitle:'好朋友，開一局。',brandInsight:'每一份貢獻，都有依據。',brandInsightCopy:'連接授權算力，記錄真實用量。',authBrandTitle:'好想法，從這裡繼續。',authBrandCopy:'模型、算力與 ACU，共用一個帳戶。'});
+Object.assign(i18n.en, {gameNetworkTitle:'Good friends. Great games.',brandInsight:'Every contribution has a record.',brandInsightCopy:'Connect authorized capacity. Track real usage.',authBrandTitle:'Pick up your next great idea.',authBrandCopy:'One account for models, compute and ACU.'});
 
 Object.assign(i18n['zh-CN'], {"contributeTitle":"把授权容量，接入真实请求。","browsePools": "查看共享池", "authorizedCapacity": "授权容量", "windowLimits": "窗口与上限", "realRequests": "真实请求", "strictModel": "严格同模型", "verifiedReceipt": "验证回执", "appendOnlyLedger": "只追加账本", "myAcuAccount": "我的 ACU", "availableQuota": "今日可调度", "utilization": "本周利用率", "accountReadHint": "登录后读取真实余额与预占，未读取时不显示模拟余额。", "loginReadLedger": "登录查看账本", "openLedger": "查看账本", "capacitySnapshot": "容量快照", "activeNodes": "活跃节点", "lastSync": "最后同步", "modelsAndCapacity": "模型与容量", "browseModels": "浏览模型与储备", "gamePreviewCopy": "麻将、德州扑克、掼蛋。单机练习不动 ACU，好友房复用平台账户。", "ledgerV2Title": "保存每一份已验证贡献。", "findCapacityPool": "查找容量池", "searchPoolLabel": "搜索模型 / 完整池 ID", "searchPoolPlaceholder": "输入模型名称或容量池 ID", "noPoolMatches": "没有匹配的容量池，请调整搜索条件。", "accountModelGroup": "账户与模型", "authorizationGroup": "授权与加密托管", "scheduleGroup": "调度窗口与上限", "submissionGroup": "保存与开始调度", "settingsV2Title": "让工作台，适合你的节奏。", "languageAndSound": "语言与声音", "interfaceLanguage": "界面语言", "gameVoice": "游戏语音", "voiceFull": "语音播报与音效", "voiceSfx": "仅音效", "voiceOff": "关闭声音", "motionPreference": "动态效果", "motionSystem": "跟随设备设置", "motionReduce": "减少动态", "preferencesShared": "平台与游戏共用这些偏好；声音设置不影响牌局规则。", "activeServiceRules": "已生效的服务端规则", "strictIsolation": "严格隔离", "strictIsolationCopy": "供应商 / 模型 / 套餐独立容量池", "realUsage": "真实用量", "realUsageCopy": "只有核验完成的请求才入账", "windowLimitsCopy": "按贡献者时区和每日上限调度", "pauseAnytime": "随时暂停", "pauseAnytimeCopy": "贡献者可暂停新请求调度", "authBrandV2Copy": "登录你的模型、算力与 ACU 工作空间。游戏与平台共用一个账户。", "oneIdentityCopy": "无需另一套密码，无需另一份余额。", "brandInsight": "每一次贡献，都有依据。", "gameNetworkCopy": "麻将、德州扑克和掼蛋复用当前账户与 ACU 账本；真实结算需先完成安全托管，单机练习不会动用 ACU。"});
 Object.assign(i18n.en, {"browsePools": "Explore shared pools", "authorizedCapacity": "Authorized capacity", "windowLimits": "Windows and limits", "realRequests": "Real requests", "strictModel": "Exact model routing", "verifiedReceipt": "Verified receipts", "appendOnlyLedger": "Append-only ledger", "myAcuAccount": "My ACU", "availableQuota": "Available today", "utilization": "Period utilization", "accountReadHint": "Sign in to read your real balance and reservations. Unavailable balances stay unknown.", "loginReadLedger": "Sign in to view ledger", "openLedger": "View ledger", "capacitySnapshot": "Capacity snapshot", "activeNodes": "Active nodes", "lastSync": "Last sync", "modelsAndCapacity": "Models and capacity", "browseModels": "Explore models and reserves", "gamePreviewCopy": "Mahjong, Texas Hold’em and Guandan. Practice uses no ACU. Private rooms share your platform account.", "ledgerV2Title": "Keep every verified contribution.", "findCapacityPool": "Find capacity pools", "searchPoolLabel": "Model / full pool ID", "searchPoolPlaceholder": "Search a model or capacity pool ID", "noPoolMatches": "No matching pools. Try another search.", "accountModelGroup": "Account and model", "authorizationGroup": "Authorization and encrypted storage", "scheduleGroup": "Schedule and limits", "submissionGroup": "Save and start routing", "settingsV2Title": "A workspace at your pace.", "languageAndSound": "Language and sound", "interfaceLanguage": "Interface language", "gameVoice": "Game audio", "voiceFull": "Voice and sound effects", "voiceSfx": "Sound effects only", "voiceOff": "Mute", "motionPreference": "Motion", "motionSystem": "Follow device settings", "motionReduce": "Reduce motion", "preferencesShared": "The platform and games share these preferences. Audio settings do not change game rules.", "activeServiceRules": "Active server rules", "strictIsolation": "Strict isolation", "strictIsolationCopy": "Separate pools per provider, model and plan", "realUsage": "Real usage", "realUsageCopy": "Only verified completed requests earn credit", "windowLimitsCopy": "Contributor time zones and daily limits", "pauseAnytime": "Pause anytime", "pauseAnytimeCopy": "Contributors can pause new requests", "authBrandV2Copy": "Your workspace for models, compute and ACU. One account for the platform and games.", "oneIdentityCopy": "One identity. One balance.", "brandInsight": "Every contribution has a record.", "gameNetworkCopy": "All three games share your identity and ACU ledger. Real settlement requires secure escrow; practice does not move ACU."});
@@ -611,8 +622,8 @@ if (localPreviewMode) {
   Object.assign(i18n.en, {serverAccountNote:'Local test accounts stay on this computer and share the game session. Use test passwords and keys only.', authSessionCopy:'Local account session connected', realService:'Local preview'});
 }
 
-Object.assign(i18n['zh-CN'], {authCopy:'邀请内测：仅指定邮箱可注册或登录。手机号支持全球国际区号。'});
-Object.assign(i18n.en, {authCopy:'Private beta: only approved emails can register or sign in. International phone numbers are supported.'});
+Object.assign(i18n['zh-CN'], {authCopy:'注册已开放。登录和注册均使用密码及邮箱验证码。'});
+Object.assign(i18n.en, {authCopy:'Registration is open. Sign-in and registration use a password and an email code.'});
 function applyTheme(mode, notify = false) {
   const safeMode = themeModes.includes(mode) ? mode : 'system';
   const effective = resolvedTheme(safeMode);
@@ -885,6 +896,7 @@ function syncContributionScope() {
   if (simulateUsageButton) simulateUsageButton.disabled = !contributionReady || restricted;
 }
 function syncContributionPlan() {
+  document.querySelector('#mimo-region-field')?.toggleAttribute('hidden', contributionProvider?.value !== 'Xiaomi MiMo');
   if (!contributionPlan || !contributionModel) return;
   syncContributionModelHint();
   const current = contributionPlan.value;
@@ -892,7 +904,7 @@ function syncContributionPlan() {
   const basePlans = contributionPlans[contributionProvider.value] || ['billing', 'reserved'];
   const supportsTokenPlan = ['Alibaba Cloud', 'Xiaomi MiMo'].includes(contributionProvider.value);
   const plans = isPersonal
-    ? [...basePlans.filter((type) => ['prepaid', 'billing'].includes(type)), ...(supportsTokenPlan ? ['personal-plan'] : []), 'authorized-plan']
+    ? [...basePlans.filter((type) => ['prepaid', 'billing'].includes(type)), 'personal-plan', 'authorized-plan']
     : [...basePlans, ...(supportsTokenPlan ? ['team-plan'] : [])];
   plans.push('free-tier');
   const labels = { prepaid: 'planPrepaid', billing: 'planBilling', reserved: 'planReserved', partner: 'planPartner', 'personal-plan': 'planPersonalSubscription', 'authorized-plan': 'planAuthorizedSubscription', 'team-plan': 'planTeamSubscription', 'free-tier': 'planFreeTier' };
@@ -947,8 +959,12 @@ function persistLedger() {
   storage?.setItem(ledgerStorageKey, JSON.stringify(ledgerState));
 }
 
+function formatCompactAmount(value) {
+  return new Intl.NumberFormat(currentLocale, { notation: 'compact', maximumFractionDigits: 2 }).format(Number(value) || 0);
+}
+
 function formatTokens(value) {
-  return new Intl.NumberFormat(currentLocale, { notation: 'compact', maximumFractionDigits: 1 }).format(Math.max(0, Number(value) || 0));
+  return formatCompactAmount(Math.max(0, Number(value) || 0));
 }
 
 function renderReserveHealth() {
@@ -1004,6 +1020,10 @@ function externalConversionRates() {
 
 Object.assign(i18n['zh-CN'], {catalogRouterAvailable:'可用 OpenRouter 密钥试跑',modelTrialTitle:'用自己的 OpenRouter 密钥试跑模型',modelTrialSend:'发送一次试跑',modelTrialNotice:'点击试跑会把密钥和测试内容发给 OpenRouter，可能消耗你在 OpenRouter 的余额。密钥不保存，试跑不扣 ACU，也不计入共享池贡献。'});
 Object.assign(i18n.en, {catalogRouterAvailable:'Test with an OpenRouter key',modelTrialTitle:'Test a model with your OpenRouter key',modelTrialSend:'Run one test',modelTrialNotice:'Your key and prompt are sent to OpenRouter and may use your OpenRouter balance. The key is not saved. Tests do not spend ACU or contribute to the shared pool.'});
+Object.assign(i18n['zh-CN'], {modelTrialFreeOnly:'只显示免费反代模型'});
+Object.assign(i18n.en, {modelTrialFreeOnly:'Show only free routed models'});
+const trialFreeOnly = document.querySelector('#model-trial-free-only');
+trialFreeOnly?.addEventListener('change', renderModelTrial);
 const trialPanel = document.querySelector('#model-trial-panel');
 const trialSelect = document.querySelector('#model-trial-select');
 const trialKey = document.querySelector('#model-trial-key');
@@ -1011,11 +1031,16 @@ const trialPrompt = document.querySelector('#model-trial-prompt');
 const trialResult = document.querySelector('#model-trial-result');
 function renderModelTrial() {
   if (!trialPanel || !trialSelect) return;
-  const routes = new Map(modelCatalog.filter(row => row.route_model).map(row => [row.route_model,row.model]));
+  const routes = new Map(modelCatalog.filter(row => row.route_model &&
+    (!trialFreeOnly?.checked || (row.route_model.endsWith(':free') &&
+      row.input_price_per_million === 0 && row.output_price_per_million === 0))).map(row => [row.route_model,row.model]));
   const selected = trialSelect.value;
-  trialPanel.hidden = !routes.size;
+  trialPanel.hidden = !modelCatalog.some(row => row.route_model);
+  trialSelect.disabled = !routes.size;
+  trialPanel.querySelector('button[type="submit"]').disabled = !routes.size;
   trialSelect.replaceChildren(...Array.from(routes, ([id, name]) => new Option(name + ' · ' + id, id)));
   if (routes.has(selected)) trialSelect.value = selected;
+  if (!routes.size) trialSelect.add(new Option('—'));
 }
 document.querySelector('#model-trial-form')?.addEventListener('submit', async event => {
   event.preventDefault();
@@ -1028,7 +1053,7 @@ document.querySelector('#model-trial-form')?.addEventListener('submit', async ev
   trialResult.hidden = false;
   trialResult.textContent = '…';
   try {
-    const result = await apiRequest('/api/models/trial', {method:'POST',body:JSON.stringify({key,model:trialSelect.value,prompt:trialPrompt.value.trim()})});
+    const result = await apiRequest('/api/models/trial', {method:'POST',body:JSON.stringify({key,freeOnly:trialFreeOnly?.checked === true,model:trialSelect.value,prompt:trialPrompt.value.trim()})});
     trialResult.textContent = result.model + '\nToken ↑ ' + (result.usage.input ?? '—') + ' / ↓ ' + (result.usage.output ?? '—') + '\n\n' + result.text;
   } catch (error) { trialResult.textContent = error.message; }
   finally { button.disabled = false; }
@@ -1155,13 +1180,18 @@ function updateConsumerApiExample() {
   const baseElement = document.querySelector('.api-endpoint code');
   if (baseElement) baseElement.textContent = baseUrl;
   const message = currentLocale === 'en' ? 'Hello' : '你好';
+  const anthropic = document.querySelector('#consumer-api-format')?.value === 'anthropic';
+  const body = {model:pool,messages:[{role:'user',content:message}],max_tokens:512,stream:false};
   consumerApiExample.textContent = [
-    `curl ${baseUrl}/chat/completions \\`,
-    '  -H "Authorization: Bearer cm_YOUR_KEY" \\',
+    `curl ${baseUrl}/${anthropic ? 'messages' : 'chat/completions'} \\`,
+    anthropic ? '  -H "x-api-key: cm_YOUR_KEY" \\' : '  -H "Authorization: Bearer cm_YOUR_KEY" \\',
+    ...(anthropic ? ['  -H "anthropic-version: 2023-06-01" \\'] : []),
     '  -H "Content-Type: application/json" \\',
-    `  -d '${JSON.stringify({model:pool,messages:[{role:'user',content:message}],stream:false})}'`
+    `  -d '${JSON.stringify(body)}'`
   ].join('\n');
 }
+
+document.querySelector('#consumer-api-format')?.addEventListener('change', updateConsumerApiExample);
 
 function renderConsumerModels() {
   if (!consumerModelSelect) return;
@@ -1299,9 +1329,17 @@ function renderPoolBrowser() {
 document.querySelector('#pool-search')?.addEventListener('input', renderPoolBrowser);
 document.querySelector('#pool-provider-filter')?.addEventListener('change', renderPoolBrowser);
 
+let publicCapacitySnapshot;
+fetch('/api/capacity-summary').then(response => response.ok ? response.json() : null).then(snapshot => {
+  if (!snapshot) return;
+  publicCapacitySnapshot = snapshot;
+  renderLiveCapacity();
+}).catch(() => {});
+
 function renderLiveCapacity() {
   renderPoolBrowser();
   const pools = Array.from(availablePools.values());
+  const emptyText = publicCapacitySnapshot?.pools ? (currentLocale === 'en' ? 'Sign in to view available pools' : '登录后查看可用容量池') : publicCapacitySnapshot ? translate('noLivePools') : (currentLocale === 'en' ? 'Capacity status unavailable' : '容量状态待同步');
   const available = pools.reduce((sum, pool) => sum + Number(pool.available_tokens || 0), 0);
   const used = pools.reduce((sum, pool) => sum + Number(pool.used_tokens || 0), 0);
   const daily = pools.reduce((sum, pool) => sum + Number(pool.daily_capacity || 0), 0);
@@ -1311,7 +1349,7 @@ function renderLiveCapacity() {
     overviewCapacityValue.replaceChildren(document.createTextNode(pools.length ? formatTokens(available) : '—'));
     const unit = document.createElement('span'); unit.textContent = 'token'; overviewCapacityValue.append(unit);
   }
-  if (overviewCapacityMeta) overviewCapacityMeta.textContent = pools.length ? `${pools.length} ${translate('livePools')} · ${nodes} ${translate('liveNodes')}` : translate('noLivePools');
+  if (overviewCapacityMeta) overviewCapacityMeta.textContent = pools.length ? `${pools.length} ${translate('livePools')} · ${nodes} ${translate('liveNodes')}` : emptyText;
   if (overviewNodeCount) overviewNodeCount.textContent = pools.length ? String(nodes) : '—';
   if (overviewUsedTokens) overviewUsedTokens.textContent = pools.length ? formatTokens(used) : '—';
   if (overviewTotalCapacity) overviewTotalCapacity.textContent = pools.length ? formatTokens(daily) : '—';
@@ -1320,7 +1358,7 @@ function renderLiveCapacity() {
     overviewUtilization.style.setProperty('--value', utilization);
     const value = overviewUtilization.querySelector('strong'); if (value) value.textContent = pools.length ? String(utilization) : '—';
   }
-  if (overviewUtilizationCopy) overviewUtilizationCopy.textContent = pools.length ? `${translate('dailyCapacity')} ${formatTokens(daily)} token` : translate('noLivePools');
+  if (overviewUtilizationCopy) overviewUtilizationCopy.textContent = pools.length ? `${translate('dailyCapacity')} ${formatTokens(daily)} token` : '—';
   if (overviewUsedLegend) overviewUsedLegend.textContent = pools.length ? formatTokens(used) : '—';
   if (overviewAvailableLegend) overviewAvailableLegend.textContent = pools.length ? formatTokens(available) : '—';
   if (reserveRemainingValue) reserveRemainingValue.textContent = pools.length ? `${formatTokens(available)} token` : '—';
@@ -1328,7 +1366,7 @@ function renderLiveCapacity() {
   if (overviewModelGrid) {
     overviewModelGrid.replaceChildren();
     if (!pools.length) {
-      const empty = document.createElement('div'); empty.className = 'live-empty'; empty.textContent = translate('noLivePools'); overviewModelGrid.append(empty);
+      const empty = document.createElement('div'); empty.className = 'live-empty'; empty.textContent = emptyText; overviewModelGrid.append(empty);
     }
     pools.forEach((pool) => {
       const meta = routeModels.find((model) => model.name === pool.model && model.provider === pool.provider) || { icon: pool.model.slice(0, 1).toUpperCase(), kind: 'model-gpt' };
@@ -1341,7 +1379,7 @@ function renderLiveCapacity() {
   if (timeShiftLiveList) {
     timeShiftLiveList.replaceChildren();
     if (!hostedCredentials.length) {
-      const empty = document.createElement('div'); empty.className = 'live-empty'; empty.textContent = translate('noLivePools'); timeShiftLiveList.append(empty);
+      const empty = document.createElement('div'); empty.className = 'live-empty'; empty.textContent = emptyText; timeShiftLiveList.append(empty);
     }
     hostedCredentials.forEach((credential) => {
       const row = document.createElement('div'); row.className = 'live-schedule-row';
@@ -1353,6 +1391,17 @@ function renderLiveCapacity() {
       timeShiftLiveList.append(row);
     });
   }
+  if (!pools.length && publicCapacitySnapshot) {
+    const snapshot = publicCapacitySnapshot;
+    const capacity = snapshot.has_unlimited ? (currentLocale === 'en' ? 'No platform limit' : '平台不限额') : formatTokens(snapshot.available_tokens);
+    if (overviewCapacityValue) overviewCapacityValue.textContent = capacity;
+    if (overviewNodeCount) overviewNodeCount.textContent = String(snapshot.available_nodes);
+    if (overviewCapacityMeta) overviewCapacityMeta.textContent = snapshot.pools
+      ? `${snapshot.pools} ${translate('livePools')} · ${snapshot.available_nodes} ${translate('liveNodes')}`
+      : emptyText;
+    if (overviewLastSynced) overviewLastSynced.textContent = new Date(snapshot.as_of * 1000).toLocaleTimeString(currentLocale);
+  }
+
 }
 
 async function syncServerState() {
@@ -1367,11 +1416,11 @@ async function syncServerState() {
     currentUser.role === 'platform_owner' ? optional('/api/admin/overview') : Promise.resolve(null), optional('/api/rates')
   ]);
   ledgerEntries.splice(0, ledgerEntries.length, ...ledger.entries
-    .filter((entry) => ['credit', 'pilot_credit', 'signup_grant', 'debit', 'transfer_in', 'transfer_out'].includes(entry.kind))
+    .filter((entry) => ['credit', 'pilot_credit', 'signup_grant', 'debit', 'transfer_in', 'transfer_out', 'operations_in', 'operations_out', 'operations_budget'].includes(entry.kind))
     .map((entry) => ({
       id: entry.id,
       kind: entry.kind,
-      type: ['debit', 'transfer_out'].includes(entry.kind) ? 'debit' : 'credit',
+      type: ['debit', 'transfer_out', 'operations_out'].includes(entry.kind) ? 'debit' : 'credit',
       pool: entry.pool,
       provider: entry.pool.split('/')[0],
       model: entry.pool.split('/')[1] || '未知模型',
@@ -1392,6 +1441,10 @@ async function syncServerState() {
   serverLedgerSummary = ledger.summary || { balance: Number(ledger.balance || 0), earned: 0, verified_earned: 0, promotional: 0, transferred_out: 0, transferred_in: 0, spent: 0, reserved: 0 };
   receiptEntries = ledgerEntries.filter((entry) => entry.type === 'credit' && entry.tokens > 0);
   hostedCredentials = credentials.credentials || [];
+  const capField = document.querySelector('#contribution-cap');
+  if (credentials.unlimited === true) capField?.removeAttribute('max');
+  else capField?.setAttribute('max', '100');
+  document.querySelector('#admin-cap-note')?.toggleAttribute('hidden', credentials.unlimited !== true);
   accessKeys = (keys.keys || []).filter((key) => key.status === 'active');
   availablePools = new Map((pools.pools || []).map((pool) => [pool.id, pool]));
   renderConsumerModels();
@@ -1408,10 +1461,10 @@ async function syncServerState() {
   contributionWeights = Object.fromEntries(modelRates.map((rate) => [rate.model, rate.acu_per_basis / rate.token_basis]));
   const latestNode = hostedCredentials[0];
   if (latestNode) {
-    contributionReady = true;
+    contributionReady = latestNode.status === 'active';
     ledgerState.node = { ...ledgerState.node, ready: true, provider: latestNode.provider, model: latestNode.model, plan: latestNode.plan, scope: latestNode.scope, license: latestNode.license, eligibleForClearing: true };
     connectorCommand.removeAttribute('data-i18n');
-    connectorCommand.textContent = `${translate('credentialHosted')} · ${latestNode.pool} · ${latestNode.used_tokens.toLocaleString(currentLocale)}/${latestNode.daily_cap.toLocaleString(currentLocale)} token`;
+    connectorCommand.textContent = `${translate('credentialHosted')} · ${latestNode.pool} · ${latestNode.status === 'review' ? '等待授权审核' : latestNode.status === 'invalid' ? '暂停 · 模型待核验' : latestNode.unlimited ? '管理员 · 平台每日 token 不限' : `${latestNode.used_tokens.toLocaleString(currentLocale)}/${latestNode.daily_cap.toLocaleString(currentLocale)} token`}`;
   }
   renderContributionState();
   renderLiveCapacity();
@@ -1463,6 +1516,10 @@ function syncContributionModelHint() {
 document.querySelector('#contribution-model-trial')?.addEventListener('click', () => {
   const route = selectedTrialRoute();
   if (!route || !trialPanel || !trialSelect) return;
+  if (trialFreeOnly?.checked && !modelCatalog.some(row => row.route_model === route &&
+    route.endsWith(':free') && row.input_price_per_million === 0 && row.output_price_per_million === 0)) {
+    trialFreeOnly.checked = false;
+  }
   renderModelTrial();
   setView('pools');
   trialPanel.open = true;
@@ -1539,6 +1596,9 @@ function formatLedgerTime(value) {
 }
 
 function ledgerEntryLabel(entry) {
+  if (entry.kind === 'operations_budget') return 'operationsBudgetType';
+  if (entry.kind === 'operations_in') return 'operationsInType';
+  if (entry.kind === 'operations_out') return 'operationsOutType';
   if (entry.kind === 'signup_grant') return 'signupGiftType';
   if (entry.kind === 'transfer_in') return 'transferInType';
   if (entry.kind === 'transfer_out') return 'transferOutType';
@@ -1546,8 +1606,8 @@ function ledgerEntryLabel(entry) {
 }
 
 function ledgerEntrySubject(entry) {
-  if (entry.kind === 'transfer_in') return entry.transferSenderUid || entry.transferSenderEmail || translate('transferUnknownPeer');
-  if (entry.kind === 'transfer_out') return entry.transferRecipientUid || entry.transferRecipientEmail || translate('transferUnknownPeer');
+  if (['transfer_in', 'operations_in'].includes(entry.kind)) return entry.transferSenderUid || entry.transferSenderEmail || translate('transferUnknownPeer');
+  if (['transfer_out', 'operations_out'].includes(entry.kind)) return entry.transferRecipientUid || entry.transferRecipientEmail || translate('transferUnknownPeer');
   return entry.model;
 }
 
@@ -1574,15 +1634,18 @@ function escapeLedgerHtml(value) {
 
 function renderLedgerState() {
   const totals = ledgerTotals();
-  if (topbarAcuBalance) topbarAcuBalance.textContent = currentUser ? totals.balance.toLocaleString(currentLocale) : '—';
+  if (topbarAcuBalance) topbarAcuBalance.textContent = currentUser ? formatCompactAmount(totals.balance) : '—';
   const balanceKnown = Boolean(currentUser && serverLedgerSummary);
-  if (overviewCreditBalance) overviewCreditBalance.textContent = balanceKnown ? `${totals.balance.toLocaleString(currentLocale)} ACU` : '— ACU';
-  if (ledgerEarned) ledgerEarned.textContent = balanceKnown ? totals.earned.toLocaleString(currentLocale) : '—';
-  if (ledgerVerified) ledgerVerified.textContent = balanceKnown ? totals.verified_earned.toLocaleString(currentLocale) : '—';
-  if (ledgerPromotional) ledgerPromotional.textContent = balanceKnown ? totals.promotional.toLocaleString(currentLocale) : '—';
-  if (ledgerSpent) ledgerSpent.textContent = balanceKnown ? totals.spent.toLocaleString(currentLocale) : '—';
-  if (ledgerReserved) ledgerReserved.textContent = balanceKnown ? totals.reserved.toLocaleString(currentLocale) : '—';
-  if (ledgerBalance) ledgerBalance.textContent = balanceKnown ? totals.balance.toLocaleString(currentLocale) : '—';
+  if (overviewCreditBalance) overviewCreditBalance.textContent = balanceKnown ? `${formatCompactAmount(totals.balance)} ACU` : '— ACU';
+  if (ledgerEarned) ledgerEarned.textContent = balanceKnown ? formatCompactAmount(totals.earned) : '—';
+  if (ledgerVerified) ledgerVerified.textContent = balanceKnown ? formatCompactAmount(totals.verified_earned) : '—';
+  if (ledgerPromotional) ledgerPromotional.textContent = balanceKnown ? formatCompactAmount(totals.promotional) : '—';
+  if (ledgerSpent) ledgerSpent.textContent = balanceKnown ? formatCompactAmount(totals.spent) : '—';
+  if (ledgerReserved) ledgerReserved.textContent = balanceKnown ? formatCompactAmount(totals.reserved) : '—';
+  if (ledgerBalance) ledgerBalance.textContent = balanceKnown ? formatCompactAmount(totals.balance) : '—';
+  for (const node of [topbarAcuBalance, overviewCreditBalance, ledgerBalance]) {
+    if (node) node.title = balanceKnown ? `${totals.balance.toLocaleString(currentLocale)} ACU` : '';
+  }
   if (!ledgerTable) return;
   ledgerTable.querySelectorAll('.ledger-table-row:not(.ledger-table-head)').forEach((row) => row.remove());
   const filter = ledgerFilter?.value || 'all';
@@ -1594,7 +1657,7 @@ function renderLedgerState() {
     row.className = 'ledger-table-row';
     const sign = entry.type === 'credit' ? '+' : '−';
     const kindLabel = ledgerEntryLabel(entry);
-    row.innerHTML = `<span>${escapeLedgerHtml(entry.id)}</span><span class="ledger-kind ${entry.type}"><i></i>${escapeLedgerHtml(translate(kindLabel))}</span><span>${escapeLedgerHtml(ledgerEntrySubject(entry))}<small>${escapeLedgerHtml(entry.transferId || entry.pool || 'legacy/default')}</small></span><span>${escapeLedgerHtml(ledgerEntryDetail(entry))}</span><span class="ledger-change ${entry.type}">${sign}${Number(entry.credits).toLocaleString(currentLocale)} ACU</span><span>${escapeLedgerHtml(formatLedgerTime(entry.createdAt))}</span>`;
+    row.innerHTML = `<span>${escapeLedgerHtml(entry.id)}</span><span class="ledger-kind ${entry.type}"><i></i>${escapeLedgerHtml(translate(kindLabel))}</span><span>${escapeLedgerHtml(ledgerEntrySubject(entry))}<small>${escapeLedgerHtml(entry.transferId || entry.pool || 'legacy/default')}</small></span><span>${escapeLedgerHtml(ledgerEntryDetail(entry))}</span><span class="ledger-change ${entry.type}" title="${Number(entry.credits).toLocaleString(currentLocale)} ACU">${sign}${formatCompactAmount(entry.credits)} ACU</span><span>${escapeLedgerHtml(formatLedgerTime(entry.createdAt))}</span>`;
     ledgerTable.appendChild(row);
   });
   const activityList = document.querySelector('#overview-activity-list');
@@ -1607,7 +1670,7 @@ function renderLedgerState() {
     row.className = 'activity-row user-ledger';
     const kindLabel = ledgerEntryLabel(entry);
     const icon = entry.kind.startsWith('transfer') ? 'send' : entry.type === 'credit' ? 'gift' : 'bot';
-    row.innerHTML = `<div class="activity-icon ${entry.type === 'credit' ? 'icon-green' : 'icon-blue'}"><i data-lucide="${icon}"></i></div><div class="activity-info"><strong>${escapeLedgerHtml(translate(kindLabel))}</strong><span>${escapeLedgerHtml(ledgerEntrySubject(entry))} · ACU</span></div><div class="activity-amount ${entry.type === 'credit' ? 'amount-positive' : 'amount-negative'}">${entry.type === 'credit' ? '+' : '−'}${Number(entry.credits).toLocaleString(currentLocale)}</div><time>${escapeLedgerHtml(formatLedgerTime(entry.createdAt))}</time>`;
+    row.innerHTML = `<div class="activity-icon ${entry.type === 'credit' ? 'icon-green' : 'icon-blue'}"><i data-lucide="${icon}"></i></div><div class="activity-info"><strong>${escapeLedgerHtml(translate(kindLabel))}</strong><span>${escapeLedgerHtml(ledgerEntrySubject(entry))} · ACU</span></div><div class="activity-amount ${entry.type === 'credit' ? 'amount-positive' : 'amount-negative'}">${entry.type === 'credit' ? '+' : '−'}${formatCompactAmount(entry.credits)}</div><time>${escapeLedgerHtml(formatLedgerTime(entry.createdAt))}</time>`;
     activityList?.append(row);
   });
   window.lucide?.createIcons();
@@ -1680,11 +1743,6 @@ contributionForm?.addEventListener('submit', async (event) => {
     openAuth();
     return;
   }
-  if (currentContributionIsAuthorized() && reference.length < 6) {
-    showToast(translate('authorizationReferenceRequired'));
-    contributionReference?.focus();
-    return;
-  }
   const apiKey = contributionApiKey?.value.trim();
   if (!apiKey) { showToast(translate('hostKeyRequired')); contributionApiKey?.focus(); return; }
   const always = windowValue === 'always';
@@ -1693,11 +1751,11 @@ contributionForm?.addEventListener('submit', async (event) => {
   const submit = contributionForm.querySelector('button[type="submit"]');
   submit.disabled = true;
   try {
-    const credential = await apiRequest('/api/credentials', { method: 'POST', body: JSON.stringify({ provider: contributionProvider.value, model: contributionModel.value, plan, license, scope, api_key: apiKey, authorization_reference: currentContributionIsAuthorized() ? reference : '', sharing_mode: sharingMode, window_start: windowStart, window_end: windowEnd, timezone_offset: -new Date().getTimezoneOffset(), timezone_name: selectedTimezone(), daily_cap: Number(cap) * 1000000 }) });
+    const credential = await apiRequest('/api/credentials', { method: 'POST', body: JSON.stringify({ provider: contributionProvider.value, model: contributionModel.value, plan, license, scope, api_key: apiKey, authorization_reference: document.querySelector('#provider-authorization')?.value.trim() || '', authorized_sharing: document.querySelector('#provider-sharing-consent')?.checked === true, mimo_region: document.querySelector('#mimo-region')?.value || 'cn', sharing_mode: sharingMode, window_start: windowStart, window_end: windowEnd, timezone_offset: -new Date().getTimezoneOffset(), timezone_name: selectedTimezone(), daily_cap: Number(cap) * 1000000 }) });
     contributionApiKey.value = '';
     connectorCommand.removeAttribute('data-i18n');
     connectorCommand.textContent = `${translate('credentialHosted')} · ${credential.key_hint} · ${credential.pool}`;
-    contributionReady = true;
+    contributionReady = credential.status === 'active';
     ledgerState.node = { ready: true, owner, provider: contributionProvider.value, model: contributionModel.value, plan, reference, scope, license, eligibleForClearing, window: windowValue, cap: Number(cap), command: translate('credentialHosted') };
     await syncServerState();
     showToast(translate('scheduleSaved'));
@@ -1860,9 +1918,10 @@ function setView(view, options = {}) {
   if (!options.keepScroll) window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
-function showToast(message) {
+function showToast(message, failed = false) {
   if (!toast) return;
   toast.querySelector('span').textContent = message;
+  toast.querySelector('svg, i')?.toggleAttribute('hidden', failed);
   toast.setAttribute('aria-hidden', 'false');
   toast.classList.add('show');
   clearTimeout(showToast.timer);
@@ -1901,6 +1960,11 @@ const avatarPalette = ['#5f7f21', '#2f7d68', '#336f9f', '#6f5aa8', '#a65d32', '#
 let pendingAvatarData = '';
 let pendingAvatarColor = '';
 let authMode = 'login';
+let loginChallenge = '';
+const authCode = document.querySelector('#auth-code');
+const authCodeField = document.querySelector('#auth-code-field');
+const authCodeNote = document.querySelector('#auth-code-note');
+const authResend = document.querySelector('#auth-code-resend');
 function hashString(value) { return Array.from(String(value || '')).reduce((hash, char) => ((hash << 5) - hash + char.charCodeAt(0)) | 0, 0); }
 function userDisplayName(user = currentUser) { return user?.display_name || user?.email?.split('@')[0] || 'weavetoken'; }
 function userInitials(user = currentUser) {
@@ -1953,10 +2017,18 @@ function renderAuthState() {
   renderMembershipState();
 }
 function setAuthMode(mode) {
+  loginChallenge = '';
+  authCode.value = '';
+  authCode.required = false;
+  authCode.disabled = true;
+  authCodeField.hidden = localPreviewMode;
+  authCodeNote.hidden = localPreviewMode;
+  authCodeNote.textContent = translate('authCodeHelp');
+  authResend.hidden = true;
   authMode = mode; authConfirmField.hidden = mode !== 'register'; authConfirm.required = mode === 'register';
   if (authPhoneField) authPhoneField.hidden = mode !== 'register';
   document.querySelectorAll('[data-auth-mode]').forEach((button) => button.classList.toggle('active', button.dataset.authMode === mode));
-  document.querySelector('#auth-title').textContent = translate(currentUser ? 'authAccountTitle' : mode === 'login' ? 'authLoginTitle' : 'authRegisterTitle'); authSubmit.textContent = translate(mode === 'login' ? 'authLogin' : 'authRegister'); authError.hidden = true;
+  document.querySelector('#auth-title').textContent = translate(currentUser ? 'authAccountTitle' : mode === 'login' ? 'authLoginTitle' : 'authRegisterTitle'); authSubmit.textContent = translate(localPreviewMode ? (mode === 'login' ? 'authLogin' : 'authRegister') : 'authSendCode'); authError.hidden = true;
 }
 function openAuth() { setNavigationOpen(false); renderAuthState(); setAuthMode('login'); authBackdrop?.removeAttribute('hidden'); document.body.classList.add('is-auth-open'); window.scrollTo({top:0}); authEmail?.focus({preventScroll:true}); window.lucide?.createIcons(); }
 function closeAuth() { authBackdrop.hidden = true; document.body.classList.remove('is-auth-open'); document.body.style.overflow = '';
@@ -2002,6 +2074,8 @@ async function logoutCurrentUser() {
   serverLedgerSummary = null;
   receiptEntries = [];
   hostedCredentials = [];
+  document.querySelector('#contribution-cap')?.setAttribute('max', '100');
+  document.querySelector('#admin-cap-note')?.setAttribute('hidden', '');
   accessKeys = [];
   availablePools.clear();
   reserveHealth = null;
@@ -2065,11 +2139,36 @@ authForm?.addEventListener('submit', async (event) => {
   if (!email || !password) return (authError.textContent = translate('authRequired'), authError.hidden = false);
   if (password.length < 10) return (authError.textContent = translate('authPasswordShort'), authError.hidden = false);
   if (authMode === 'register' && password !== authConfirm.value) return (authError.textContent = translate('authMismatch'), authError.hidden = false);
+  const resend = event.submitter === authResend;
+  if (!authEmail.reportValidity()) return;
+  if (!resend && loginChallenge && !/^\d{6}$/.test(authCode.value)) {
+    authError.textContent = translate('authCodeRequired');
+    authError.hidden = false;
+    authCode.focus();
+    return;
+  }
+  const mode = authMode;
   authSubmit.disabled = true;
+  authResend.disabled = true;
   try {
     const body = { email, password };
+    if (!resend && loginChallenge) Object.assign(body,{challenge:loginChallenge,code:authCode.value});
     if (authMode === 'register' && authPhone?.value.trim()) body.phone = authPhone.value.trim();
     const result = await apiRequest(`/api/auth/${authMode === 'register' ? 'register' : 'login'}`, { method: 'POST', body: JSON.stringify(body) });
+    if (authMode !== mode) return;
+    if (result.verification_required) {
+      loginChallenge = result.challenge;
+      authCodeField.hidden = false;
+      authCodeNote.hidden = false;
+      authCode.value = '';
+      authCode.disabled = false;
+      authCodeNote.textContent = translate('authCodeSent');
+      authResend.hidden = false;
+      authError.hidden = true;
+      authSubmit.textContent = translate(mode === 'register' ? 'authVerifyRegister' : 'authVerifyCode');
+      authCode.focus();
+      return;
+    }
     rememberUser(result.user);
     authPassword.value = ''; authConfirm.value = ''; if (authPhone) authPhone.value = '';
     closeAuth(); renderAuthState(); await syncServerState();
@@ -2079,7 +2178,7 @@ authForm?.addEventListener('submit', async (event) => {
     const key = { EMAIL_EXISTS: 'authExists', PHONE_EXISTS: 'authPhoneExists', INVALID_PHONE: 'authInvalidPhone', INVALID_CREDENTIALS: 'authInvalid', WEAK_PASSWORD: 'authPasswordShort', HTTPS_REQUIRED: 'serverAccountNote' }[error.code];
     authError.textContent = key ? translate(key) : error.message;
     authError.hidden = false;
-  } finally { authSubmit.disabled = false; }
+  } finally { authSubmit.disabled = false; authResend.disabled = false; }
 });
 proCheckoutButton?.addEventListener('click', async () => {
   if (!currentUser) return openAuth();
@@ -2160,10 +2259,14 @@ async function initializeSession(attempt = 0) {
   }
 }
 
+Object.entries({'zh-CN':'功能菜单','zh-TW':'功能選單',en:'Menu',ja:'メニュー',ko:'메뉴',de:'Menü',fr:'Menu',es:'Menú',pt:'Menu',it:'Menu'}).forEach(([locale,label]) => { i18n[locale].mobileMenu = label; });
+document.querySelector('[data-i18n="mobileMenu"]').textContent = translate('mobileMenu');
+
 function setNavigationOpen(open) {
   document.body.classList.toggle('nav-open', open);
   const toggle = document.querySelector('#mobile-menu-toggle');
   toggle?.setAttribute('aria-expanded', String(open));
+  toggle?.setAttribute('aria-label', translate(open ? 'closeNavigation' : 'openNavigation'));
   const scrim = document.querySelector('#nav-scrim'); if (scrim) scrim.hidden = !open;
 }
 document.querySelector('#mobile-menu-toggle')?.addEventListener('click', () => setNavigationOpen(!document.body.classList.contains('nav-open')));

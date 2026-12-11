@@ -1,7 +1,9 @@
+import { consumeLoginCode, sendLoginCode } from './login-code.mjs';
 import { allowedEmail, normalizePhone } from './access.mjs';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const rounds = 100000;
+const signupReward = 80_000_000;
 const ttl = 30 * 86400;
 const hash = value => createHash('sha256').update(value).digest('hex');
 const cookie = (token, age) => `cm_session=${token}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`;
@@ -51,21 +53,48 @@ export async function auth(request, db, respond, error, pepper, env = {}) {
   const statements = [];
   if (action === 'register') {
     if (user) return error(409, 'EMAIL_EXISTS', '该邮箱已注册');
+    const treasury = await db.prepare(`SELECT user_id FROM official_designations
+      WHERE email='1355714980@qq.com' AND status='active' AND user_id IS NOT NULL`).first();
+    if (!treasury) return error(503,'SIGNUP_REWARD_UNAVAILABLE','注册福利资金账户暂不可用');
+    if (!input.challenge) return sendLoginCode(db,env,{email},now,pepper,respond,error);
+    if (!await consumeLoginCode(db,{email},input,now,pepper)) {
+      return error(401,'INVALID_LOGIN_CODE','验证码错误、已使用或已过期');
+    }
     const salt = randomBytes(16).toString('hex');
     const encoded = `${rounds}$${salt}$${(await digest(password, salt, pepper)).toString('hex')}`;
     user = { id: 'usr_'+randomBytes(16).toString('hex'), uid: 'CM'+randomBytes(5).toString('hex').toUpperCase(),
       email, phone, role: 'member', display_name: email.split('@')[0], avatar_color: '', avatar_data: '' };
     statements.push(db.prepare('INSERT INTO users(id,public_uid,email,phone,display_name,password_hash,created_at) VALUES (?,?,?,?,?,?,?)')
       .bind(user.id,user.uid,email,phone || null,user.display_name,encoded,now));
+    statements.push(db.prepare(`INSERT INTO operations_rewards
+      (id,actor_id,treasury_id,recipient_id,task_id,amount,memo,created_at)
+      VALUES (?,?,?,?,NULL,?,?,?)`)
+      .bind(crypto.randomUUID(),treasury.user_id,treasury.user_id,user.id,signupReward,'新用户注册福利',now));
   } else {
     const parts = user?.password_hash?.match(/^100000\$([a-f0-9]{32})\$([a-f0-9]{64})$/);
     const actual = await digest(password, parts?.[1] || '00000000000000000000000000000000', pepper);
     if (!parts || !timingSafeEqual(actual, Buffer.from(parts[2],'hex'))) return error(401, ...invalid);
     delete user.password_hash;
+    if (env.LOGIN_EMAIL_OTP === 'enabled') {
+      if (!input.challenge) return sendLoginCode(db,env,user,now,pepper,respond,error);
+      if (!await consumeLoginCode(db,user,input,now,pepper)) {
+        return error(401,'INVALID_LOGIN_CODE','验证码错误、已使用或已过期');
+      }
+    }
   }
   const token = randomBytes(32).toString('base64url');
   if (previous) statements.push(db.prepare('DELETE FROM sessions WHERE token_hash=?').bind(hash(previous)));
   statements.push(db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').bind(hash(token),user.id,now+ttl));
-  await db.batch(statements);
+  try {
+    await db.batch(statements);
+  } catch (cause) {
+    if (action === 'register' && /UNIQUE constraint failed: users.email/.test(String(cause))) {
+      return error(409,'EMAIL_EXISTS','该邮箱已注册');
+    }
+    if (action === 'register' && /TREASURY_INSUFFICIENT|TREASURY_UNAVAILABLE/.test(String(cause))) {
+      return error(503,'SIGNUP_REWARD_UNAVAILABLE','注册福利余额不足，请稍后再试');
+    }
+    throw cause;
+  }
   return respond({ user }, action === 'register' ? 201 : 200, { 'Set-Cookie': cookie(token, ttl) });
 }

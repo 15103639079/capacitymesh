@@ -24,6 +24,8 @@ test('试跑校验会话、同源、目录，且只请求选中的模型',async 
  assert.equal((await worker.fetch(request(),{})).status,401);
  assert.equal((await runModelTrial(request(data,'https://elsewhere.invalid'),{},respond,error)).status,403);
  assert.equal((await runModelTrial(request({...data,model:'missing/unknown'}),{},respond,error)).status,400);
+ const paid = await runModelTrial(request({...data,freeOnly:true}),{},respond,error);
+ assert.equal((await paid.json()).error.code,'FREE_ROUTE_REQUIRED');
  assert.equal(calls,0);
  const result=await runModelTrial(request(),{},respond,error);
  assert.deepEqual(await result.json(),{model,text:'ok',usage:{input:3,output:1}});

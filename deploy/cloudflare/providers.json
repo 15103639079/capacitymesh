@@ -1,0 +1,399 @@
+{
+  "Alibaba Cloud": {
+    "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "protocol": "openai",
+    "models": {
+      "Qwen3.8 Max": "qwen3.8-max",
+      "Qwen3.8 Flash": "qwen3.8-flash",
+      "Qwen3.7 Plus": "qwen3.7-plus",
+      "Qwen3.7 Flash": "qwen3.7-flash",
+      "Qwen3.6 Plus": "qwen3.6-plus",
+      "Qwen3.5 Plus": "qwen3.5-plus",
+      "Qwen3 Coder Plus": "qwen3-coder-plus",
+      "Qwen3-Max": "qwen3-max",
+      "Qwen3-Flash": "qwen3-flash",
+      "Qwen Image": {
+        "api_model": "qwen-image",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 650
+      },
+      "Wan 2.2 Image": {
+        "api_model": "wan2.2-image",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 550
+      },
+      "Wan 2.2 Video": {
+        "api_model": "wan2.2-video",
+        "modality": "video",
+        "unit": "second",
+        "acu_per_unit": 420
+      }
+    }
+  },
+  "Xiaomi MiMo": {
+    "base_url": "https://api.xiaomimimo.com/v1",
+    "protocol": "openai",
+    "models": {
+      "MiMo-V2.5-Pro": "mimo-v2.5-pro",
+      "MiMo-V2.5": "mimo-v2.5",
+      "MiMo-V2.6-Pro": "mimo-v2.6-pro"
+    }
+  },
+  "Google": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "protocol": "openai",
+    "models": {
+      "Gemini 3.8 Flash": "gemini-3.8-flash",
+      "Gemini 3.7 Flash": "gemini-3.7-flash",
+      "Gemini 3.6 Flash": "gemini-3.6-flash",
+      "Gemini 3.5 Flash": "gemini-3.5-flash",
+      "Gemini 3.5 Flash-Lite": "gemini-3.5-flash-lite",
+      "Gemini 3.1 Pro Preview": "gemini-3.1-pro-preview",
+      "Gemini 2.5 Pro": "gemini-2.5-pro",
+      "Gemini 2.5 Flash": "gemini-2.5-flash",
+      "Gemini 2.5 Flash-Lite": "gemini-2.5-flash-lite",
+      "Gemini 1.5 Flash": "gemini-1.5-flash",
+      "Imagen 4": {
+        "api_model": "imagen-4.0-generate-001",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 700
+      },
+      "Imagen 4 Ultra": {
+        "api_model": "imagen-4.0-ultra-generate-001",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 1100
+      },
+      "Veo 3": {
+        "api_model": "veo-3.0-generate-preview",
+        "modality": "video",
+        "unit": "second",
+        "acu_per_unit": 700
+      }
+    }
+  },
+  "Anthropic": {
+    "base_url": "https://api.anthropic.com/v1",
+    "protocol": "anthropic",
+    "models": {
+      "Claude Fable 5.1": "claude-fable-5-1",
+      "Claude Opus 5": "claude-opus-5",
+      "Claude Sonnet 5": "claude-sonnet-5",
+      "Claude Opus 4.6": "claude-opus-4-6",
+      "Claude Sonnet 4.6": "claude-sonnet-4-6",
+      "Claude Haiku 4.5": "claude-haiku-4-5-20251001",
+      "Claude 3.5 Sonnet": "claude-3-5-sonnet-latest"
+    }
+  },
+  "Mistral": {
+    "base_url": "https://api.mistral.ai/v1",
+    "protocol": "openai",
+    "models": {
+      "Mistral Medium 3.5": "mistral-medium-3-5",
+      "Mistral Large 3": "mistral-large-3",
+      "Mistral Small 4": "mistral-small-4",
+      "Ministral 3 14B": "ministral-3-14b",
+      "Ministral 3 8B": "ministral-3-8b",
+      "Ministral 3 3B": "ministral-3-3b",
+      "Mistral Large": "mistral-large-latest"
+    }
+  },
+  "Cohere": {
+    "base_url": "https://api.cohere.com/compatibility/v1",
+    "protocol": "openai",
+    "models": {
+      "Command A+": "command-a-plus-05-2026",
+      "Command A": "command-a-03-2025",
+      "Command A Reasoning": "command-a-reasoning-08-2025",
+      "Command R7B": "command-r7b-12-2024",
+      "Command R+": "command-r-plus-08-2024",
+      "Command R": "command-r-08-2024"
+    }
+  },
+  "OpenAI": {
+    "base_url": "https://api.openai.com/v1",
+    "protocol": "openai",
+    "models": {
+      "GPT-5.6 Sol": "gpt-5.6-sol",
+      "GPT-5.6 Terra": "gpt-5.6-terra",
+      "GPT-5.6 Luna": "gpt-5.6-luna",
+      "GPT-4.1": "gpt-4.1",
+      "GPT-4.1 mini": "gpt-4.1-mini",
+      "GPT-4.1 nano": "gpt-4.1-nano",
+      "GPT-4o": "gpt-4o",
+      "GPT-4o mini": "gpt-4o-mini",
+      "o3": "o3",
+      "o3-mini": "o3-mini",
+      "GPT Image 1": {
+        "api_model": "gpt-image-1",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 1600
+      },
+      "DALL·E 3": {
+        "api_model": "dall-e-3",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 1200
+      },
+      "Sora 2": {
+        "api_model": "sora-2",
+        "modality": "video",
+        "unit": "second",
+        "acu_per_unit": 900
+      }
+    }
+  },
+  "DeepSeek": {
+    "base_url": "https://api.deepseek.com/v1",
+    "protocol": "openai",
+    "models": {
+      "DeepSeek V4 Pro": "deepseek-v4-pro",
+      "DeepSeek V4 Flash": "deepseek-v4-flash",
+      "DeepSeek Chat": "deepseek-chat",
+      "DeepSeek Reasoner": "deepseek-reasoner"
+    }
+  },
+  "MiniMax": {
+    "base_url": "https://api.minimax.chat/v1",
+    "protocol": "openai",
+    "models": {
+      "MiniMax M2.7": "MiniMax-M2.7",
+      "MiniMax M2.7 Highspeed": "MiniMax-M2.7-highspeed",
+      "MiniMax M2.5": "MiniMax-M2.5",
+      "MiniMax M2.5 Highspeed": "MiniMax-M2.5-highspeed",
+      "Hailuo 02": {
+        "api_model": "hailuo-02",
+        "modality": "video",
+        "unit": "second",
+        "acu_per_unit": 420
+      },
+      "MiniMax Image 01": {
+        "api_model": "minimax-image-01",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 500
+      }
+    }
+  },
+  "xAI": {
+    "base_url": "https://api.x.ai/v1",
+    "protocol": "openai",
+    "models": {
+      "Grok 4.6": "grok-4.6",
+      "Grok 4.5": "grok-4.5",
+      "Grok 4.3": "grok-4.3",
+      "Grok 4.20 Reasoning": "grok-4.20-0309-reasoning",
+      "Grok 4.20 Non-Reasoning": "grok-4.20-0309-non-reasoning"
+    }
+  },
+  "Zhipu AI": {
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "protocol": "openai",
+    "models": {
+      "GLM-5.2": "glm-5.2",
+      "GLM-5 Turbo": "glm-5-turbo",
+      "GLM-4.7": "glm-4.7"
+    }
+  },
+  "Moonshot AI": {
+    "base_url": "https://api.moonshot.cn/v1",
+    "protocol": "openai",
+    "models": {
+      "Kimi K3": "kimi-k3",
+      "Kimi K2.7 Code": "kimi-k2.7-code",
+      "Kimi K2.6": "kimi-k2.6"
+    }
+  },
+  "Volcano Ark": {
+    "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+    "protocol": "openai",
+    "models": {
+      "Doubao Seed Evolving": "doubao-seed-evolving",
+      "Doubao Seed 2.1 Pro": "doubao-seed-2.1-pro",
+      "Doubao Seed 2.1 Turbo": "doubao-seed-2.1-turbo",
+      "Doubao Seed 2.0 Lite": "doubao-seed-2-0-lite",
+      "Seedream 4.0": {
+        "api_model": "seedream-4-0",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 900
+      },
+      "Seedance 2.0 Pro": {
+        "api_model": "seedance-2-0-pro",
+        "modality": "video",
+        "unit": "second",
+        "acu_per_unit": 500
+      }
+    }
+  },
+  "Baidu AI Cloud": {
+    "base_url": "https://qianfan.baidubce.com/v2",
+    "protocol": "openai",
+    "models": {
+      "ERNIE 5.0 Pro": "ernie-5.0-pro",
+      "ERNIE 5.0 Turbo": "ernie-5.0-turbo",
+      "ERNIE 4.5 Turbo": "ernie-4.5-turbo"
+    }
+  },
+  "Tencent Hunyuan": {
+    "base_url": "https://api.hunyuan.cloud.tencent.com/v1",
+    "protocol": "openai",
+    "models": {
+      "Hunyuan TurboS": "hunyuan-turbos",
+      "Hunyuan Large": "hunyuan-large",
+      "Hunyuan Standard": "hunyuan-standard"
+    }
+  },
+  "01.AI": {
+    "base_url": "https://api.lingyiwanwu.com/v1",
+    "protocol": "openai",
+    "models": {
+      "Yi-Large": "yi-large",
+      "Yi-Medium": "yi-medium",
+      "Yi-Lightning": "yi-lightning"
+    }
+  },
+  "Baichuan AI": {
+    "base_url": "https://api.baichuan-ai.com/v1",
+    "protocol": "openai",
+    "models": {
+      "Baichuan 4 Turbo": "baichuan4-turbo",
+      "Baichuan 3 Turbo": "baichuan3-turbo"
+    }
+  },
+  "Perplexity": {
+    "base_url": "https://api.perplexity.ai",
+    "protocol": "openai",
+    "models": {
+      "Sonar Pro": "sonar-pro",
+      "Sonar": "sonar"
+    }
+  },
+  "Groq": {
+    "base_url": "https://api.groq.com/openai/v1",
+    "protocol": "openai",
+    "models": {
+      "Llama 4 Maverick": "llama-4-maverick-17b-128e-instruct",
+      "Llama 4 Scout": "llama-4-scout-17b-16e-instruct",
+      "DeepSeek R1 Distill Llama 70B": "deepseek-r1-distill-llama-70b"
+    }
+  },
+  "Stability AI": {
+    "base_url": "https://api.stability.ai/v2beta",
+    "protocol": "image",
+    "models": {
+      "Stable Image Ultra": {
+        "api_model": "stable-image-ultra",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 900
+      },
+      "Stable Image Core": {
+        "api_model": "stable-image-core",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 450
+      },
+      "Stable Diffusion 3.5 Large": {
+        "api_model": "sd3.5-large",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 700
+      }
+    }
+  },
+  "Runway": {
+    "base_url": "https://api.dev.runwayml.com/v1",
+    "protocol": "video",
+    "models": {
+      "Gen-4 Turbo": {
+        "api_model": "gen4_turbo",
+        "modality": "video",
+        "unit": "second",
+        "acu_per_unit": 550
+      },
+      "Gen-3 Alpha Turbo": {
+        "api_model": "gen3a_turbo",
+        "modality": "video",
+        "unit": "second",
+        "acu_per_unit": 420
+      }
+    }
+  },
+  "Kling AI": {
+    "base_url": "https://api.klingai.com/v1",
+    "protocol": "video",
+    "models": {
+      "Kling 2.5 Turbo": {
+        "api_model": "kling-v2-5-turbo",
+        "modality": "video",
+        "unit": "second",
+        "acu_per_unit": 450
+      },
+      "Kling 2.1 Master": {
+        "api_model": "kling-v2-1-master",
+        "modality": "video",
+        "unit": "second",
+        "acu_per_unit": 520
+      },
+      "Kolors": {
+        "api_model": "kolors",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 400
+      }
+    }
+  },
+  "Luma AI": {
+    "base_url": "https://api.lumalabs.ai/dream-machine/v1",
+    "protocol": "video",
+    "models": {
+      "Ray 2": {
+        "api_model": "ray-2",
+        "modality": "video",
+        "unit": "second",
+        "acu_per_unit": 500
+      },
+      "Photon": {
+        "api_model": "photon-1",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 500
+      }
+    }
+  },
+  "Pika": {
+    "base_url": "https://api.pika.art/v1",
+    "protocol": "video",
+    "models": {
+      "Pika 2.2": {
+        "api_model": "pika-2.2",
+        "modality": "video",
+        "unit": "second",
+        "acu_per_unit": 400
+      }
+    }
+  },
+  "Midjourney": {
+    "base_url": "https://api.midjourney.com/v1",
+    "protocol": "image",
+    "models": {
+      "Midjourney V7": {
+        "api_model": "midjourney-v7",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 1100
+      },
+      "Niji 7": {
+        "api_model": "niji-v7",
+        "modality": "image",
+        "unit": "image",
+        "acu_per_unit": 900
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>任务与福利 · weavetoken</title>
+<link rel="stylesheet" href="/assets/operations/style.css?v=20261106-mobile-1">
+<script defer src="/assets/operations/index.js?v=20261106-compact-amount-1"></script>
+</head>
+<body><main>
+<nav><a href="/">← 返回平台</a><a href="/?auth=login">平台账户</a></nav>
+<header><p>WEAVETOKEN</p><h1>任务与福利</h1><p>查看指定给你的任务及 ACU 奖励。</p></header>
+<p id="status" role="status" aria-live="polite">正在读取账户…</p>
+<section hidden id="manager">
+<h2>运营工作台</h2><p>官方通用 ACU 可用余额 <strong id="balance"></strong></p>
+<p>奖励成功后实时入账。任务发布时登记奖励，领取或审核通过时扣款，请确保余额充足。</p>
+<form hidden id="budget" data-action="budget"><h3>登记官方活动预算</h3>
+<p>登记后按填写数量增加官方可用 ACU。预算发行单独入账，模型托管及真实调用回执独立核算。</p>
+<label>预算 ACU<input name="amount" type="number" min="1" max="1000000000000" step="1" required></label>
+<label>活动用途<input name="memo" required maxlength="160"></label>
+<button>确认登记预算</button><ul id="budgets"></ul></form>
+<form hidden id="managers" data-action="managers"><h3>管理员授权</h3>
+<label>已注册账号的邮箱或 UID<input name="recipient" required maxlength="254"></label>
+<label>权限<select name="active"><option value="true">授予运营权限</option><option value="false">撤销运营权限</option></select></label>
+<button>更新权限</button><ul id="roster"></ul>
+</form>
+<form data-action="grant"><h3>发放指定福利</h3>
+<label>收款账号邮箱或 UID<input name="recipient" required maxlength="254"></label>
+<label>发放 ACU<input name="amount" type="number" min="1" max="1000000000" step="1" required></label>
+<label>福利说明<input name="memo" required maxlength="160"></label>
+<button>确认发放</button></form>
+<form data-action="tasks"><h3>发布指定任务</h3>
+<label>参与者邮箱或 UID<input name="recipient" required maxlength="254"></label>
+<label>任务内容和完成条件<input name="memo" required maxlength="160"></label>
+<label>奖励 ACU<input name="amount" type="number" min="1" max="1000000000" step="1" required></label>
+<label>验收方式<select name="rule"><option value="profile">系统核验 · 自定义昵称和头像</option><option value="review">人工审核 · 管理员确认完成</option></select></label>
+<button>发布任务</button></form>
+<h3>供应商授权审核</h3><ul id="credential-review"></ul><h3>最近发放记录</h3><ul id="rewards"></ul>
+</section>
+<section hidden id="task-board"><h2>任务清单</h2><ul id="tasks"></ul></section>
+</main></body></html>

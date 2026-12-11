@@ -31,7 +31,7 @@ pattern = "wtosi.com"
 custom_domain = true
 
 [vars]
-BETA_MODE = "closed"
+BETA_MODE = "open"
 
 [triggers]
 crons = ["13 */6 * * *"]

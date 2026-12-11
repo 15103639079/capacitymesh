@@ -6,11 +6,16 @@ export async function runModelTrial(request, env, respond, error) {
   if (body.length > 12000) return error(413,'BODY_TOO_LARGE','请求过大');
   let input;
   try { input = JSON.parse(body); } catch { return error(400,'INVALID_JSON','请求格式不正确'); }
-  const { model, prompt, key } = input || {};
+  const { model, prompt, key, freeOnly } = input || {};
   if (typeof key !== 'string' || !/^sk-or-[a-zA-Z0-9_-]{16,200}$/.test(key)) return error(400,'INVALID_ROUTER_KEY','请输入有效的 OpenRouter 密钥');
   if (typeof model !== 'string' || typeof prompt !== 'string' || !prompt.trim() || prompt.length > 2000) return error(400,'INVALID_REQUEST','请选择模型并输入 1–2000 字的内容');
   const catalog = await liveCatalog(env);
-  if (!catalog.catalog.some(row => row.route_model === model)) return error(400,'MODEL_NOT_IN_CATALOG','此模型不在当前可试跑目录');
+  const route = catalog.catalog.find(row => row.route_model === model);
+  if (freeOnly === true && (!model.endsWith(':free') || route?.input_price_per_million !== 0 ||
+    route?.output_price_per_million !== 0)) {
+    return error(400,'FREE_ROUTE_REQUIRED','请选择目录中标为免费的指定模型');
+  }
+  if (!route) return error(400,'MODEL_NOT_IN_CATALOG','此模型不在当前可试跑目录');
   try {
     const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions',{
       method:'POST', redirect:'error', signal:AbortSignal.timeout(25000),
