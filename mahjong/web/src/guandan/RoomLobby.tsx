@@ -58,6 +58,7 @@ const T = {
       "not-enough": "人还没到齐",
       "host-left": "房主离开，房间解散",
       "login-required": "该房间要求先登录 weavetoken",
+      "connection-lost": "网络连接中断，正在尝试重新连接；匹配需重新加入。",
       "duplicate-account": "同一账户不能重复进入",
       "not-ready": "还有玩家没有准备",
       "rate-limited": "操作太快，请稍后再试",
@@ -116,6 +117,7 @@ const T = {
       "not-enough": "Not enough players",
       "host-left": "Host left — room closed",
       "login-required": "Sign in to weavetoken first",
+      "connection-lost": "Connection lost. Reconnecting; join matchmaking again after reconnecting.",
       "duplicate-account": "The same account cannot join twice",
       "not-ready": "Some players are not ready",
       "rate-limited": "Too many actions — slow down",
@@ -138,7 +140,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
   const t = T[lang];
   const client = useMemo(() => new RoomClient(), []);
   useRoom(client);
-  const { user } = useAcu();
+  const { user, status: accountStatus, refresh } = useAcu();
   const [name, setName] = useState(() => localStorage.getItem("gd-nick") || "");
   const roomName = user ? user.display_name || user.uid : name || t.namePh;
   const stakeAcu = 0;
@@ -154,9 +156,13 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
   const maxPlayers = GAME_MAX[game];
 
   useEffect(() => {
+    if (accountStatus !== "authed") return;
     client.connect();
     return () => client.dispose();
-  }, [client]);
+  }, [client, accountStatus]);
+  useEffect(() => {
+    if (accountStatus === "authed" && client.status === "closed") void refresh();
+  }, [accountStatus, client.status, refresh]);
   useEffect(() => { localStorage.setItem("gd-nick", name); }, [name]);
   useEffect(() => {
     if (client.started) setPlaying(true);
@@ -170,7 +176,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
   const tErr = (m: string) => t.errors[m] ?? m;
 
   // 游戏中：主机用引擎直连，客人用远程门面（两者接口一致）；按房间 game 开对应 App
-  if (playing && client.started) {
+  if (playing && client.started && client.status === "open") {
     const isHost = client.isHost();
     const back = () => {
       setPlaying(false);
@@ -246,10 +252,19 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
       </header>
       <p className="cm-room-subtitle">{t.subtitle}</p>
 
-      {client.status === "connecting" && (
+      {accountStatus !== "authed" && (
+        <div className="cm-platform-login" role="status">
+          <strong>{lang === "zh" ? (accountStatus === "guest" ? "登录后即可开房或匹配" : "正在确认平台账户") : (accountStatus === "guest" ? "Sign in to create or join a room" : "Checking your platform account")}</strong>
+          <p>{lang === "zh" ? "好友房和真人匹配使用平台账户。完成登录后会返回当前游戏。" : "Private rooms and matchmaking use your platform account. Sign in to return to this game."}</p>
+          {accountStatus === "guest" && <a className="cm-primary-button" href={"/?auth=login&return=" + encodeURIComponent(location.pathname + location.hash)}>{lang === "zh" ? "登录并继续" : "Sign in and continue"}</a>}
+          {accountStatus === "error" && <button className="cm-primary-button" onClick={() => void refresh()}>{lang === "zh" ? "重新检查账户" : "Retry account check"}</button>}
+        </div>
+      )}
+
+      {accountStatus === "authed" && client.status === "connecting" && (
         <div className="flex-1 grid place-items-center text-emerald-200/60 text-sm">{t.connecting}</div>
       )}
-      {(client.status === "closed" || client.status === "error") && (
+      {accountStatus === "authed" && (client.status === "closed" || client.status === "error") && (
         <div className="flex-1 flex flex-col items-center justify-center gap-3">
           <div className="text-rose-200 text-sm">{tErr(client.errorMsg || "无法连接服务器")}</div>
           <button
@@ -261,7 +276,7 @@ export default function RoomLobby({ onHome, initialCode, game: gameProp }: { onH
         </div>
       )}
 
-      {client.status === "open" && !inRoom && (
+      {accountStatus === "authed" && client.status === "open" && !inRoom && (
         <main className="cm-room-form scroll-thin">
           {client.matching && (
             <div className="cm-match-status">

@@ -96,7 +96,7 @@ export default function App() {
       goRoom(game);
       return;
     }
-    window.location.href = "/?auth=login&return=%2Fgame%2F";
+    window.location.href = "/?auth=login&return=" + encodeURIComponent("/game/#room-" + game);
   };
   const go = (next: View) => { window.location.hash = next === "hub" ? "" : next; setView(next); };
   const goRoom = (game: GameKey) => { window.location.hash = `room-${game}`; setRoomGame(game); setRoomCode(""); setView("room"); };

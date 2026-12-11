@@ -199,6 +199,9 @@ export class RoomClient {
   matching = false;
   matchPosition = 0;
   matchNeeded = 0;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private reconnectAttempts = 0;
+  private disposed = false;
   private actionSeq = 0;
   private revision = 0;
   private lastRemoteRevision = 0;
@@ -236,12 +239,18 @@ export class RoomClient {
 
   connect() {
     if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) return;
+    this.disposed = false;
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = null;
     this.ws = null;
+    this.errorMsg = "";
     this.status = "connecting";
     this.emit();
     const ws = new WebSocket(WS_URL);
     this.ws = ws;
     ws.onopen = () => {
+      if (this.ws !== ws) return;
+      this.reconnectAttempts = 0;
       this.status = "open";
       try {
         const saved = JSON.parse(sessionStorage.getItem(RESUME_STORAGE_KEY) || "null") as { code?: string; token?: string } | null;
@@ -250,16 +259,25 @@ export class RoomClient {
       this.emit();
     };
     ws.onclose = () => {
-      if (this.ws === ws) this.ws = null;
+      if (this.ws !== ws) return;
+      this.ws = null;
       this.status = "closed";
+      this.matching = false;
+      this.errorMsg = "connection-lost";
+      if (!this.disposed && this.reconnectAttempts < 8) {
+        const delay = Math.min(8000, 1000 * 2 ** this.reconnectAttempts++);
+        this.reconnectTimer = setTimeout(() => this.connect(), delay);
+      }
       this.emit();
     };
     ws.onerror = () => {
+      if (this.ws !== ws) return;
       this.status = "error";
-      this.errorMsg = "无法连接服务器";
+      this.errorMsg = "connection-lost";
       this.emit();
     };
     ws.onmessage = (e) => {
+      if (this.ws !== ws) return;
       try {
         this.onMessage(JSON.parse(e.data));
       } catch {
@@ -298,7 +316,18 @@ export class RoomClient {
       this.applyGuestAct(m.from as string, m.act as Record<string, unknown>);
     } else if (m.t === "error") {
       this.errorMsg = m.msg as string;
-      if (m.clearResume) sessionStorage.removeItem(RESUME_STORAGE_KEY);
+      if (m.clearResume) {
+        sessionStorage.removeItem(RESUME_STORAGE_KEY);
+        this.started = false;
+        this.room = null;
+        this.hostGuandan?.dispose();
+        this.hostGuandan = null;
+        this.hostMj = null;
+        this.hostPoker = null;
+        this.lastRemoteRevision = 0;
+        this.revision = 0;
+        this.actionSeq = 0;
+      }
     } else if (m.t === "matching") {
       this.matching = true;
       this.matchPosition = Number(m.position) || 1;
@@ -345,6 +374,10 @@ export class RoomClient {
   // 联机仅满桌真人开引擎。
   private startHostIfNeeded() {
     if (!this.isHost()) return;
+    if (this.hostGuandan || this.hostMj || this.hostPoker) {
+      this.broadcastSnaps();
+      return;
+    }
     const game = this.room?.game ?? "guandan";
     const bySeat = [...this.seats].sort((a, b) => a.seat - b.seat);
 
@@ -456,6 +489,12 @@ export class RoomClient {
   }
 
   dispose() {
+    this.disposed = true;
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = null;
+    if (this.ws) {
+      this.ws.onopen = this.ws.onmessage = this.ws.onerror = this.ws.onclose = null;
+    }
     this.hostGuandan?.dispose();
     this.hostGuandan = null;
     this.hostMj = null;

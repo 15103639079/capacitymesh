@@ -26,7 +26,7 @@ export default function WorkspaceShell({ children, lang, setLang, onHome }: { ch
         <span className="wt-brand-symbol"><img className="wt-logo-light" src="/game/weavetoken-symbol.svg?v=20261014-weave-4" width="32" height="32" alt="" /><img className="wt-logo-dark" src="/game/weavetoken-symbol-coral.svg?v=20261014-weave-4" width="32" height="32" alt="" /></span><strong>weavetoken</strong>
       </a>
       <span className="wt-game-breadcrumb">{zh ? "牌桌俱乐部 / 游戏大厅" : "Table club / Game lounge"}</span>
-      <button type="button" className="cm-toolbar-button wt-menu-toggle" aria-expanded={menuOpen} aria-controls="game-navigation" onClick={() => setMenuOpen(!menuOpen)}>{zh ? "菜单" : "Menu"}</button>
+      <button type="button" className="cm-toolbar-button wt-menu-toggle" aria-expanded={menuOpen} aria-controls="game-navigation" onClick={() => setMenuOpen(!menuOpen)} aria-label={zh ? (menuOpen ? "关闭导航" : "打开导航") : (menuOpen ? "Close navigation" : "Open navigation")}><span className="wt-menu-icon" aria-hidden="true"><span /><span /><span /></span><span>{zh ? "功能菜单" : "Menu"}</span></button>
       <div className="wt-game-header-actions">
         <a className="wt-pro-link" href="/?view=overview#pro-membership-card">Pro · $8/{zh ? "月" : "mo"}</a>
         <ThemeToggle lang={lang} />

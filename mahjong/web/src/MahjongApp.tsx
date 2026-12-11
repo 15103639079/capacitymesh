@@ -188,7 +188,7 @@ export default function MahjongApp({ onHome, session }: { onHome: () => void; se
 
       {/* footer: action buttons + hero hand + log */}
       <footer className="cm-game-controls max-w-3xl">
-        {(ui.phase === "acting" || ui.phase === "claim" || ui.phase === "dingque") && ui.prompt ? (
+        {(ui.phase === "acting" || ui.phase === "claim" || ui.phase === "dingque") && ui.prompt && ui.prompt.playerId === ui.myId ? (
           <ActionBar
             prompt={ui.prompt}
             act={(a) => engine.act(a)}

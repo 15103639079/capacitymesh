@@ -72,7 +72,7 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
   const rel = (i: number) => (i - myIndex + ui.players.length) % ui.players.length;
 
   return (
-    <div className="cm-game-screen">
+    <div className="cm-game-screen cm-poker-screen">
       {/* header */}
       <header className="cm-game-toolbar">
         <h1 className="cm-game-title"><span>♠</span>{t.title}</h1>
@@ -114,7 +114,7 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
 
       {/* 好友房真人局：ACU 玩家互转结算入口（handNets = 本手净筹码输赢，天然零和） */}
       {ui.phase === "done" && session?.roster && session.trustedSettlement && ui.handNets && (
-        <div className="absolute top-3 right-3 z-40">
+        <div className="cm-poker-settlement">
           <MatchSettle
             nets={ui.players.map((p) => ({ id: p.id, name: p.name, delta: ui.handNets?.[p.id] ?? 0 }))}
             roster={session.roster}
@@ -132,7 +132,7 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
             <StrengthHud hero={me.cards} board={ui.board} opponents={opps} lang={lang} t={t} />
           </div>
         )}
-        {ui.phase === "acting" && ui.prompt ? (
+        {myTurn && ui.prompt ? (
           <ActionBar autoTimeout={!session} prompt={ui.prompt} act={(n) => engine.act(n)} t={t} />
         ) : ui.phase === "idle" ? (
           <div className="flex justify-center">
@@ -147,7 +147,7 @@ export default function PokerApp({ onHome, session }: { onHome: () => void; sess
           </div>
         ) : (
           <div className="rounded-xl px-4 py-2 text-[11px] text-emerald-200/50 text-center h-[42px] overflow-hidden border border-white/5" style={{ background: "var(--color-panel)" }}>
-            {ui.log.slice(-2).map((line) => localizeLog(line, lang)).join("  ·  ")}
+            {ui.phase === "acting" && ui.prompt ? (lang === "zh" ? "等待 " : "Waiting for ") + (ui.players.find(p => p.id === ui.prompt?.playerId)?.name ?? "…") : ui.log.slice(-2).map((line) => localizeLog(line, lang)).join("  ·  ")}
           </div>
         )}
       </footer>
